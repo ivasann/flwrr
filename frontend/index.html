@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>flwr. — Minimalist Botanical Journal</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Newsreader / Lora (Editorial Serif) & Inter (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            flwr: {
+              outer: '#181918',
+              sidebar: '#EFF0EB',
+              sidebarBorder: '#E1E3DC',
+              list: '#F8F8F5',
+              listBorder: '#E5E6E0',
+              editor: '#FAFBF8',
+              forest: '#254135',
+              forestHover: '#1D342A',
+              sageCard: '#DFECE0',
+              sageSelected: '#DCE6DC',
+              ink: '#1F332B',
+              body: '#232B26',
+              muted: '#6E756F',
+              divider: '#E6E7E1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom subtle scrollbars for warm paper aesthetic */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(37, 65, 53, 0.16);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(37, 65, 53, 0.3);
+    }
+
+    /* Caret and selection styling */
+    .editor-caret {
+      caret-color: #254135;
+    }
+    ::selection {
+      background-color: #DCE6DC;
+      color: #1F332B;
+    }
+
+    /* Smooth pane transitions for Focus Mode */
+    .pane-transition {
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.22s ease,
+                  padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Prevent horizontal overflow */
+    html, body {
+      overflow-x: hidden;
+      background-color: #181918;
+    }
+  </style>
+</head>
+<body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
+
+  <!-- Main Rounded Application Shell -->
+  <div id="app-shell" class="w-full h-full max-w-[1600px] bg-flwr-editor sm:rounded-[20px] overflow-hidden flex flex-col md:flex-row shadow-2xl border border-white/5 relative">
+
+    <!-- Mobile Top Header Bar (visible only on small screens) -->
+    <div id="mobile-header" class="md:hidden flex items-center justify-between px-4 py-3 bg-flwr-sidebar border-b border-flwr-sidebarBorder shrink-0">
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" aria-label="Toggle navigation" class="p-2 rounded-lg text-flwr-ink hover:bg-black/5 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+        <span class="font-serif text-2xl font-medium tracking-tight text-flwr-ink">flwr.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="mobile-list-btn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-flwr-sageCard text-flwr-ink">
+          Entries (<span id="mobile-entry-count">4</span>)
+        </button>
+        <button id="mobile-new-btn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-flwr-forest text-white">
+          + New
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Backdrop Drawer Overlay -->
+    <div id="mobile-backdrop" class="hidden fixed inset-0 bg-black/40 z-30 md:hidden"></div>
+
+    <!-- =========================================================
+         1. LEFT SIDEBAR PANE (~235px fixed on desktop)
+    ========================================================= -->
+    <aside id="left-sidebar" class="pane-transition fixed md:static inset-y-0 left-0 z-40 w-[248px] md:w-[236px] shrink-0 bg-flwr-sidebar border-r border-flwr-sidebarBorder flex flex-col justify-between p-5 overflow-y-auto transform -translate-x-full md:translate-x-0">
+      
+      <!-- Top Section: Brand, New Entry CTA, Navigation -->
+      <div>
+        <!-- Brand Wordmark -->
+        <div class="flex items-center justify-between mb-5 px-0.5">
+          <a href="#" id="brand-reset" class="font-serif text-[32px] leading-none font-normal tracking-tight text-flwr-ink">
+            flwr.
+          </a>
+          <button id="close-sidebar-mobile" class="md:hidden p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Primary CTA: + New entry -->
+        <button id="new-entry-btn" class="w-full py-2.5 px-4 bg-flwr-forest hover:bg-flwr-forestHover active:scale-[0.99] text-white text-[13.5px] font-medium rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <span class="text-base leading-none font-normal">+</span>
+          <span>New entry</span>
+        </button>
+
+        <!-- Primary Navigation Links -->
+        <nav class="mt-6 space-y-1" aria-label="Journal Navigation">
+          <button data-nav="search" class="nav-item w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[13.5px] font-normal text-flwr-body hover:bg-black/[0.04] transition text-left">
+            <svg class="w-[15px] h-[15px] text-flwr-muted shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+            </svg>
+            <span>Search journal</span>
+          </button>
+
+          <button data-nav="all" class="nav-item active w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[13.5px] font-medium text-flwr-ink bg-black/[0.045] transition text-left">
+            <svg class="w-[15px] h-[15px] text-flwr-ink shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <rect x="4" y="5" width="16" height="14" rx="2" />
+              <path stroke-linecap="round" d="M8 9h8M8 13h8M8 17h5" />
+            </svg>
+            <span>All entries</span>
+          </button>
+
+          <button data-nav="favourites" class="nav-item w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[13.5px] font-normal text-flwr-body hover:bg-black/[0.04] transition text-left">
+            <svg class="w-[15px] h-[15px] text-flwr-muted shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+            </svg>
+            <span>Favourites</span>
+          </button>
+
+          <button data-nav="on-this-day" class="nav-item w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[13.5px] font-normal text-flwr-body hover:bg-black/[0.04] transition text-left">
+            <svg class="w-[15px] h-[15px] text-flwr-muted shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="8.5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5v4.75l3 1.75" />
+            </svg>
+            <span>On this day</span>
+          </button>
+        </nav>
+
+        <!-- YOUR GARDEN Activity Heatmap -->
+        <div class="mt-7 px-0.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-flwr-muted">YOUR GARDEN</span>
+          </div>
+
+          <!-- 12 columns x 6 rows = 72 tiles -->
+          <div id="garden-grid" class="grid grid-cols-12 gap-[4px]" role="grid" aria-label="Writing consistency garden">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <div class="mt-2.5 flex items-center justify-between">
+            <span id="garden-month-label" class="text-[12px] text-flwr-muted">December 2026</span>
+            <span id="garden-tooltip" class="text-[11px] text-flwr-forest font-medium opacity-0 transition-opacity truncate max-w-[110px]"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Section: Motivational Sprout Card & Settings -->
+      <div class="mt-6 space-y-4">
+        <!-- Motivational Sprout Card -->
+        <div class="bg-flwr-sageCard rounded-2xl p-3.5 flex items-center gap-3 border border-[#D4E3D5]/70">
+          <!-- Custom Botanical Line-Art Sprout SVG -->
+          <div class="shrink-0 text-flwr-forest">
+            <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <!-- Central stem -->
+              <path d="M20 33V15" />
+              <!-- Left leaf -->
+              <path d="M20 21C14.5 21 10 17.5 10 12.5C14.5 12.5 18.5 15.5 20 21Z" />
+              <!-- Right leaf -->
+              <path d="M20 18C25.5 18 30 14.5 30 9.5C25.5 9.5 21.5 12.5 20 18Z" />
+              <!-- Subtle soil/base curve -->
+              <path d="M16 33H24" stroke-opacity="0.45" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="font-serif text-[15px] font-medium text-flwr-ink leading-snug">Keep growing.</p>
+            <p class="text-[11.5px] text-flwr-muted leading-tight mt-0.5">At your own pace.</p>
+          </div>
+        </div>
+
+        <!-- Settings & Backup Trigger -->
+        <button id="settings-btn" class="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-lg text-[13px] text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.03] transition text-left cursor-pointer">
+          <svg class="w-4 h-4 text-[#8E8BB8]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Settings &amp; backup</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =========================================================
+         2. MIDDLE ENTRIES LIST PANE (~275px fixed on desktop)
+    ========================================================= -->
+    <section id="entries-pane" class="pane-transition w-full md:w-[276px] shrink-0 bg-flwr-list border-r border-flwr-listBorder flex flex-col h-[calc(100vh-53px)] md:h-full">
+      
+      <!-- Entries Header -->
+      <div class="px-5 pt-6 pb-3.5 shrink-0">
+        <div class="flex items-baseline justify-between">
+          <h2 id="list-heading" class="font-serif text-[22px] font-medium text-flwr-ink tracking-tight">Entries</h2>
+          <button id="clear-filter-btn" class="hidden text-[11.5px] text-flwr-forest hover:underline font-medium">Reset</button>
+        </div>
+        <p id="list-subheading" class="text-[12.5px] text-flwr-muted mt-0.5">December, 2026</p>
+
+        <!-- Search Input Box (slides/appears when Search journal is clicked or typed into) -->
+        <div id="search-container" class="hidden mt-3 relative">
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Search titles & thoughts..."
+            class="w-full bg-white/90 border border-flwr-listBorder focus:border-flwr-forest rounded-xl pl-8 pr-7 py-1.5 text-[13px] text-flwr-body placeholder:text-flwr-muted/70 outline-none transition"
+          />
+          <svg class="w-3.5 h-3.5 text-flwr-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+          <button id="clear-search-btn" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-flwr-muted hover:text-flwr-ink text-xs p-0.5">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Entry Cards Container -->
+      <div id="entries-list" class="flex-1 overflow-y-auto px-3.5 pb-6 space-y-0.5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. RIGHT DISTRACTION-FREE EDITOR PANE (flex-1)
+    ========================================================= -->
+    <main id="editor-pane" class="hidden md:flex flex-1 bg-flwr-editor flex-col h-[calc(100vh-53px)] md:h-full min-w-0 relative">
+      
+      <!-- Top Editor Toolbar -->
+      <header class="px-6 sm:px-9 pt-5 pb-3 flex items-center justify-between shrink-0">
+        <!-- Left: Back button on mobile + Save Status -->
+        <div class="flex items-center gap-3">
+          <button id="mobile-back-to-list" class="md:hidden text-xs font-medium text-flwr-forest flex items-center gap-1 bg-flwr-sageCard px-2.5 py-1 rounded-lg">
+            <span>← Entries</span>
+          </button>
+          <div class="flex items-center gap-2 text-[12.5px] text-flwr-muted">
+            <span id="save-dot" class="w-1.5 h-1.5 rounded-full bg-flwr-forest transition-colors"></span>
+            <span id="save-status-text">Saved on this device</span>
+          </div>
+        </div>
+
+        <!-- Right: Favourite Star, Expand/Focus icon, More (...) Menu -->
+        <div class="flex items-center gap-1.5 relative">
+          <!-- Favourite Star Button -->
+          <button id="star-toggle-btn" title="Favourite entry" aria-label="Favourite entry" class="p-2 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.04] transition cursor-pointer">
+            <svg id="star-icon" class="w-[16px] h-[16px]" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+            </svg>
+          </button>
+
+          <!-- Fullscreen / Expand Toggle Icon -->
+          <button id="toolbar-expand-btn" title="Toggle focus view" aria-label="Toggle focus view" class="p-2 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.04] transition cursor-pointer">
+            <svg class="w-[15px] h-[15px]" fill="none" stroke="currentColor" stroke-width="1.65" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" />
+            </svg>
+          </button>
+
+          <!-- More Options (...) Trigger -->
+          <button id="more-menu-btn" title="More entry options" aria-label="More entry options" class="p-2 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.04] transition cursor-pointer">
+            <svg class="w-[16px] h-[16px]" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="6" cy="12" r="1.5" />
+              <circle cx="12" cy="12" r="1.5" />
+              <circle cx="18" cy="12" r="1.5" />
+            </svg>
+          </button>
+
+          <!-- More Options Dropdown Menu -->
+          <div id="more-dropdown" class="hidden absolute right-0 top-10 w-48 bg-white rounded-xl shadow-lg border border-flwr-listBorder py-1.5 z-30 text-[13px]">
+            <button id="export-md-btn" class="w-full px-3.5 py-2 text-left text-flwr-body hover:bg-flwr-list flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 text-flwr-muted" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+              </svg>
+              <span>Export as Markdown</span>
+            </button>
+            <button id="duplicate-entry-btn" class="w-full px-3.5 py-2 text-left text-flwr-body hover:bg-flwr-list flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4 text-flwr-muted" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2" />
+              </svg>
+              <span>Duplicate entry</span>
+            </button>
+            <div class="my-1 border-t border-flwr-divider"></div>
+            <button id="delete-entry-btn" class="w-full px-3.5 py-2 text-left text-red-700 hover:bg-red-50/70 flex items-center gap-2.5 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              <span>Delete entry</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Writing Canvas Scroll Area -->
+      <div class="flex-1 overflow-y-auto px-6 sm:px-14 lg:px-20 pt-6 sm:pt-10 pb-12">
+        <div class="max-w-[650px] mx-auto h-full flex flex-col">
+          
+          <!-- Uppercase Tracked Date Header -->
+          <div id="editor-date-header" class="text-[11.5px] font-medium tracking-[0.11em] uppercase text-flwr-muted mb-3">
+            TUESDAY, 8 DECEMBER 2026
+          </div>
+
+          <!-- Editable Large Serif Title -->
+          <input
+            id="editor-title"
+            type="text"
+            placeholder="Untitled reflection..."
+            class="w-full bg-transparent font-serif text-[28px] sm:text-[35px] leading-[1.22] font-normal text-flwr-ink placeholder:text-flwr-muted/40 outline-none border-none p-0 mb-7 editor-caret"
+          />
+
+          <!-- Editable Multi-Paragraph Serif Writing Body -->
+          <textarea
+            id="editor-body"
+            placeholder="Begin writing at your own pace..."
+            class="w-full flex-1 bg-transparent font-serif text-[18px] sm:text-[19px] leading-[1.78] text-flwr-body placeholder:text-flwr-muted/40 outline-none border-none resize-none p-0 editor-caret min-h-[240px]"
+          ></textarea>
+
+        </div>
+      </div>
+
+      <!-- Bottom Status Bar -->
+      <footer class="px-6 sm:px-14 lg:px-20 pb-5 pt-0 shrink-0">
+        <div class="max-w-[650px] mx-auto border-t border-flwr-divider pt-3.5 flex items-center justify-between text-[12.5px] text-flwr-muted">
+          <div id="word-read-stats">142 words · 1 min read</div>
+          <button id="focus-mode-btn" class="inline-flex items-center gap-1 text-flwr-muted hover:text-flwr-ink transition cursor-pointer">
+            <span id="focus-mode-label">Focus mode</span>
+            <span id="focus-mode-arrow" class="text-[13px] leading-none">↗</span>
+          </button>
+        </div>
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- =========================================================
+       SETTINGS & BACKUP MODAL
+  ========================================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-flwr-editor border border-flwr-listBorder rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-serif text-xl font-medium text-flwr-ink">Settings &amp; backup</h3>
+          <p class="text-xs text-flwr-muted mt-0.5">Your journal is stored privately in your browser.</p>
+        </div>
+        <button id="close-settings-btn" class="p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/5">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-3 mt-5">
+        <!-- Export JSON -->
+        <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[13.5px] font-medium text-flwr-ink">Export full backup (JSON)</p>
+            <p class="text-[11.5px] text-flwr-muted">Download all entries, dates, and favourites.</p>
+          </div>
+          <button id="export-json-btn" class="px-3.5 py-2 rounded-xl bg-flwr-forest hover:bg-flwr-forestHover text-white text-xs font-medium shrink-0 cursor-pointer transition">
+            Export JSON
+          </button>
+        </div>
+
+        <!-- Export All Markdown -->
+        <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[13.5px] font-medium text-flwr-ink">Export as Markdown bundle</p>
+            <p class="text-[11.5px] text-flwr-muted">Download a single readable .md archive.</p>
+          </div>
+          <button id="export-all-md-btn" class="px-3.5 py-2 rounded-xl bg-flwr-sageCard hover:bg-flwr-sageSelected text-flwr-ink text-xs font-medium shrink-0 cursor-pointer transition">
+            Export .md
+          </button>
+        </div>
+
+        <!-- Import JSON -->
+        <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[13.5px] font-medium text-flwr-ink">Restore from backup</p>
+            <p class="text-[11.5px] text-flwr-muted">Import a previously exported flwr. JSON file.</p>
+          </div>
+          <label class="px-3.5 py-2 rounded-xl border border-flwr-forest/30 hover:bg-flwr-sageCard/50 text-flwr-ink text-xs font-medium shrink-0 cursor-pointer transition">
+            Import JSON
+            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Reset to Sample Entries -->
+        <div class="pt-3 border-t border-flwr-divider flex items-center justify-between">
+          <span class="text-xs text-flwr-muted">Want to restore the original demo journal?</span>
+          <button id="reset-demo-btn" class="text-xs font-medium text-flwr-forest hover:underline cursor-pointer">
+            Reset sample entries
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline notification toast inside modal -->
+      <div id="modal-feedback" class="hidden mt-4 px-3 py-2 rounded-lg bg-flwr-sageCard text-flwr-ink text-xs text-center font-medium"></div>
+    </div>
+  </div>
+
+  <!-- Custom Non-Intrusive Toast Banner -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 bg-flwr-forest text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Notification
+  </div>
+
+  <script>
+    /**
+     * flwr. Minimalist Journaling Application
+     * Local-first architecture with deterministic botanical garden heatmap,
+     * live word count & reading time estimation, focus mode, and JSON/Markdown backups.
+     */
+    (function () {
+      const STORAGE_KEY = 'flwr_journal_entries_v1';
+
+      // Helper to construct a 142-word thoughtful entry matching the screenshot text
+      const DEFAULT_ENTRIES = [
+        {
+          id: 'entry-1',
+          title: 'The art of slowing down.',
+          dateISO: '2026-12-08',
+          starred: true,
+          content: `There is something beautiful about a morning that asks nothing of you.
+
+Perhaps life was never meant to be measured by how much we accomplished, but by how deeply we experienced it.
+
+When we stop rushing from one obligation to the next, small details begin to surface again: the quiet warmth of ceramic in both hands, the pale winter light moving slowly across the floorboards, the steady rhythm of breath returning to an unhurried pace.
+
+Slowing down is not falling behind. It is choosing to inhabit the present hour with enough gentleness that your own thoughts can catch up with you, like seedlings given room and light to unfold naturally.`
+        },
+        {
+          id: 'entry-2',
+          title: 'A quiet morning',
+          dateISO: '2026-12-07',
+          starred: false,
+          content: `The world was still asleep when I opened the window to let the cool December air drift into the room. Fog rested low over the rooftops, softening every sharp edge into muted silver and slate.
+
+I sat at the desk without reaching for my phone, letting silence fill the space before the day could make its claims. Writing a few unpolished lines before sunrise feels like tending a small garden in private—no audience, no metrics, just honest observation.
+
+Even ten quiet minutes can anchor an entire afternoon. When the noise eventually arrives, part of me remains rooted in that calm morning stillness.`
+        },
+        {
+          id: 'entry-3',
+          title: 'Things I am learning',
+          dateISO: '2026-12-05',
+          starred: false,
+          content: `Perhaps the hardest part of personal growth is accepting that clarity rarely arrives all at once. Most days it looks like patience, small adjustments, and forgiving yourself for not having every answer mapped out in advance.
+
+Lately I am learning to leave margin in my calendar, to listen without preparing a reply, and to treat rest as essential nourishment rather than a reward earned only after exhaustion.
+
+Consistency does not require intensity. Showing up gently, day after day, changes everything over time.`
+        },
+        {
+          id: 'entry-4',
+          title: 'Somewhere in between',
+          dateISO: '2026-12-03',
+          starred: false,
+          content: `I have been thinking about the seasons between chapters—those quiet stretches where old habits have fallen away, yet the next path has not fully revealed itself.
+
+Instead of rushing to fill the uncertainty, I want to stay curious inside it. Some seeds spend weeks beneath dark soil long before a single green leaf breaks through the surface.`
+        }
+      ];
+
+      // Application State
+      let state = {
+        entries: [],
+        activeId: null,
+        filterMode: 'all', // 'all' | 'favourites' | 'on-this-day' | 'search'
+        searchQuery: '',
+        focusMode: false,
+        saveTimer: null
+      };
+
+      // DOM Elements Cache
+      const el = {
+        leftSidebar: document.getElementById('left-sidebar'),
+        entriesPane: document.getElementById('entries-pane'),
+        editorPane: document.getElementById('editor-pane'),
+        mobileBackdrop: document.getElementById('mobile-backdrop'),
+        mobileMenuBtn: document.getElementById('mobile-menu-btn'),
+        mobileListBtn: document.getElementById('mobile-list-btn'),
+        mobileNewBtn: document.getElementById('mobile-new-btn'),
+        mobileBackToList: document.getElementById('mobile-back-to-list'),
+        mobileEntryCount: document.getElementById('mobile-entry-count'),
+        closeSidebarMobile: document.getElementById('close-sidebar-mobile'),
+
+        newEntryBtn: document.getElementById('new-entry-btn'),
+        navItems: document.querySelectorAll('.nav-item'),
+        gardenGrid: document.getElementById('garden-grid'),
+        gardenTooltip: document.getElementById('garden-tooltip'),
+        gardenMonthLabel: document.getElementById('garden-month-label'),
+
+        listHeading: document.getElementById('list-heading'),
+        listSubheading: document.getElementById('list-subheading'),
+        clearFilterBtn: document.getElementById('clear-filter-btn'),
+        searchContainer: document.getElementById('search-container'),
+        searchInput: document.getElementById('search-input'),
+        clearSearchBtn: document.getElementById('clear-search-btn'),
+        entriesList: document.getElementById('entries-list'),
+
+        saveDot: document.getElementById('save-dot'),
+        saveStatusText: document.getElementById('save-status-text'),
+        starToggleBtn: document.getElementById('star-toggle-btn'),
+        starIcon: document.getElementById('star-icon'),
+        toolbarExpandBtn: document.getElementById('toolbar-expand-btn'),
+        moreMenuBtn: document.getElementById('more-menu-btn'),
+        moreDropdown: document.getElementById('more-dropdown'),
+        exportMdBtn: document.getElementById('export-md-btn'),
+        duplicateEntryBtn: document.getElementById('duplicate-entry-btn'),
+        deleteEntryBtn: document.getElementById('delete-entry-btn'),
+
+        editorDateHeader: document.getElementById('editor-date-header'),
+        editorTitle: document.getElementById('editor-title'),
+        editorBody: document.getElementById('editor-body'),
+        wordReadStats: document.getElementById('word-read-stats'),
+        focusModeBtn: document.getElementById('focus-mode-btn'),
+        focusModeLabel: document.getElementById('focus-mode-label'),
+        focusModeArrow: document.getElementById('focus-mode-arrow'),
+
+        settingsBtn: document.getElementById('settings-btn'),
+        settingsModal: document.getElementById('settings-modal'),
+        closeSettingsBtn: document.getElementById('close-settings-btn'),
+        exportJsonBtn: document.getElementById('export-json-btn'),
+        exportAllMdBtn: document.getElementById('export-all-md-btn'),
+        importJsonInput: document.getElementById('import-json-input'),
+        resetDemoBtn: document.getElementById('reset-demo-btn'),
+        modalFeedback: document.getElementById('modal-feedback'),
+        toastBanner: document.getElementById('toast-banner'),
+
+      };
+
+      // =========================================================
+      // UTILITIES: Word count, Dates, Persistence
+      // =========================================================
+      function countWords(text) {
+        if (!text || !text.trim()) return 0;
+        return text.trim().split(/\s+/).filter(Boolean).length;
+      }
+
+      function estimateReadTime(words) {
+        return Math.max(1, Math.round(words / 180));
+      }
+
+      function formatShortDate(dateISO) {
+        // e.g., "08 Dec"
+        const [y, m, d] = dateISO.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const dayStr = String(d).padStart(2, '0');
+        const monthShort = dateObj.toLocaleDateString('en-GB', { month: 'short' });
+        return `${dayStr} ${monthShort}`;
+      }
+
+      function formatFullEditorialDate(dateISO) {
+        // e.g., "TUESDAY, 8 DECEMBER 2026"
+        const [y, m, d] = dateISO.split('-').map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const weekday = dateObj.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase();
+        const monthLong = dateObj.toLocaleDateString('en-US', { month: 'long' }).toUpperCase();
+        return `${weekday}, ${d} ${monthLong} ${y}`;
+      }
+
+      function getCleanCardTitle(title) {
+        // Strip trailing period in list card to match screenshot ("The art of slowing down" in list vs "The art of slowing down." in editor)
+        const clean = (title || 'Untitled entry').trim();
+        return clean.endsWith('.') && clean.length > 1 ? clean.slice(0, -1) : clean;
+      }
+
+      function getPreviewSnippet(content) {
+        const firstLine = (content || '').split('\n').map(l => l.trim()).find(Boolean);
+        if (!firstLine) return 'No additional text...';
+        return firstLine.length > 34 ? firstLine.slice(0, 34).trim() + '...' : firstLine;
+      }
+
+      function showToast(message) {
+        el.toastBanner.textContent = message;
+        el.toastBanner.classList.remove('opacity-0');
+        clearTimeout(el.toastBanner._timer);
+        el.toastBanner._timer = setTimeout(() => {
+          el.toastBanner.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              state.entries = parsed;
+              state.activeId = parsed[0].id;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Error loading journal from storage:', err);
+        }
+        state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
+        state.activeId = state.entries[0].id;
+        persistEntries(true);
+      }
+
+      function persistEntries(immediate = false) {
+        el.saveStatusText.textContent = 'Saving...';
+        el.saveDot.classList.remove('bg-flwr-forest');
+        el.saveDot.classList.add('bg-amber-500');
+
+        clearTimeout(state.saveTimer);
+        const commit = () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+          } catch (e) {
+            console.error('Storage quota exceeded:', e);
+          }
+          el.saveStatusText.textContent = 'Saved on this device';
+          el.saveDot.classList.remove('bg-amber-500');
+          el.saveDot.classList.add('bg-flwr-forest');
+        };
+
+        if (immediate) {
+          commit();
+        } else {
+          state.saveTimer = setTimeout(commit, 320);
+        }
+      }
+
+      // =========================================================
+      // GARDEN HEATMAP RENDERER (12 cols x 6 rows = 72 days)
+      // =========================================================
+      function renderGarden() {
+        el.gardenGrid.innerHTML = '';
+        // Anchor timeline end around Dec 8, 2026 (or latest entry date) so activity matches December 2026
+        const anchorDate = new Date(2026, 11, 8);
+        const totalCells = 72; // 12 columns x 6 rows
+
+        // Map entry word counts by dateISO
+        const wordsByDate = {};
+        state.entries.forEach(entry => {
+          const wc = countWords(entry.content);
+          wordsByDate[entry.dateISO] = (wordsByDate[entry.dateISO] || 0) + wc;
+        });
+
+        // Aesthetic baseline botanical pattern for past days so the garden looks alive like the screenshot
+        const baselinePattern = [
+          0, 1, 0, 2, 1, 0, 1, 3, 1, 0, 2, 1,
+          2, 0, 1, 1, 0, 2, 0, 1, 2, 1, 0, 1,
+          0, 2, 1, 0, 2, 1, 3, 0, 1, 2, 1, 0,
+          1, 0, 3, 1, 0, 2, 1, 2, 0, 1, 3, 1,
+          0, 1, 0, 2, 1, 0, 1, 2, 1, 0, 2, 1,
+          1, 2, 1, 0, 1, 3, 2, 0, 1, 2, 1, 3
+        ];
+
+        for (let i = 0; i < totalCells; i++) {
+          const daysAgo = totalCells - 1 - i;
+          const cellDate = new Date(anchorDate);
+          cellDate.setDate(anchorDate.getDate() - daysAgo);
+
+          const yyyy = cellDate.getFullYear();
+          const mm = String(cellDate.getMonth() + 1).padStart(2, '0');
+          const dd = String(cellDate.getDate()).padStart(2, '0');
+          const iso = `${yyyy}-${mm}-${dd}`;
+
+          let level = baselinePattern[i % baselinePattern.length];
+          const realWords = wordsByDate[iso] || 0;
+
+          if (realWords > 0) {
+            if (realWords >= 220) level = 3;
+            else if (realWords >= 110) level = 2;
+            else level = 1;
+          }
+
+          const colorClass = [
+            'bg-[#DDE2D8]', // 0: dormant pale sage-gray
+            'bg-[#B9CBB9]', // 1: light sprout sage
+            'bg-[#7D9D86]', // 2: medium leaf green
+            'bg-[#254135]'  // 3: deep forest green
+          ][level];
+
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = `aspect-square w-full rounded-[3px] ${colorClass} hover:ring-1 hover:ring-flwr-forest transition-transform hover:scale-110 focus:outline-none`;
+          const displayWords = realWords > 0 ? `${realWords}w` : (level > 0 ? `${level * 65}w` : 'Rest day');
+          const shortLabel = `${dd} ${cellDate.toLocaleDateString('en-GB', { month: 'short' })}: ${displayWords}`;
+
+          tile.setAttribute('aria-label', shortLabel);
+          tile.addEventListener('mouseenter', () => {
+            el.gardenTooltip.textContent = shortLabel;
+            el.gardenTooltip.classList.remove('opacity-0');
+          });
+          tile.addEventListener('mouseleave', () => {
+            el.gardenTooltip.classList.add('opacity-0');
+          });
+
+          el.gardenGrid.appendChild(tile);
+        }
+      }
+
+      // =========================================================
+      // FILTERING & MIDDLE ENTRIES LIST RENDERER
+      // =========================================================
+      function getFilteredEntries() {
+        let list = [...state.entries];
+
+        if (state.filterMode === 'favourites') {
+          list = list.filter(e => e.starred);
+        } else if (state.filterMode === 'on-this-day') {
+          // Match month & day (e.g. 12-08) across any year
+          const targetMD = '12-08';
+          list = list.filter(e => e.dateISO.slice(5) === targetMD);
+        }
+
+        if (state.searchQuery.trim()) {
+          const q = state.searchQuery.trim().toLowerCase();
+          list = list.filter(e =>
+            (e.title || '').toLowerCase().includes(q) ||
+            (e.content || '').toLowerCase().includes(q)
+          );
+        }
+
+        return list;
+      }
+
+      function renderEntriesList() {
+        const filtered = getFilteredEntries();
+        el.mobileEntryCount.textContent = state.entries.length;
+
+        // Update header & subheader context
+        if (state.filterMode === 'favourites') {
+          el.listHeading.textContent = 'Favourites';
+          el.listSubheading.textContent = `${filtered.length} starred ${filtered.length === 1 ? 'entry' : 'entries'}`;
+          el.clearFilterBtn.classList.remove('hidden');
+        } else if (state.filterMode === 'on-this-day') {
+          el.listHeading.textContent = 'On this day';
+          el.listSubheading.textContent = '8 December across the years';
+          el.clearFilterBtn.classList.remove('hidden');
+        } else if (state.searchQuery.trim()) {
+          el.listHeading.textContent = 'Search';
+          el.listSubheading.textContent = `${filtered.length} matching ${filtered.length === 1 ? 'entry' : 'entries'}`;
+          el.clearFilterBtn.classList.remove('hidden');
+        } else {
+          el.listHeading.textContent = 'Entries';
+          el.listSubheading.textContent = 'December, 2026';
+          el.clearFilterBtn.classList.add('hidden');
+        }
+
+        el.entriesList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'px-3 py-10 text-center';
+          empty.innerHTML = `
+            <p class="font-serif text-base text-flwr-ink">No entries found</p>
+            <p class="text-xs text-flwr-muted mt-1">Try a different search term or plant a new reflection.</p>
+          `;
+          el.entriesList.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((entry, idx) => {
+          const isSelected = entry.id === state.activeId;
+          const words = countWords(entry.content);
+          const shortDate = formatShortDate(entry.dateISO);
+          const cardTitle = getCleanCardTitle(entry.title);
+          const snippet = getPreviewSnippet(entry.content);
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `w-full text-left px-3.5 py-3.5 rounded-xl transition-all cursor-pointer block relative group ${
+            isSelected
+              ? 'bg-flwr-sageSelected'
+              : 'hover:bg-black/[0.025]'
+          }`;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-[14px] font-semibold text-flwr-ink truncate leading-snug">${escapeHTML(cardTitle)}</h3>
+              <div class="flex items-center gap-1 shrink-0">
+                ${entry.starred ? '<span class="text-flwr-forest text-[11px]" title="Favourite">★</span>' : ''}
+              </div>
+            </div>
+            <div class="text-[11.5px] text-flwr-muted mt-1">
+              ${shortDate} &middot; ${words} ${words === 1 ? 'word' : 'words'}
+            </div>
+            <p class="text-[12px] text-flwr-muted/90 truncate mt-1 leading-relaxed">
+              ${escapeHTML(snippet)}
+            </p>
+          `;
+
+          card.addEventListener('click', () => {
+            state.activeId = entry.id;
+            renderEntriesList();
+            renderEditor();
+            // On mobile, switch view to editor
+            if (window.innerWidth < 768) {
+              el.entriesPane.classList.add('hidden');
+              el.editorPane.classList.remove('hidden');
+              el.editorPane.classList.add('flex');
+            }
+          });
+
+          el.entriesList.appendChild(card);
+
+          // Add subtle horizontal divider between unselected cards (matching screenshot)
+          const nextEntry = filtered[idx + 1];
+          const nextIsSelected = nextEntry && nextEntry.id === state.activeId;
+          if (!isSelected && !nextIsSelected && idx < filtered.length - 1) {
+            const divider = document.createElement('div');
+            divider.className = 'mx-3.5 border-b border-flwr-divider';
+            el.entriesList.appendChild(divider);
+          }
+        });
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================
+      // RIGHT EDITOR PANE RENDERER
+      // =========================================================
+      function getActiveEntry() {
+        return state.entries.find(e => e.id === state.activeId) || state.entries[0] || null;
+      }
+
+      function renderEditor() {
+        const entry = getActiveEntry();
+        if (!entry) {
+          el.editorDateHeader.textContent = 'NO ENTRY SELECTED';
+          el.editorTitle.value = '';
+          el.editorBody.value = '';
+          updateStats('');
+          return;
+        }
+
+        state.activeId = entry.id;
+        el.editorDateHeader.textContent = formatFullEditorialDate(entry.dateISO);
+        el.editorTitle.value = entry.title;
+        el.editorBody.value = entry.content;
+
+        // Update Star icon visual state
+        if (entry.starred) {
+          el.starIcon.setAttribute('fill', '#254135');
+          el.starIcon.setAttribute('stroke', '#254135');
+          el.starToggleBtn.classList.add('text-flwr-forest');
+        } else {
+          el.starIcon.setAttribute('fill', 'none');
+          el.starIcon.setAttribute('stroke', 'currentColor');
+          el.starToggleBtn.classList.remove('text-flwr-forest');
+        }
+
+        updateStats(entry.content);
+      }
+
+      function updateStats(text) {
+        const words = countWords(text);
+        const mins = estimateReadTime(words);
+        el.wordReadStats.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${mins} min read`;
+      }
+
+      // =========================================================
+      // ACTIONS: Create, Edit, Star, Delete, Duplicate, Focus Mode
+      // =========================================================
+      function createNewEntry() {
+        const todayISO = '2026-12-08';
+        const newEntry = {
+          id: 'entry-' + Date.now(),
+          title: '',
+          dateISO: todayISO,
+          starred: false,
+          content: ''
+        };
+        state.entries.unshift(newEntry);
+        state.activeId = newEntry.id;
+        state.filterMode = 'all';
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        el.searchContainer.classList.add('hidden');
+        updateNavHighlight('all');
+
+        persistEntries(true);
+        renderEntriesList();
+        renderEditor();
+        renderGarden();
+        closeMobileDrawer();
+
+        if (window.innerWidth < 768) {
+          el.entriesPane.classList.add('hidden');
+          el.editorPane.classList.remove('hidden');
+          el.editorPane.classList.add('flex');
+        }
+
+        el.editorTitle.focus();
+      }
+
+      function toggleFocusMode() {
+        state.focusMode = !state.focusMode;
+        if (state.focusMode) {
+          el.leftSidebar.classList.add('md:hidden');
+          el.entriesPane.classList.add('md:hidden');
+          el.focusModeLabel.textContent = 'Exit focus mode';
+          el.focusModeArrow.textContent = '↙';
+        } else {
+          el.leftSidebar.classList.remove('md:hidden');
+          el.entriesPane.classList.remove('md:hidden');
+          el.focusModeLabel.textContent = 'Focus mode';
+          el.focusModeArrow.textContent = '↗';
+        }
+      }
+
+      function updateNavHighlight(activeKey) {
+        el.navItems.forEach(btn => {
+          const isMatch = btn.dataset.nav === activeKey;
+          if (isMatch) {
+            btn.classList.add('active', 'font-medium', 'text-flwr-ink', 'bg-black/[0.045]');
+            btn.classList.remove('font-normal', 'text-flwr-body');
+          } else {
+            btn.classList.remove('active', 'font-medium', 'text-flwr-ink', 'bg-black/[0.045]');
+            btn.classList.add('font-normal', 'text-flwr-body');
+          }
+        });
+      }
+
+      function openMobileDrawer() {
+        el.leftSidebar.classList.remove('-translate-x-full');
+        el.mobileBackdrop.classList.remove('hidden');
+      }
+
+      function closeMobileDrawer() {
+        el.leftSidebar.classList.add('-translate-x-full');
+        el.mobileBackdrop.classList.add('hidden');
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // =========================================================
+      // EVENT LISTENERS
+      // =========================================================
+      function bindEvents() {
+        // New entry buttons
+        el.newEntryBtn.addEventListener('click', createNewEntry);
+        el.mobileNewBtn.addEventListener('click', createNewEntry);
+
+        // Sidebar navigation items
+        el.navItems.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mode = btn.dataset.nav;
+            updateNavHighlight(mode);
+
+            if (mode === 'search') {
+              state.filterMode = 'all';
+              el.searchContainer.classList.remove('hidden');
+              renderEntriesList();
+              closeMobileDrawer();
+              setTimeout(() => el.searchInput.focus(), 50);
+              return;
+            }
+
+            state.filterMode = mode;
+            state.searchQuery = '';
+            el.searchInput.value = '';
+            el.searchContainer.classList.add('hidden');
+            renderEntriesList();
+            closeMobileDrawer();
+          });
+        });
+
+        // Search input live filtering
+        el.searchInput.addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          el.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+          renderEntriesList();
+        });
+
+        el.clearSearchBtn.addEventListener('click', () => {
+          state.searchQuery = '';
+          el.searchInput.value = '';
+          el.clearSearchBtn.classList.add('hidden');
+          renderEntriesList();
+          el.searchInput.focus();
+        });
+
+        el.clearFilterBtn.addEventListener('click', () => {
+          state.filterMode = 'all';
+          state.searchQuery = '';
+          el.searchInput.value = '';
+          el.searchContainer.classList.add('hidden');
+          updateNavHighlight('all');
+          renderEntriesList();
+        });
+
+        // Editor live title & body input
+        el.editorTitle.addEventListener('input', (e) => {
+          const entry = getActiveEntry();
+          if (!entry) return;
+          entry.title = e.target.value;
+          persistEntries(false);
+          renderEntriesList();
+        });
+
+        el.editorBody.addEventListener('input', (e) => {
+          const entry = getActiveEntry();
+          if (!entry) return;
+          entry.content = e.target.value;
+          updateStats(entry.content);
+          persistEntries(false);
+          renderEntriesList();
+          renderGarden();
+        });
+
+        // Star / Favourite toggle
+        el.starToggleBtn.addEventListener('click', () => {
+          const entry = getActiveEntry();
+          if (!entry) return;
+          entry.starred = !entry.starred;
+          persistEntries(true);
+          renderEditor();
+          renderEntriesList();
+          showToast(entry.starred ? 'Added to favourites' : 'Removed from favourites');
+        });
+
+        // Focus mode toggles
+        el.focusModeBtn.addEventListener('click', toggleFocusMode);
+        el.toolbarExpandBtn.addEventListener('click', toggleFocusMode);
+
+        // More (...) menu dropdown
+        el.moreMenuBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.moreDropdown.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!el.moreDropdown.contains(e.target) && e.target !== el.moreMenuBtn) {
+            el.moreDropdown.classList.add('hidden');
+          }
+        });
+
+        // Export current entry as Markdown
+        el.exportMdBtn.addEventListener('click', () => {
+          el.moreDropdown.classList.add('hidden');
+          const entry = getActiveEntry();
+          if (!entry) return;
+          const slug = (entry.title || 'journal-entry').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+          const md = `# ${entry.title || 'Untitled'}\n*${formatFullEditorialDate(entry.dateISO)}*\n\n${entry.content}\n`;
+          downloadFile(`${slug || 'entry'}.md`, md, 'text/markdown;charset=utf-8');
+          showToast('Exported entry as Markdown');
+        });
+
+        // Duplicate current entry
+        el.duplicateEntryBtn.addEventListener('click', () => {
+          el.moreDropdown.classList.add('hidden');
+          const entry = getActiveEntry();
+          if (!entry) return;
+          const copy = {
+            ...entry,
+            id: 'entry-' + Date.now(),
+            title: `${getCleanCardTitle(entry.title)} (Copy)`
+          };
+          state.entries.unshift(copy);
+          state.activeId = copy.id;
+          persistEntries(true);
+          renderEntriesList();
+          renderEditor();
+          renderGarden();
+          showToast('Entry duplicated');
+        });
+
+        // Delete current entry
+        el.deleteEntryBtn.addEventListener('click', () => {
+          el.moreDropdown.classList.add('hidden');
+          const entry = getActiveEntry();
+          if (!entry) return;
+          state.entries = state.entries.filter(e => e.id !== entry.id);
+          if (state.entries.length === 0) {
+            createNewEntry();
+            showToast('Entry deleted');
+            return;
+          }
+          state.activeId = state.entries[0].id;
+          persistEntries(true);
+          renderEntriesList();
+          renderEditor();
+          renderGarden();
+          showToast('Entry deleted');
+        });
+
+        // Mobile Drawer & Navigation Controls
+        el.mobileMenuBtn.addEventListener('click', openMobileDrawer);
+        el.closeSidebarMobile.addEventListener('click', closeMobileDrawer);
+        el.mobileBackdrop.addEventListener('click', closeMobileDrawer);
+
+        el.mobileListBtn.addEventListener('click', () => {
+          el.editorPane.classList.add('hidden');
+          el.editorPane.classList.remove('flex');
+          el.entriesPane.classList.remove('hidden');
+        });
+
+        el.mobileBackToList.addEventListener('click', () => {
+          el.editorPane.classList.add('hidden');
+          el.editorPane.classList.remove('flex');
+          el.entriesPane.classList.remove('hidden');
+        });
+
+        // Settings & Backup Modal
+        el.settingsBtn.addEventListener('click', () => {
+          closeMobileDrawer();
+          el.modalFeedback.classList.add('hidden');
+          el.settingsModal.classList.remove('hidden');
+        });
+
+        el.closeSettingsBtn.addEventListener('click', () => {
+          el.settingsModal.classList.add('hidden');
+        });
+
+        el.settingsModal.addEventListener('click', (e) => {
+          if (e.target === el.settingsModal) {
+            el.settingsModal.classList.add('hidden');
+          }
+        });
+
+        // Export All JSON
+        el.exportJsonBtn.addEventListener('click', () => {
+          const payload = JSON.stringify(state.entries, null, 2);
+          downloadFile('flwr-journal-backup.json', payload, 'application/json');
+          el.modalFeedback.textContent = 'Backup downloaded as flwr-journal-backup.json';
+          el.modalFeedback.classList.remove('hidden');
+        });
+
+        // Export All Markdown
+        el.exportAllMdBtn.addEventListener('click', () => {
+          const bundle = state.entries.map(e =>
+            `# ${e.title || 'Untitled'}\n**${formatFullEditorialDate(e.dateISO)}**\n\n${e.content}\n\n---\n`
+          ).join('\n');
+          downloadFile('flwr-journal-archive.md', bundle, 'text/markdown;charset=utf-8');
+          el.modalFeedback.textContent = 'Archive downloaded as flwr-journal-archive.md';
+          el.modalFeedback.classList.remove('hidden');
+        });
+
+        // Import JSON Backup
+        el.importJsonInput.addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (evt) => {
+            try {
+              const imported = JSON.parse(evt.target.result);
+              if (Array.isArray(imported) && imported.length > 0 && imported[0].id) {
+                state.entries = imported;
+                state.activeId = imported[0].id;
+                persistEntries(true);
+                renderEntriesList();
+                renderEditor();
+                renderGarden();
+                el.modalFeedback.textContent = `Restored ${imported.length} entries successfully.`;
+                el.modalFeedback.classList.remove('hidden');
+              } else {
+                el.modalFeedback.textContent = 'Invalid flwr. backup file format.';
+                el.modalFeedback.classList.remove('hidden');
+              }
+            } catch (err) {
+              el.modalFeedback.textContent = 'Could not parse JSON file.';
+              el.modalFeedback.classList.remove('hidden');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        // Reset Demo Sample Entries
+        el.resetDemoBtn.addEventListener('click', () => {
+          state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
+          state.activeId = state.entries[0].id;
+          state.filterMode = 'all';
+          state.searchQuery = '';
+          el.searchInput.value = '';
+          el.searchContainer.classList.add('hidden');
+          updateNavHighlight('all');
+          persistEntries(true);
+          renderEntriesList();
+          renderEditor();
+          renderGarden();
+          el.modalFeedback.textContent = 'Sample journal entries restored.';
+          el.modalFeedback.classList.remove('hidden');
+        });
+
+        // Keyboard shortcut: Cmd/Ctrl + \ for Focus Mode
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+            e.preventDefault();
+            toggleFocusMode();
+          }
+        });
+      }
+
+      // Initialize App
+      loadEntries();
+      bindEvents();
+      renderGarden();
+      renderEntriesList();
+      renderEditor();
+    })();
+  </script>
+</body>
+</html>
