@@ -503,7 +503,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         filterMode: 'all', // 'all' | 'favourites' | 'on-this-day' | 'search'
         searchQuery: '',
         focusMode: false,
-        saveTimer: null
+        saveTimer: null,
+        storageReadFailed: false
       };
 
       // DOM Elements Cache
@@ -576,6 +577,13 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         return Math.max(1, Math.round(words / 180));
       }
 
+      function localDateISO(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
       function formatShortDate(dateISO) {
         // e.g., "08 Dec"
         const [y, m, d] = dateISO.split('-').map(Number);
@@ -615,47 +623,76 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }, 2400);
       }
 
+      function validEntries(entries) {
+        return Array.isArray(entries) && entries.every(entry =>
+          entry && typeof entry.id === 'string' &&
+          typeof entry.title === 'string' && typeof entry.content === 'string' &&
+          typeof entry.dateISO === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.dateISO)
+        );
+      }
+
+      function markSaveError(message) {
+        el.saveStatusText.textContent = message;
+        el.saveDot.classList.remove('bg-flwr-forest', 'bg-amber-500');
+        el.saveDot.classList.add('bg-red-500');
+      }
+
       function loadEntries() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
+          if (raw !== null) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              state.entries = parsed;
-              state.activeId = parsed[0].id;
-              return;
-            }
+            if (!validEntries(parsed)) throw new Error('Invalid stored journal format');
+            state.entries = parsed;
+            state.activeId = parsed[0]?.id || null;
+            return;
           }
         } catch (err) {
           console.error('Error loading journal from storage:', err);
+          state.storageReadFailed = true;
+          markSaveError('Storage unavailable — export or restore a backup');
+          return;
         }
         state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
         state.activeId = state.entries[0].id;
         persistEntries(true);
       }
 
-      function persistEntries(immediate = false) {
-        el.saveStatusText.textContent = 'Saving...';
-        el.saveDot.classList.remove('bg-flwr-forest');
-        el.saveDot.classList.add('bg-amber-500');
-
+      function commitEntries() {
         clearTimeout(state.saveTimer);
-        const commit = () => {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
-          } catch (e) {
-            console.error('Storage quota exceeded:', e);
-          }
-          el.saveStatusText.textContent = 'Saved on this device';
-          el.saveDot.classList.remove('bg-amber-500');
-          el.saveDot.classList.add('bg-flwr-forest');
-        };
-
-        if (immediate) {
-          commit();
-        } else {
-          state.saveTimer = setTimeout(commit, 320);
+        state.saveTimer = null;
+        if (state.storageReadFailed) {
+          markSaveError('Storage unavailable — export or restore a backup');
+          return false;
         }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+        } catch (err) {
+          console.error('Could not save journal:', err);
+          markSaveError('Not saved — export a backup');
+          return false;
+        }
+        el.saveStatusText.textContent = 'Saved on this device';
+        el.saveDot.classList.remove('bg-amber-500', 'bg-red-500');
+        el.saveDot.classList.add('bg-flwr-forest');
+        return true;
+      }
+
+      function persistEntries(immediate = false) {
+        if (state.storageReadFailed) {
+          markSaveError('Storage unavailable — export or restore a backup');
+          return false;
+        }
+        el.saveStatusText.textContent = 'Saving...';
+        el.saveDot.classList.remove('bg-flwr-forest', 'bg-red-500');
+        el.saveDot.classList.add('bg-amber-500');
+        clearTimeout(state.saveTimer);
+        if (immediate) return commitEntries();
+        state.saveTimer = setTimeout(commitEntries, 320);
+      }
+
+      function flushPendingSave() {
+        if (state.saveTimer !== null) commitEntries();
       }
 
       // =========================================================
@@ -663,8 +700,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // =========================================================
       function renderGarden() {
         el.gardenGrid.innerHTML = '';
-        // Anchor timeline end around Dec 8, 2026 (or latest entry date) so activity matches December 2026
-        const anchorDate = new Date(2026, 11, 8);
+        // Display the most recent 72 local calendar days.
+        const anchorDate = new Date();
+        el.gardenMonthLabel.textContent = anchorDate.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
         const totalCells = 72; // 12 columns x 6 rows
 
         // Map entry word counts by dateISO
@@ -673,16 +711,6 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const wc = countWords(entry.content);
           wordsByDate[entry.dateISO] = (wordsByDate[entry.dateISO] || 0) + wc;
         });
-
-        // Aesthetic baseline botanical pattern for past days so the garden looks alive like the screenshot
-        const baselinePattern = [
-          0, 1, 0, 2, 1, 0, 1, 3, 1, 0, 2, 1,
-          2, 0, 1, 1, 0, 2, 0, 1, 2, 1, 0, 1,
-          0, 2, 1, 0, 2, 1, 3, 0, 1, 2, 1, 0,
-          1, 0, 3, 1, 0, 2, 1, 2, 0, 1, 3, 1,
-          0, 1, 0, 2, 1, 0, 1, 2, 1, 0, 2, 1,
-          1, 2, 1, 0, 1, 3, 2, 0, 1, 2, 1, 3
-        ];
 
         for (let i = 0; i < totalCells; i++) {
           const daysAgo = totalCells - 1 - i;
@@ -694,7 +722,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const dd = String(cellDate.getDate()).padStart(2, '0');
           const iso = `${yyyy}-${mm}-${dd}`;
 
-          let level = baselinePattern[i % baselinePattern.length];
+          let level = 0;
           const realWords = wordsByDate[iso] || 0;
 
           if (realWords > 0) {
@@ -713,7 +741,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const tile = document.createElement('button');
           tile.type = 'button';
           tile.className = `aspect-square w-full rounded-[3px] ${colorClass} hover:ring-1 hover:ring-flwr-forest transition-transform hover:scale-110 focus:outline-none`;
-          const displayWords = realWords > 0 ? `${realWords}w` : (level > 0 ? `${level * 65}w` : 'Rest day');
+          const displayWords = realWords > 0 ? `${realWords}w` : 'Rest day';
           const shortLabel = `${dd} ${cellDate.toLocaleDateString('en-GB', { month: 'short' })}: ${displayWords}`;
 
           tile.setAttribute('aria-label', shortLabel);
@@ -739,7 +767,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           list = list.filter(e => e.starred);
         } else if (state.filterMode === 'on-this-day') {
           // Match month & day (e.g. 12-08) across any year
-          const targetMD = '12-08';
+          const targetMD = localDateISO().slice(5);
           list = list.filter(e => e.dateISO.slice(5) === targetMD);
         }
 
@@ -765,7 +793,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           el.clearFilterBtn.classList.remove('hidden');
         } else if (state.filterMode === 'on-this-day') {
           el.listHeading.textContent = 'On this day';
-          el.listSubheading.textContent = '8 December across the years';
+          el.listSubheading.textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) + ' across the years';
           el.clearFilterBtn.classList.remove('hidden');
         } else if (state.searchQuery.trim()) {
           el.listHeading.textContent = 'Search';
@@ -773,7 +801,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           el.clearFilterBtn.classList.remove('hidden');
         } else {
           el.listHeading.textContent = 'Entries';
-          el.listSubheading.textContent = 'December, 2026';
+          el.listSubheading.textContent = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
           el.clearFilterBtn.classList.add('hidden');
         }
 
@@ -899,7 +927,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // ACTIONS: Create, Edit, Star, Delete, Duplicate, Focus Mode
       // =========================================================
       function createNewEntry() {
-        const todayISO = '2026-12-08';
+        const todayISO = localDateISO();
         const newEntry = {
           id: 'entry-' + Date.now(),
           title: '',
@@ -984,6 +1012,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // EVENT LISTENERS
       // =========================================================
       function bindEvents() {
+        window.addEventListener('pagehide', flushPendingSave);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') flushPendingSave();
+        });
         // New entry buttons
         el.newEntryBtn.addEventListener('click', createNewEntry);
         el.mobileNewBtn.addEventListener('click', createNewEntry);
@@ -992,6 +1024,11 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.navItems.forEach(btn => {
           btn.addEventListener('click', () => {
             const mode = btn.dataset.nav;
+            if (window.innerWidth < 768) {
+              el.editorPane.classList.add('hidden');
+              el.editorPane.classList.remove('flex');
+              el.entriesPane.classList.remove('hidden');
+            }
             updateNavHighlight(mode);
 
             if (mode === 'search') {
@@ -1191,14 +1228,19 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           reader.onload = (evt) => {
             try {
               const imported = JSON.parse(evt.target.result);
-              if (Array.isArray(imported) && imported.length > 0 && imported[0].id) {
+              if (validEntries(imported)) {
+                if (!window.confirm('Restore this backup and replace the current journal?')) {
+                  e.target.value = '';
+                  return;
+                }
                 state.entries = imported;
-                state.activeId = imported[0].id;
-                persistEntries(true);
+                state.activeId = imported[0]?.id || null;
+                state.storageReadFailed = false;
+                const saved = persistEntries(true);
                 renderEntriesList();
                 renderEditor();
                 renderGarden();
-                el.modalFeedback.textContent = `Restored ${imported.length} entries successfully.`;
+                el.modalFeedback.textContent = saved ? `Restored ${imported.length} entries successfully.` : 'Backup loaded, but not saved on this device.';
                 el.modalFeedback.classList.remove('hidden');
               } else {
                 el.modalFeedback.textContent = 'Invalid flwr. backup file format.';
@@ -1215,6 +1257,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
         // Reset Demo Sample Entries
         el.resetDemoBtn.addEventListener('click', () => {
+          if (!window.confirm('Replace your journal with the sample entries? Export a backup first if needed.')) return;
+          state.storageReadFailed = false;
           state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
           state.activeId = state.entries[0].id;
           state.filterMode = 'all';
@@ -1222,11 +1266,11 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           el.searchInput.value = '';
           el.searchContainer.classList.add('hidden');
           updateNavHighlight('all');
-          persistEntries(true);
+          const saved = persistEntries(true);
           renderEntriesList();
           renderEditor();
           renderGarden();
-          el.modalFeedback.textContent = 'Sample journal entries restored.';
+          el.modalFeedback.textContent = saved ? 'Sample journal entries restored.' : 'Samples loaded, but not saved on this device.';
           el.modalFeedback.classList.remove('hidden');
         });
 
