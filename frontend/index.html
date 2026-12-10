@@ -302,6 +302,19 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 @media(max-width:700px){.fx-auth-grid{grid-template-columns:1fr}.fx-auth-left{min-height:540px;gap:28px;padding:25px}.fx-auth-right{min-height:450px;padding:75px 26px}.fx-auth-quote{font-size:35px}}
 @media(prefers-reduced-motion:reduce){#fx-auth *{animation:none!important;transition:none!important}}
 </style>
+
+<style id="fx-entry-stability">
+.fx-wrap{position:relative}
+.fx-wrap .fx-actions{position:relative;top:auto;bottom:auto;left:auto;right:auto;max-height:0;overflow:hidden;padding:0 4px;border-width:0;margin:0 3px;transition:max-height .25s ease,padding .25s ease,opacity .2s,transform .3s cubic-bezier(.2,1.4,.3,1),visibility .2s}
+.fx-wrap:is(:hover,:focus-within,.fx-open) .fx-actions{max-height:42px;padding:4px;border-width:1px;transform:none}
+.fx-wrap:is(:hover,:focus-within,.fx-open) .fx-actions[data-style="3"]{border-width:0}
+.fx-wrap:has(.fx-rename) :is(.fx-actions,.fx-touch){display:none!important}
+.fx-reordering .fx-actions,.fx-reordering .fx-touch{display:none!important}
+.fx-reordering .fx-wrap:has(.fm-lift){z-index:20}
+#editor-title:disabled,#editor-body:disabled{cursor:default}
+@media(hover:none){.fx-wrap{padding-bottom:24px}.fx-wrap:not(.fx-open) .fx-actions{max-height:0!important;padding:0 4px!important;border-width:0!important;visibility:hidden!important;opacity:0!important}.fx-wrap.fx-open .fx-actions{margin-bottom:2px}}
+@media(prefers-reduced-motion:reduce){.fx-wrap .fx-actions{transition:none!important}}
+</style>
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
 
@@ -1083,10 +1096,11 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             </p>
           `;
 
-          card.addEventListener('click', () => {
+          card.addEventListener('click', (event) => {
             state.activeId = entry.id;
             renderEntriesList();
             renderEditor();
+            if (event.detail === 0 && window.innerWidth >= 768) [...el.entriesList.querySelectorAll('.fm-card')].find(n=>n.dataset.entryId===entry.id)?.focus({preventScroll:true});
             // On mobile, switch view to editor
             if (window.innerWidth < 768) {
               el.entriesPane.classList.add('hidden');
@@ -1125,7 +1139,15 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
       function renderEditor() {
         const entry = getActiveEntry();
+        el.editorTitle.disabled = !entry;
+        el.editorBody.disabled = !entry;
+        el.starToggleBtn.disabled = !entry;
+        el.editorTitle.placeholder = entry ? 'Untitled reflection...' : 'Create a new entry to begin';
+        el.editorBody.placeholder = entry ? 'Begin writing at your own pace...' : 'Use + New entry to start writing.';
         if (!entry) {
+          el.starIcon.setAttribute('fill','none');
+          el.starIcon.setAttribute('stroke','currentColor');
+          el.starToggleBtn.classList.remove('text-flwr-forest');
           el.editorDateHeader.textContent = 'NO ENTRY SELECTED';
           el.editorTitle.value = '';
           el.editorBody.value = '';
@@ -1135,8 +1157,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
         state.activeId = entry.id;
         el.editorDateHeader.textContent = formatFullEditorialDate(entry.dateISO);
-        el.editorTitle.value = entry.title;
-        el.editorBody.value = entry.content;
+        if (el.editorTitle.value !== entry.title) el.editorTitle.value = entry.title;
+        if (el.editorBody.value !== entry.content) el.editorBody.value = entry.content;
 
         // Update Star icon visual state
         if (entry.starred) {
@@ -1162,23 +1184,25 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // ACTIONS: Create, Edit, Star, Delete, Duplicate, Focus Mode
       // =========================================================
       function createNewEntry() {
+        if (state.storageReadFailed) { showToast('Storage unavailable — restore a backup first'); return; }
+        const previousEntries = state.entries, previousActive = state.activeId;
         const todayISO = localDateISO();
         const newEntry = {
-          id: 'entry-' + Date.now(),
+          id: globalThis.crypto?.randomUUID?.() || 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2),
           title: '',
           dateISO: todayISO,
           starred: false,
           content: ''
         };
-        state.entries.unshift(newEntry);
+        state.entries = [newEntry, ...previousEntries];
         state.activeId = newEntry.id;
+        if (!commitEntries()) { state.entries = previousEntries; state.activeId = previousActive; showToast('Could not save new entry'); return; }
         state.filterMode = 'all';
         state.searchQuery = '';
         el.searchInput.value = '';
         el.searchContainer.classList.add('hidden');
         updateNavHighlight('all');
 
-        persistEntries(true);
         renderEntriesList();
         renderEditor();
         renderGarden();
@@ -1608,8 +1632,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  function allowed(){return state.filterMode==='all'&&!state.searchQuery.trim()&&!state.storageReadFailed}
  function reorder(id,to){if(!allowed())return;const from=state.entries.findIndex(e=>e.id===id);if(from<0||to<0||from===to)return;const previous=[...state.entries],next=[...previous];next.splice(to,0,next.splice(from,1)[0]);state.entries=next;if(!commitEntries())state.entries=previous;renderEntriesList()}
  el.entriesList.addEventListener('pointerdown',e=>{const card=e.target.closest('.fm-card');if(!desktop.matches||!allowed()||e.button!==0||!card||state.entries.find(n=>n.id===card.dataset.entryId)?.pinned)return;drag={card,id:card.dataset.entryId,y:e.clientY,pid:e.pointerId,start:false,to:state.entries.findIndex(n=>n.id===card.dataset.entryId)}});
- window.addEventListener('pointermove',e=>{if(!drag||drag.pid!==e.pointerId)return;const d=drag;if(!d.start&&Math.abs(e.clientY-d.y)<7)return;if(!d.start){d.start=true;d.card.classList.add('fm-lift');el.entriesList.setPointerCapture(e.pointerId)}const cards=[...el.entriesList.querySelectorAll('.fm-card')].filter(c=>!state.entries.find(n=>n.id===c.dataset.entryId)?.pinned);const y=e.clientY;let to=cards.findIndex(c=>y<c.getBoundingClientRect().top+c.offsetHeight/2);const target=to<0?cards.length-1:Math.min(cards.length-1,to);d.to=state.entries.findIndex(n=>n.id===cards[target]?.dataset.entryId);const from=cards.indexOf(d.card);d.card.style.transform='translateY('+(y-d.y)+'px) scale(1.025)';cards.forEach((c,i)=>{if(c===d.card)return;let shift=from<target&&i>from&&i<=target?-d.card.offsetHeight:from>target&&i>=target&&i<from?d.card.offsetHeight:0;c.style.transform='translateY('+shift+'px)';c.style.transition=reduce.matches?'none':'transform .3s cubic-bezier(.2,1.2,.4,1)'})});
- function drop(e,cancel=false){if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;if(el.entriesList.hasPointerCapture(e.pointerId))el.entriesList.releasePointerCapture(e.pointerId);if(!d.start)return;suppressClick=true;setTimeout(()=>suppressClick=false,100);if(!cancel)reorder(d.id,d.to);renderEntriesList()}
+ window.addEventListener('pointermove',e=>{if(!drag||drag.pid!==e.pointerId)return;const d=drag;if(!d.card.isConnected){drag=null;el.entriesList.classList.remove('fx-reordering');return}if(!d.start&&Math.abs(e.clientY-d.y)<7)return;if(!d.start){d.start=true;el.entriesList.classList.add('fx-reordering');d.card.classList.add('fm-lift');d.slots=[...el.entriesList.querySelectorAll('.fm-card')].filter(c=>!state.entries.find(n=>n.id===c.dataset.entryId)?.pinned).map(c=>{const wrap=c.closest('.fx-wrap')||c,r=wrap.getBoundingClientRect();return {card:c,wrap,mid:r.top+r.height/2,height:r.height}});el.entriesList.setPointerCapture(e.pointerId)}const slots=d.slots,from=slots.findIndex(s=>s.card===d.card);if(from<0)return;const y=slots[from].mid+e.clientY-d.y;let target=from;while(target>0&&y<slots[target-1].mid)target--;while(target<slots.length-1&&y>slots[target+1].mid)target++;d.to=state.entries.findIndex(n=>n.id===slots[target].card.dataset.entryId);slots.forEach((s,i)=>{const shift=i===from?e.clientY-d.y:from<target&&i>from&&i<=target?-slots[from].height:from>target&&i>=target&&i<from?slots[from].height:0;s.wrap.style.transform='translateY('+shift+'px)'+(i===from?' scale(1.025)':'');s.wrap.style.transition=i===from||reduce.matches?'none':'transform .3s cubic-bezier(.2,1.2,.4,1)';if(i===from)s.wrap.style.zIndex='20'})});
+ function drop(e,cancel=false){if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;el.entriesList.classList.remove('fx-reordering');if(el.entriesList.hasPointerCapture(e.pointerId))el.entriesList.releasePointerCapture(e.pointerId);if(!d.start)return;suppressClick=true;setTimeout(()=>suppressClick=false,100);if(!cancel)reorder(d.id,d.to);renderEntriesList()}
  window.addEventListener('pointerup',e=>drop(e));window.addEventListener('pointercancel',e=>drop(e,true));el.entriesList.addEventListener('lostpointercapture',e=>drop(e,true));el.entriesList.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation()}},true);
  el.entriesList.addEventListener('keydown',e=>{const c=e.target.closest('.fm-card');if(!c||!allowed()||!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const normal=state.entries.filter(n=>!n.pinned),i=normal.findIndex(n=>n.id===c.dataset.entryId);if(i<0)return;const target=normal[i+(e.key==='ArrowUp'?-1:1)];if(target)reorder(c.dataset.entryId,state.entries.indexOf(target));[...el.entriesList.querySelectorAll('.fm-card')].find(n=>n.dataset.entryId===c.dataset.entryId)?.focus()});
  // Desktop wrapper only: mobile keeps the existing drawer and editor.
@@ -1664,10 +1688,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         function edit(id,fn){if(state.storageReadFailed||pending.has(id)||!find(id))return false;return change(state.entries.map(e=>e.id===id?fn({...e}):e))}
         function duplicate(id){let e=find(id);if(!e||state.storageReadFailed)return;let copy={...JSON.parse(JSON.stringify(e)),id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2),title:getCleanCardTitle(e.title)+' (Copy)',pinned:false};if(change([copy,...state.entries]))showToast('Entry duplicated')}
         function exportOne(id){let e=find(id);if(!e)return;let slug=e.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');downloadFile((slug||'entry')+'.md','# '+(e.title||'Untitled')+'\n*'+formatFullEditorialDate(e.dateISO)+'*\n\n'+e.content+'\n','text/markdown;charset=utf-8')}
-        async function remove(id){if(!find(id)||pending.has(id)||state.storageReadFailed)return;pending.add(id);const wrap=cardFor(id)?.parentElement;
+        async function remove(id){if(!find(id)||pending.has(id)||state.storageReadFailed)return;const original=find(id);pending.add(id);const wrap=cardFor(id)?.parentElement;
           if(wrap&&!reduced.matches&&prefs.delete!==3){const r=wrap.getBoundingClientRect();if(prefs.delete===0)for(let i=0;i<55;i++){const d=document.createElement('i');Object.assign(d.style,{position:'fixed',zIndex:9997,left:r.left+(i*47.7)%r.width+'px',top:r.top+(i*29.3)%r.height+'px',width:2+i%3+'px',height:2+i%3+'px',borderRadius:'50%',background:['#879d8a','#5b7066','#b2bdb0'][i%3],pointerEvents:'none'});document.body.append(d);d.animate([{opacity:0},{opacity:.7,offset:.2},{opacity:0,transform:'translate('+(15+i%8*5)+'px,'+(-8-i%9*4)+'px) scale(.2)'}],{duration:600+i%6*30,delay:i%12*12}).finished.then(()=>d.remove(),()=>d.remove())}
             const frames=prefs.delete===1?[{transform:'none'},{transform:'perspective(500px) rotateY(-85deg) rotateZ(-8deg)',opacity:0}]:prefs.delete===2?[{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(13px)',transform:'scale(.65)'}]:[{opacity:1},{opacity:0,filter:'blur(8px)',transform:'translateY(-7px)'}];try{await wrap.animate(frames,{duration:780,fill:'forwards'}).finished}catch{}}
-          const at=state.entries.findIndex(e=>e.id===id);if(at>=0){const item=JSON.parse(JSON.stringify(state.entries[at])),next=state.entries.filter(e=>e.id!==id);if(change(next,state.activeId===id?(next[0]?.id||null):state.activeId)){undoItems.push({item,at});undo.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{undoItems=[];undo.hidden=true},15000)}else renderEntriesList()}pending.delete(id)
+          const at=state.entries.findIndex(e=>e===original);if(at>=0){const item=JSON.parse(JSON.stringify(state.entries[at])),next=state.entries.filter(e=>e.id!==id);if(change(next,state.activeId===id?([...next].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))[0]?.id||null):state.activeId)){undoItems.push({item,at});undo.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{undoItems=[];undo.hidden=true},15000)}else renderEntriesList()}pending.delete(id);if(wrap?.isConnected){wrap.getAnimations().forEach(a=>a.cancel());renderEntriesList()}
         }
         undo.querySelector('button').onclick=()=>{let x=undoItems.at(-1);if(!x)return;let next=[...state.entries];if(next.some(e=>e.id===x.item.id))return;next.splice(Math.min(x.at,next.length),0,x.item);if(change(next,state.activeId||x.item.id)){undoItems.pop();undo.hidden=!undoItems.length}};
         function rename(id,wrap){const e=find(id),card=cardFor(id);if(!e||!card)return;const input=document.createElement('input');input.className='fx-rename';input.value=e.title;input.setAttribute('aria-label','Rename entry');card.style.display='none';wrap.prepend(input);input.focus();input.select();let done=false;const end=save=>{if(done)return;done=true;const value=input.value;input.remove();card.style.display='';if(save)edit(id,n=>({...n,title:value}))};input.onblur=()=>end(true);input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();end(true)}else if(ev.key==='Escape'){ev.preventDefault();end(false)}}}
