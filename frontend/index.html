@@ -1396,7 +1396,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
       function installAppearanceMotion(){
  const $=id=>document.getElementById(id),root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),desktop=matchMedia('(min-width:768px)');
- const defaults={appearance:0,text:0,panel:0,button:0,toggle:0,mode:'system',width:512,collapsed:false,hover:true};
+ const defaults={appearance:0,text:0,panel:0,button:0,toggle:0,mode:'system',width:512,collapsed:false};
  let prefs={...defaults};try{const raw=JSON.parse(localStorage.getItem('flwr_appearance_motion_v1')||'{}');for(const k of Object.keys(defaults))if(typeof raw[k]===typeof defaults[k])prefs[k]=raw[k]}catch{}
  const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Smoked Glass','Opal Glass','Sage Glass'],text:['Magnetic','Glass Refraction','Elastic Snap','Aurora','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight']};
  for(const k of Object.keys(names))if(!Number.isInteger(prefs[k])||!names[k][prefs[k]])prefs[k]=defaults[k];
@@ -1417,7 +1417,6 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const selects={};
  function selectField(key,label,options,strings=false){const row=document.createElement('label');row.textContent=label;const s=document.createElement('select');s.setAttribute('aria-label',label);options.forEach((n,i)=>{const o=document.createElement('option');o.textContent=n;o.value=strings?n.toLowerCase():String(i);s.append(o)});s.value=String(prefs[key]);s.onchange=()=>{prefs[key]=strings?s.value:Number(s.value);apply();store()};row.append(s);settings.append(row);selects[key]=s}
  Object.keys(names).forEach(k=>selectField(k,labels[k],names[k]));selectField('mode','Color mode',['Light','Dark','System'],true);
- const hover=document.createElement('label');hover.textContent='Expand collapsed panel on hover';const check=document.createElement('input');check.type='checkbox';check.checked=prefs.hover;check.onchange=()=>{prefs.hover=check.checked;store()};hover.append(check);settings.append(hover);
  el.settingsModal.querySelector('.space-y-3').prepend(settings);
  const palettes=[
  null,
@@ -1489,7 +1488,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const rail=document.createElement('div');rail.id='fm-panel-rail';panel.append(rail);
  const seam=document.createElement('div');seam.id='fm-seam';seam.tabIndex=0;seam.setAttribute('role','separator');seam.setAttribute('aria-label','Resize unified panel');seam.setAttribute('aria-orientation','vertical');seam.innerHTML='<canvas aria-hidden="true"></canvas>';panel.append(seam);
  const control=document.createElement('button');control.id='fm-panel-button';control.type='button';control.textContent='◫';control.title='Collapse or restore panel';control.setAttribute('aria-label',control.title);el.toolbarExpandBtn.before(control);
- const shell=$('app-shell');let width=512,temporary=false,frame=0,goal=512,hoverTimer,resizeDrag=null;
+ const shell=$('app-shell');let width=512,frame=0,goal=512,resizeDrag=null;
  const max=()=>Math.max(320,Math.min(660,shell.clientWidth-300)),bound=n=>Math.max(52,Math.min(max(),n)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const panelModes=[{time:360,spring:true},{time:420,spring:true,scale:true},{time:400,blur:true},{time:460,fold:true},{time:520,curtain:true},{time:340,spring:true,elastic:true},{time:0}];
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
@@ -1502,20 +1501,18 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  content.style.maskImage=m.curtain&&p<.999?'linear-gradient(90deg,#000 '+Math.max(0,p*100-10)+'%,transparent '+(p*100+3)+'%)':'none';
  panel.classList.toggle('fm-folded',p<.025);seam.setAttribute('aria-valuemin','52');seam.setAttribute('aria-valuemax',String(max()));seam.setAttribute('aria-valuenow',String(Math.round(width)))}
  function move(n){finishReveal();stop();goal=bound(n);const start=width,end=goal,m=panelModes[prefs.panel],duration=reduce.matches?0:m.time;if(!desktop.matches||!duration||Math.abs(start-end)<1){paint(end);return}const t0=performance.now();function step(now){let t=clamp((now-t0)/duration,0,1),q=1-Math.pow(1-t,3);if(m.spring){const d=m.elastic?5.5:7.4,f=m.elastic?13:10.5;q=1-Math.exp(-d*t)*(Math.cos(f*t)+(d/f)*Math.sin(f*t))}paint(t===1?end:start+(end-start)*q);if(t<1)frame=requestAnimationFrame(step);else frame=0}frame=requestAnimationFrame(step)}
- function togglePanel(){clearTimeout(hoverTimer);const open=goal<=52||temporary;temporary=false;prefs.collapsed=!open;move(open?prefs.width:52);store()}
+ function togglePanel(){const open=prefs.collapsed;prefs.collapsed=!open;move(open?prefs.width:52);store()}
 
  control.onclick=togglePanel;
  function railBtn(text,label,fn){let b=document.createElement('button');b.type='button';b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;rail.append(b)}
- railBtn('f.','Expand panel',()=>{prefs.collapsed=false;temporary=false;move(prefs.width);store()});railBtn('+','New entry',createNewEntry);railBtn('⌕','Search journal',()=>{prefs.collapsed=false;move(prefs.width);store();el.navItems[0].click()});railBtn('▤','All entries',()=>{prefs.collapsed=false;move(prefs.width);store();[...el.navItems].find(b=>b.dataset.nav==='all')?.click()});railBtn('☆','Favourites',()=>{prefs.collapsed=false;move(prefs.width);store();[...el.navItems].find(b=>b.dataset.nav==='favourites')?.click()});
- panel.addEventListener('pointerenter',()=>{clearTimeout(hoverTimer);if(prefs.hover&&prefs.collapsed&&!temporary&&!resizeDrag)hoverTimer=setTimeout(()=>{temporary=true;move(prefs.width)},120)});
- panel.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer);if(temporary&&!resizeDrag)hoverTimer=setTimeout(()=>{temporary=false;move(52)},160)});
- seam.onpointerdown=e=>{if(e.button!==0)return;clearTimeout(hoverTimer);temporary=false;stop();finishReveal();resizeDrag={x:e.clientX,w:width,oldWidth:prefs.width,pid:e.pointerId};seam.setPointerCapture(e.pointerId)};
+ railBtn('f.','Expand panel',()=>{prefs.collapsed=false;move(prefs.width);store()});railBtn('+','New entry',createNewEntry);railBtn('⌕','Search journal',()=>{prefs.collapsed=false;move(prefs.width);store();el.navItems[0].click()});railBtn('▤','All entries',()=>{prefs.collapsed=false;move(prefs.width);store();[...el.navItems].find(b=>b.dataset.nav==='all')?.click()});railBtn('☆','Favourites',()=>{prefs.collapsed=false;move(prefs.width);store();[...el.navItems].find(b=>b.dataset.nav==='favourites')?.click()});
+ seam.onpointerdown=e=>{if(e.button!==0)return;stop();finishReveal();resizeDrag={x:e.clientX,w:width,oldWidth:prefs.width,pid:e.pointerId};seam.setPointerCapture(e.pointerId)};
  seam.onpointermove=e=>{if(resizeDrag?.pid===e.pointerId){const n=bound(resizeDrag.w+e.clientX-resizeDrag.x);if(n>=320)prefs.width=n;paint(n)}};
  function endResize(e,cancel=false){if(resizeDrag?.pid!==e.pointerId)return;const d=resizeDrag;resizeDrag=null;if(seam.hasPointerCapture(e.pointerId))seam.releasePointerCapture(e.pointerId);if(cancel){prefs.width=d.oldWidth;move(d.w);return}if(Math.abs(width-d.w)<3){prefs.width=d.oldWidth;move(d.w);return}prefs.collapsed=width<235;if(prefs.collapsed)prefs.width=d.oldWidth;else prefs.width=Math.max(320,width);move(prefs.collapsed?52:prefs.width);store()}
  seam.onpointerup=e=>endResize(e);seam.onpointercancel=e=>endResize(e,true);seam.onlostpointercapture=e=>endResize(e,true);seam.ondblclick=togglePanel;
  seam.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePanel()}else if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(width<150){prefs.collapsed=false;move(prefs.width)}else{prefs.width=Math.max(320,bound(width+(e.key==='ArrowLeft'?-24:24)));move(prefs.width)}store()}};
  const oldFocus=toggleFocusMode;toggleFocusMode=function(){oldFocus();panel.classList.toggle('fm-focus',state.focusMode&&desktop.matches)};
- desktop.addEventListener('change',()=>{panel.classList.toggle('fm-focus',state.focusMode&&desktop.matches);paint(prefs.collapsed?52:prefs.width)});window.addEventListener('resize',()=>{if(desktop.matches&&!resizeDrag){stop();goal=prefs.collapsed&&!temporary?52:bound(prefs.width);paint(goal)}});
+ desktop.addEventListener('change',()=>{panel.classList.toggle('fm-focus',state.focusMode&&desktop.matches);paint(prefs.collapsed?52:prefs.width)});window.addEventListener('resize',()=>{if(desktop.matches&&!resizeDrag){stop();goal=prefs.collapsed?52:bound(prefs.width);paint(goal)}});
  // Surface tension: elastic line, pointer proximity, no permanent grip.
  const canvas=seam.querySelector('canvas'),ctx=canvas.getContext('2d');let a=0,ta=0,y=0,ty=0,dx=0,tdx=0,v=0,raf=0;
  function wake(){if(!raf)raf=requestAnimationFrame(draw)}
