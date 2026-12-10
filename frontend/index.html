@@ -4,39 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>flwr. — Minimalist Botanical Journal</title>
+  <meta name="theme-color" id="flwr-theme-color" content="#E7E6E1">
+  <link rel="icon" id="flwr-favicon" type="image/svg+xml" href="icons/initial.svg">
+  <link rel="manifest" href="manifest.webmanifest">
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   
-  <!-- Google Fonts: Newsreader / Lora (Editorial Serif) & Inter (Clean Sans) -->
+  <!-- Approved type system: Gilda Display / Crimson Pro / DM Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Crimson+Pro:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            serif: ['Newsreader', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Gilda Display', 'Georgia', 'serif'],
+            sans: ['DM Mono', 'ui-monospace', 'monospace'],
           },
           colors: {
             flwr: {
               outer: '#181918',
-              sidebar: '#EFF0EB',
-              sidebarBorder: '#E1E3DC',
-              list: '#F8F8F5',
-              listBorder: '#E5E6E0',
-              editor: '#FAFBF8',
-              forest: '#254135',
-              forestHover: '#1D342A',
-              sageCard: '#DFECE0',
-              sageSelected: '#DCE6DC',
-              ink: '#1F332B',
-              body: '#232B26',
-              muted: '#6E756F',
-              divider: '#E6E7E1',
+              sidebar: '#E7E6E1',
+              sidebarBorder: '#D8DBD4',
+              list: '#F0EFEA',
+              listBorder: '#D8DBD4',
+              editor: '#F9F8F4',
+              forest: '#5B7066',
+              forestHover: '#465B51',
+              sageCard: '#DEDFD7',
+              sageSelected: '#DEDFD7',
+              ink: '#282E2C',
+              body: '#282E2C',
+              muted: '#676E68',
+              divider: '#D8DBD4',
             }
           }
         }
@@ -216,6 +219,62 @@
 #garden-grid .fm-garden-tile:focus-visible{outline:1px solid #7d9d86;outline-offset:2px;border-radius:3px}
 @media(prefers-reduced-motion:reduce){#garden-grid .fm-garden-tile svg,#garden-grid .fm-mushroom-cap{transition:none!important;transform:none!important}}
 </style>
+<style>
+
+/* Japanese Ink light / Moonstone dark. Color choices are global; entry aesthetics remain independent. */
+:root{--fm-bg:#F9F8F4;--fm-ink:#282E2C;--fm-line:#D8DBD4;--fm-soft:#DEDFD7;--fm-accent:#5B7066;--fm-logo-paper:#E7E6E1}
+:root.fm-night{--fm-bg:#373A3E;--fm-ink:#E5E5DF;--fm-line:#484C51;--fm-soft:#45494D;--fm-accent:#A4A9B1;--fm-logo-paper:#292B2D;color-scheme:dark}
+body{font-family:'DM Mono',ui-monospace,monospace}
+#brand-reset,#fm-mobile-brand,#list-heading,#editor-title,#settings-modal h3{font-family:'Gilda Display',Georgia,serif;font-weight:400}
+#brand-reset{display:inline-flex;align-items:center;gap:5px;letter-spacing:-1.6px;font-size:39px;line-height:1.05;min-height:40px;text-decoration:none}
+#fm-mobile-brand{display:inline-flex;align-items:center;letter-spacing:-1px}
+.fm-brand-word{display:inline-block;white-space:nowrap}
+.fm-brand-decoration{display:inline-block;width:38px;height:38px;flex-shrink:0;align-self:center;color:var(--fm-accent)}
+.fm-brand-mark{display:inline-block;width:43px;height:43px;--icon-paper:var(--fm-logo-paper)}
+#fm-mobile-brand .fm-brand-mark{width:27px;height:27px}
+#brand-reset .fm-brand-mark{width:48px;height:48px}
+#editor-title{letter-spacing:-.025em;font-size:clamp(28px,3vw,44px);line-height:1.16}
+#editor-body{font-family:'Crimson Pro',Georgia,serif;font-size:21px;line-height:1.65;font-weight:400}
+#entries-list .fm-card h3{font-family:'Crimson Pro',Georgia,serif;font-size:17px;font-weight:500;line-height:1.2}
+#entries-list[data-appearance="6"] .fm-card h3{font-family:'DM Mono',monospace;font-size:14px;font-weight:400}
+#new-entry-btn{font:400 12px 'DM Mono',monospace}
+#left-sidebar .nav-item{font-size:12px;letter-spacing:-.35px}
+#settings-btn{font-size:11px;letter-spacing:-.4px}
+#fm-panel-rail button:first-child{font-family:'Gilda Display',Georgia,serif}
+#fm-settings select{font:400 11px 'DM Mono',monospace}
+#garden-grid{--garden-paper:#E7E6E1}
+#garden-grid .fm-garden-0{color:#D1D5CE}
+#garden-grid .fm-garden-1{color:#B2BDB0}
+#garden-grid .fm-garden-2{color:#879D8A}
+#garden-grid .fm-garden-3{color:#354D40}
+.fm-night #garden-grid{--garden-paper:#292B2D}
+.fm-night #garden-grid .fm-garden-0{color:#45494D}
+.fm-night #garden-grid .fm-garden-1{color:#686F75}
+.fm-night #garden-grid .fm-garden-2{color:#929C9B}
+.fm-night #garden-grid .fm-garden-3{color:#C7CECB}
+.fm-night .bg-flwr-editor,.fm-night .bg-white,.fm-night [class~="bg-white/90"]{background-color:#373A3E!important}
+.fm-night .bg-flwr-sidebar{background-color:#292B2D!important}
+.fm-night .bg-flwr-list{background-color:#303336!important}
+.fm-night .bg-flwr-sageCard,.fm-night .bg-flwr-sageSelected{background-color:#45494D!important}
+.fm-night .bg-flwr-forest{background-color:#A4A9B1!important;color:#292B2D!important}
+.fm-night .text-flwr-ink,.fm-night .text-flwr-body{color:#E5E5DF!important}
+.fm-night .text-flwr-muted,.fm-night [class*="text-flwr-muted/"]{color:#A8ADB0!important}
+.fm-night .text-flwr-forest{color:#C0C5CC!important}
+.fm-night [class*="border-flwr-"]{border-color:#484C51!important}
+.fm-night .editor-caret{caret-color:#E5E5DF}
+.fm-night ::selection{background:#555C64;color:#F9F8F4}
+.fm-night #star-icon[fill="#254135"]{fill:#C0C5CC;stroke:#C0C5CC}
+.fm-night .nav-item:hover,.fm-night #settings-btn:hover,.fm-night .fm-card:hover{background-color:#45494D}
+.fm-night #app-shell,.fm-night #left-sidebar,.fm-night #entries-pane,.fm-night #editor-pane{transition:background-color .4s,color .4s}
+#left-sidebar,#entries-pane,#editor-pane{transition:background-color .4s,color .4s}
+#fm-seed{color:var(--fm-accent)}
+#fm-dark .fm-shade{fill:var(--fm-logo-paper)}
+.editor-caret{caret-color:var(--fm-accent)}
+::selection{background:#DEDFD7;color:#282E2C}
+@media(max-width:767px){#editor-title{font-size:29px}#editor-body{font-size:19px}#brand-reset{font-size:34px}}
+@media(prefers-reduced-motion:reduce){#left-sidebar,#entries-pane,#editor-pane{transition:none!important}}
+
+</style>
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
 
@@ -230,7 +289,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
         </button>
-        <span class="font-serif text-2xl font-medium tracking-tight text-flwr-ink">flwr.</span>
+        <span id="fm-mobile-brand" class="font-serif text-2xl font-medium tracking-tight text-flwr-ink" aria-label="flwr">flwr.</span>
       </div>
       <div class="flex items-center gap-2">
         <button id="mobile-list-btn" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-flwr-sageCard text-flwr-ink">
@@ -254,7 +313,7 @@
       <div>
         <!-- Brand Wordmark -->
         <div class="flex items-center justify-between mb-5 px-0.5">
-          <a href="#" id="brand-reset" class="font-serif text-[32px] leading-none font-normal tracking-tight text-flwr-ink">
+          <a href="#" id="brand-reset" aria-label="flwr" class="font-serif text-[32px] leading-none font-normal tracking-tight text-flwr-ink">
             flwr.
           </a>
           <button id="close-sidebar-mobile" class="md:hidden p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink">
@@ -1434,9 +1493,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
       function installAppearanceMotion(){
  const $=id=>document.getElementById(id),root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),desktop=matchMedia('(min-width:768px)');
- const defaults={appearance:0,text:0,panel:0,button:0,toggle:0,mode:'system',width:512,collapsed:false};
+ const defaults={appearance:0,text:0,panel:0,button:0,toggle:0,mode:'system',width:512,collapsed:false,logo:0,appIcon:0};
  let prefs={...defaults};try{const raw=JSON.parse(localStorage.getItem('flwr_appearance_motion_v1')||'{}');for(const k of Object.keys(defaults))if(typeof raw[k]===typeof defaults[k])prefs[k]=raw[k]}catch{}
- const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Smoked Glass','Opal Glass','Sage Glass'],text:['Magnetic','Glass Refraction','Elastic Snap','Aurora','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight']};
+ const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Smoked Glass','Opal Glass','Sage Glass'],text:['Magnetic','Glass Refraction','Elastic Snap','Aurora','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight'],logo:['Wordmark','Floral','Mushroom','Leaf','Initial mark','Monogram'],appIcon:['Initial mark','Flower','Mushroom','Monogram']};
  for(const k of Object.keys(names))if(!Number.isInteger(prefs[k])||!names[k][prefs[k]])prefs[k]=defaults[k];
  if(!['light','dark','system'].includes(prefs.mode))prefs.mode='system';
  function store(){try{localStorage.setItem('flwr_appearance_motion_v1',JSON.stringify(prefs))}catch{}}
@@ -1450,8 +1509,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  '<svg viewBox="0 0 48 35"><defs><clipPath id="fm-window"><rect x="2" y="2" width="39" height="30" rx="3"/></clipPath></defs><rect x="2" y="2" width="39" height="30" rx="3" fill="#304638"/><g clip-path="url(#fm-window)"><g class="fm-stars" fill="#eee6c9"><path d="M21 5A7 7 0 1 0 27 17A7 7 0 0 1 21 5"/><circle cx="9" cy="8" r="1"/><circle cx="34" cy="11" r="1"/></g><g class="fm-blind"><rect x="2" y="2" width="39" height="30" fill="#d9e4cf"/><circle cx="22" cy="11" r="5" fill="#d5b575"/><path d="M2 25Q12 13 22 24Q33 16 41 24V32H2Z" fill="#8ca384"/></g></g><path d="M45 3V24" stroke="currentColor"/><circle cx="45" cy="24" r="1.6" fill="currentColor"/></svg>',
  '<svg viewBox="0 0 40 48"><rect x="13" y="24" width="14" height="22" rx="2" fill="#a9bd9e"/><path d="M20 25V19" stroke="currentColor"/><g class="fm-flame"><path d="M20 22C8 18 19 8 21 2C23 12 31 18 20 22Z" fill="#d8af67"/><path d="M20 21C16 18 21 13 21 12C25 19 22 20 20 21Z" fill="#f4e3b9"/></g><path class="fm-smoke" d="M20 18C4 9 32 9 20 1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
  ];
- const settings=document.createElement('section');settings.id='fm-settings';settings.innerHTML='<h4 style="font:600 15px Newsreader,Georgia,serif">Appearance &amp; motion</h4>';
- const labels={appearance:'Entry appearance',text:'Text reveal',panel:'Panel transition',button:'New entry style',toggle:'Dark mode toggle'};
+ const settings=document.createElement('section');settings.id='fm-settings';settings.innerHTML='<h4 style="font:500 18px Gilda Display,Georgia,serif">Appearance &amp; motion</h4>';
+ const labels={appearance:'Entry appearance',text:'Text reveal',panel:'Panel transition',button:'New entry style',toggle:'Dark mode toggle',logo:'Brand logo',appIcon:'Browser icon'};
  const selects={};
  function selectField(key,label,options,strings=false){const row=document.createElement('label');row.textContent=label;const s=document.createElement('select');s.setAttribute('aria-label',label);options.forEach((n,i)=>{const o=document.createElement('option');o.textContent=n;o.value=strings?n.toLowerCase():String(i);s.append(o)});s.value=String(prefs[key]);s.onchange=()=>{prefs[key]=strings?s.value:Number(s.value);apply();store()};row.append(s);settings.append(row);selects[key]=s}
  Object.keys(names).forEach(k=>selectField(k,labels[k],names[k]));selectField('mode','Color mode',['Light','Dark','System'],true);
@@ -1485,7 +1544,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  if(changed&&!reduce.matches)card.animate([{opacity:.55},{opacity:1}],{duration:320,easing:'ease-out'})})}
 
  const system=matchMedia('(prefers-color-scheme: dark)');
- function apply(){const dark=prefs.mode==='dark'||prefs.mode==='system'&&system.matches;root.classList.toggle('fm-night',dark);el.newEntryBtn.dataset.style=prefs.button;night.innerHTML=icons[prefs.toggle]+'<span>'+(dark?'Dark mode':'Light mode')+'</span>';night.setAttribute('aria-pressed',String(dark));selects.mode.value=prefs.mode;decorate()}
+
+ const brandParts={"initial":"<path d=\"M17 46C23 45 26 38 28 28L32 12C34 5 39 4 43 8C46 12 42 15 39 12C36 10 38 7 35 8L30 28H40L39 31H29L25 45C23 52 18 56 13 52C10 49 13 45 17 46Z\" fill=\"currentColor\"/><circle cx=\"44\" cy=\"45\" r=\"3.3\" fill=\"currentColor\"/>","flower":"<g fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\".6\"><path d=\"M32 31C14 25 10 10 21 10C28 9 31 17 32 24C32 9 43 4 49 13C53 21 44 28 37 31C51 26 60 36 54 43C48 51 37 44 34 37C39 52 28 59 21 51C16 45 23 37 28 34C12 42 3 32 10 25C16 20 25 26 32 31Z\"/></g><g fill=\"none\" stroke=\"var(--icon-paper,#8e9d85)\" stroke-width=\".75\"><path d=\"M32 32L18 28M32 32L23 16M32 32L45 17M32 32L49 40M32 32L26 49\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/></g>","mushroom":"<path d=\"M31 29C34 34 34 45 31 53L42 53C39 43 41 34 42 29Z\" fill=\"currentColor\"/><path d=\"M12 29Q13 22 24 13Q36 3 47 13Q58 21 59 29Q35 35 12 29Z\" fill=\"currentColor\"/><path d=\"M17 43L22 43L24 55H15Z\" fill=\"currentColor\"/><path d=\"M5 43Q10 28 20 32Q27 36 29 43Q16 47 5 43Z\" fill=\"currentColor\"/><g fill=\"none\" stroke=\"var(--icon-paper,#323638)\" stroke-width=\"1\" opacity=\".7\"><path d=\"M18 29L35 22L52 29M35 22V31M16 44L19 36L25 44\"/></g>","monogram":"<path d=\"M32 8C42 1 50 10 49 19C61 19 65 32 56 39C60 51 49 60 39 54C31 65 19 59 18 49C6 48 1 36 9 27C3 15 17 7 25 14Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><g transform=\"translate(10 9) scale(.7)\"><path d=\"M17 46C23 45 26 38 28 28L32 12C34 5 39 4 43 8C46 12 42 15 39 12C36 10 38 7 35 8L30 28H40L39 31H29L25 45C23 52 18 56 13 52C10 49 13 45 17 46Z\" fill=\"currentColor\"/><circle cx=\"44\" cy=\"45\" r=\"3.3\" fill=\"currentColor\"/></g>","leaf":"<path d=\"M5 43Q29 11 59 26M24 27Q18 12 8 12M38 22Q35 10 39 6M47 23Q57 13 61 16M20 33Q27 37 32 43M39 24Q42 34 48 38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g fill=\"currentColor\" opacity=\".8\"><path d=\"M8 12Q21 8 24 25Q8 25 8 12Z\"/><path d=\"M39 6Q49 16 38 22Q32 11 39 6Z\"/><path d=\"M61 16Q61 27 47 23Q49 13 61 16Z\"/><path d=\"M20 33Q34 30 32 43Q20 45 20 33Z\"/><path d=\"M39 24Q53 26 48 38Q36 36 39 24Z\"/></g>","floral":"<path d=\"M35 34Q51 39 45 62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g transform=\"translate(3 0) scale(.85)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M32 31C14 25 10 10 21 10C28 9 31 17 32 24C32 9 43 4 49 13C53 21 44 28 37 31C51 26 60 36 54 43C48 51 37 44 34 37C39 52 28 59 21 51C16 45 23 37 28 34C12 42 3 32 10 25C16 20 25 26 32 31Z\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/><path d=\"M32 27L32 23M36 32L41 30M31 37L29 42M27 31L23 29\"/></g><path d=\"M43 44Q56 33 58 43Q52 50 43 44Z\" fill=\"currentColor\" opacity=\".75\"/>"};
+ const iconKeys=['initial','flower','mushroom','monogram'];
+ function brandSvg(key,cls){return '<svg class="'+cls+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false" color="currentColor">'+brandParts[key]+'</svg>'}
+ function applyBrand(dark){const mode=prefs.logo,word='<span class="fm-brand-word">flwr.</span>',decor=['','floral','mushroom','leaf','initial','monogram'][mode];const markup=mode===0?word:mode<=3?word+brandSvg(decor,'fm-brand-decoration'):brandSvg(decor,'fm-brand-mark');$('brand-reset').innerHTML=markup;$('fm-mobile-brand').innerHTML=mode<=3?word:brandSvg(decor,'fm-brand-mark');$('flwr-favicon').href='icons/'+iconKeys[prefs.appIcon]+'.svg';$('flwr-theme-color').content=dark?'#292B2D':'#E7E6E1'}
+ function apply(){const dark=prefs.mode==='dark'||prefs.mode==='system'&&system.matches;root.classList.toggle('fm-night',dark);el.newEntryBtn.dataset.style=prefs.button;night.innerHTML=icons[prefs.toggle]+'<span>'+(dark?'Dark mode':'Light mode')+'</span>';night.setAttribute('aria-pressed',String(dark));selects.mode.value=prefs.mode;applyBrand(dark);decorate()}
  night.onclick=()=>{prefs.mode=root.classList.contains('fm-night')?'light':'dark';apply();store()};system.addEventListener('change',apply);
  // Same x-coordinate wave as the approved preview; all rows start together.
  let lastEntry=null,revealToken=0,revealAnimations=[],revealTimer=0,revealFrame=0;
