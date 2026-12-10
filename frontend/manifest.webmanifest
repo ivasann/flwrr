@@ -1,0 +1,17 @@
+{
+  "name": "flwr. — Journal",
+  "short_name": "flwr.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F9F8F4",
+  "theme_color": "#E7E6E1",
+  "icons": [
+    {
+      "src": "icons/initial.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
