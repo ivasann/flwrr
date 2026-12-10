@@ -286,6 +286,15 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 .fx-touch{display:none}@media(hover:none){.fx-touch{display:block;position:absolute;right:4px;bottom:0;z-index:3;padding:3px 6px;background:var(--fx-paper);color:var(--fx-ink);border:1px solid var(--fx-line);border-radius:5px}.fx-wrap:not(.fx-open) .fx-actions{opacity:0;visibility:hidden;pointer-events:none}}
 .fx-undo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9998;display:flex;gap:15px;padding:12px 16px;border-radius:8px;background:var(--fx-ink);color:var(--fx-paper);font:12px "DM Mono",monospace}.fx-undo[hidden]{display:none}.fx-undo button{color:inherit;text-decoration:underline;cursor:pointer}@media(prefers-reduced-motion:reduce){.fx-actions,.fx-actions *{transition:none!important}}
 </style>
+<style id="fx-writing-css">
+#fx-writing-layer{position:fixed;inset:0;pointer-events:none;z-index:9}
+#fx-writing-menu{position:fixed;z-index:9999;max-width:calc(100vw - 20px);width:260px;background:var(--fx-paper);color:var(--fx-ink);border:1px solid var(--fx-line);border-radius:10px;padding:13px;box-shadow:0 12px 35px #0002;font:11px "DM Mono",monospace}
+#fx-writing-menu[hidden]{display:none}#fx-writing-menu .fx-pigments{display:flex;gap:10px;margin:12px 0}#fx-writing-menu button{cursor:pointer;color:inherit}#fx-writing-menu .fx-pigment{width:22px;height:22px;border-radius:50%;border:1px solid #8885}#fx-writing-menu .fx-pigment[aria-pressed="true"]{outline:1px solid var(--fx-ink);outline-offset:3px}#fx-writing-menu .fx-mark-action{display:block;text-align:left;width:100%;padding:8px;border-radius:5px}#fx-writing-menu .fx-mark-action:hover{background:var(--fx-list)}
+#fx-writing-menu input[type=range]{width:100%;accent-color:var(--fx-accent)}#fx-writing-menu label{display:block;margin-bottom:8px}
+.fx-glyph{position:fixed;pointer-events:none;white-space:pre;animation:fx-ink var(--speed,350ms) ease-out both;z-index:10}@keyframes fx-ink{from{opacity:.1;filter:blur(5px);text-shadow:0 0 12px currentColor;transform:translateX(-2px)}55%{opacity:.8;filter:blur(.5px);text-shadow:0 0 3px currentColor}to{opacity:0;filter:none;transform:none}}
+#fx-caret{position:fixed;width:1.5px;pointer-events:none;background:var(--fx-accent);z-index:10;display:none}#fx-caret[data-style="1"]:after{content:"";position:absolute;bottom:-2px;left:-2px;width:5.5px;height:5.5px;background:var(--fx-accent);border-radius:50%}#fx-caret[data-style="2"]{width:2px;transform:rotate(7deg);border-radius:60% 10%;background:linear-gradient(transparent,var(--fx-accent))}
+@media(prefers-reduced-motion:reduce){.fx-glyph{display:none!important}#fx-caret{display:none!important}}
+</style>
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
 
@@ -1664,11 +1673,59 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.duplicateEntryBtn.addEventListener('click',ev=>{ev.stopImmediatePropagation();el.moreDropdown.classList.add('hidden');const e=getActiveEntry();if(e)duplicate(e.id)},true)
       }
 
+
+      function installWritingDetails(){
+        const b=el.editorBody,reduce=matchMedia('(prefers-reduced-motion: reduce)'),prefs={typing:0,speed:350,caret:1,pigment:0,thickness:3};
+        try{const p=JSON.parse(localStorage.getItem('flwr_writing_details_v1')||'{}');for(const k of Object.keys(prefs))if(Number.isFinite(p[k]))prefs[k]=p[k];prefs.typing=Math.max(0,Math.min(1,Math.round(prefs.typing)));prefs.caret=Math.max(0,Math.min(2,Math.round(prefs.caret)));prefs.speed=Math.max(120,Math.min(900,prefs.speed));prefs.pigment=Math.max(0,Math.min(5,Math.round(prefs.pigment)));prefs.thickness=Math.max(1,Math.min(6,prefs.thickness))}catch{}
+        const persist=()=>{try{localStorage.setItem('flwr_writing_details_v1',JSON.stringify(prefs))}catch{}};
+        const setting=document.getElementById('fm-settings');
+        for(const [key,label,options] of [['typing','Typing animation',['Living Ink','Off']],['caret','Caret',['Classic','Little Seed','Quill Tip']]]){const row=document.createElement('label'),s=document.createElement('select');row.textContent=label;options.forEach((n,i)=>s.add(new Option(n,i)));s.value=prefs[key];s.onchange=()=>{prefs[key]=+s.value;persist();schedule()};row.append(s);setting.append(row)}
+        const speed=document.createElement('label');speed.textContent='Living Ink speed';const slider=document.createElement('input');slider.type='range';slider.min=120;slider.max=900;slider.step=10;slider.value=prefs.speed;slider.setAttribute('aria-label','Living Ink duration in milliseconds');slider.oninput=()=>{prefs.speed=+slider.value;slider.title=prefs.speed+' ms';persist()};speed.append(slider);setting.append(speed);
+        const canvas=document.createElement('canvas');canvas.id='fx-writing-layer';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);const ctx=canvas.getContext('2d');
+        const caret=document.createElement('div');caret.id='fx-caret';caret.setAttribute('aria-hidden','true');document.body.append(caret);
+        const mirror=document.createElement('div');mirror.setAttribute('aria-hidden','true');Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',whiteSpace:'pre-wrap',overflowWrap:'break-word',overflow:'hidden',margin:'0',zIndex:-1});document.body.append(mirror);
+        const colors=[['#444841','#987653','#718466','#617397','#886b98','#bc7e89'],['#d8dcd5','#d5af8d','#afc77f','#a4b9ed','#cba2df','#e7a1bc']],names=['Graphite','Sepia','Moss','Indigo','Plum','Dusty Rose'];
+        const color=i=>colors[Number(document.documentElement.classList.contains('fm-night'))][Math.max(0,Math.min(5,Number(i)||0))];
+        let node,rect,style,frame=0,composing=false,before=null,selection=null;
+        function layout(){rect=b.getBoundingClientRect();style=getComputedStyle(b);Object.assign(mirror.style,{left:rect.left+'px',top:rect.top+'px',width:b.clientWidth+'px',height:b.clientHeight+'px',boxSizing:'border-box',font:style.font,lineHeight:style.lineHeight,letterSpacing:style.letterSpacing,wordSpacing:style.wordSpacing,padding:style.padding,textAlign:style.textAlign,tabSize:style.tabSize,direction:style.direction});mirror.textContent=b.value+'\u200b';node=mirror.firstChild;mirror.scrollTop=b.scrollTop;mirror.scrollLeft=b.scrollLeft}
+        function boxes(start,end){const r=document.createRange();r.setStart(node,Math.max(0,Math.min(b.value.length,start)));r.setEnd(node,Math.max(0,Math.min(b.value.length+1,end)));return [...r.getClientRects()]}
+        function validMarks(e){return Array.isArray(e?.marks)?e.marks.filter(m=>m&&Number.isInteger(m.start)&&Number.isInteger(m.end)&&m.start>=0&&m.end>m.start&&m.end<=e.content.length&&e.content.slice(m.start,m.end)===m.text):[]}
+        function stroke(r,m){const x0=r.left,x1=r.right,y=r.bottom-2,w=x1-x0;if(w<1)return;const thickness=Math.max(1,Math.min(6,Number(m.thickness)||3)),phase=m.start%13;ctx.fillStyle=color(m.color);ctx.beginPath();for(let x=0;x<=w;x+=1.5){const t=Math.min(1,x/6,(w-x)/6),mid=y+Math.sin(x*.13+phase)*.5+Math.sin(x*.045+phase)*.6,half=thickness*(.45+.45*Math.max(0,t))*(.8+.17*Math.sin(x*.09+phase))/2;ctx[x===0?'moveTo':'lineTo'](x0+x,mid-half)}for(let x=w;x>=0;x-=1.5){const t=Math.min(1,x/6,(w-x)/6),mid=y+Math.sin(x*.13+phase)*.5+Math.sin(x*.045+phase)*.6,half=thickness*(.45+.45*Math.max(0,t))*(.8+.17*Math.sin(x*.09+phase))/2;ctx.lineTo(x0+x,mid+half)}ctx.closePath();ctx.fill()}
+        function draw(){frame=0;if(!ctx)return;const d=devicePixelRatio||1;canvas.width=Math.ceil(innerWidth*d);canvas.height=Math.ceil(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);caret.style.display='none';b.style.caretColor='';if(!b.clientWidth||!b.clientHeight||getComputedStyle(b).opacity==='0'||document.getElementById('fx-auth')?.open)return;layout();const e=getActiveEntry();ctx.save();ctx.beginPath();ctx.rect(rect.left,rect.top,rect.width,rect.height);ctx.clip();for(const m of validMarks(e))for(const r of boxes(m.start,m.end))stroke(r,m);ctx.restore();
+          if(prefs.caret&&document.activeElement===b&&!composing&&!reduce.matches&&b.selectionStart===b.selectionEnd){const rr=boxes(b.selectionStart,b.selectionStart)[0];if(rr&&rr.top>=rect.top&&rr.bottom<=rect.bottom+1){b.style.caretColor='transparent';caret.dataset.style=prefs.caret;Object.assign(caret.style,{display:'block',left:rr.left+'px',top:rr.top+'px',height:rr.height+'px'})}}
+        }
+        function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+        const menu=document.createElement('div');menu.id='fx-writing-menu';menu.hidden=true;menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Mark passage');menu.innerHTML='<strong>Mark passage</strong><div class="fx-pigments"></div><label>Pencil thickness <input type="range" min="1" max="6" step=".5" aria-label="Pencil thickness"></label><button class="fx-mark-action" data-act="mark">Graphite pencil</button><button class="fx-mark-action" data-act="quote">Save as quote</button><button class="fx-mark-action" data-act="reflection">Add reflection</button><button class="fx-mark-action" data-act="copy">Copy passage</button><button class="fx-mark-action" data-act="remove">Remove markings</button><button class="fx-mark-action" data-act="cancel">Cancel</button>';document.body.append(menu);
+        function close(){menu.hidden=true;selection=null}
+        function open(x,y){const e=getActiveEntry(),start=b.selectionStart,end=b.selectionEnd;if(!e||end<=start)return false;selection={id:e.id,start,end,text:b.value.slice(start,end)};const pal=menu.querySelector('.fx-pigments');pal.replaceChildren();names.forEach((name,i)=>{const p=document.createElement('button');p.className='fx-pigment';p.title=name;p.setAttribute('aria-label',name);p.setAttribute('aria-pressed',String(prefs.pigment===i));p.style.background=color(i);p.onclick=()=>{prefs.pigment=i;persist();[...pal.children].forEach((n,j)=>n.setAttribute('aria-pressed',String(i===j)))};pal.append(p)});menu.querySelector('input').value=prefs.thickness;menu.hidden=false;menu.style.left=Math.max(8,Math.min(x,innerWidth-menu.offsetWidth-8))+'px';menu.style.top=Math.max(8,Math.min(y,innerHeight-menu.offsetHeight-8))+'px';return true}
+        menu.querySelector('input').oninput=e=>{prefs.thickness=+e.target.value;persist()};
+        b.addEventListener('contextmenu',e=>{if(open(e.clientX,e.clientY))e.preventDefault()});
+        b.addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='F10'&&open(b.getBoundingClientRect().left+20,b.getBoundingClientRect().top+20))e.preventDefault()});
+        const markBtn=document.createElement('button');markBtn.type='button';markBtn.className='text-flwr-muted text-xs';markBtn.textContent='Mark passage';el.focusModeBtn.before(markBtn);markBtn.onpointerdown=e=>e.preventDefault();markBtn.onclick=()=>{if(!open(markBtn.getBoundingClientRect().left,markBtn.getBoundingClientRect().top-220))showToast('Select a passage first')};
+        menu.addEventListener('click',async ev=>{const action=ev.target.dataset.act;if(!action)return;const s=selection,e=getActiveEntry();if(action==='cancel'||!s||!e||e.id!==s.id||e.content.slice(s.start,s.end)!==s.text){close();return}
+          if(action==='copy'){try{await navigator.clipboard.writeText(s.text);showToast('Passage copied')}catch{showToast('Could not copy passage')};close();return}
+          if(state.storageReadFailed){close();showToast('Storage unavailable');return}
+          if(action==='mark'||action==='remove'){const old=e.marks;const next=validMarks(e).filter(m=>m.end<=s.start||m.start>=s.end);if(action==='mark')next.push({...s,color:prefs.pigment,thickness:prefs.thickness});e.marks=next;if(!commitEntries())e.marks=old;close();schedule();return}
+          if(action==='quote'||action==='reflection'){const old=state.entries,oldId=state.activeId;const item={id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now(),title:action==='quote'?'Saved passage':'Reflection',dateISO:localDateISO(),starred:false,content:s.text+'\n\n— From '+(e.title||'Untitled entry')+(action==='reflection'?'\n\nMy reflection:\n':''),sourceEntryId:e.id};state.entries=[item,...old];state.activeId=item.id;if(!commitEntries()){state.entries=old;state.activeId=oldId}else{renderEntriesList();renderEditor();renderGarden()}close()}
+        });
+        document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==markBtn)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+        b.addEventListener('compositionstart',()=>{composing=true;schedule()});b.addEventListener('compositionend',()=>{composing=false;schedule()});
+        b.addEventListener('beforeinput',()=>{before={id:state.activeId,value:b.value,start:b.selectionStart,end:b.selectionEnd}});
+        b.addEventListener('input',ev=>{const e=getActiveEntry();if(e&&before&&before.id===e.id&&Array.isArray(e.marks)){
+          let old=before.value,now=b.value,p=0,q=0;while(p<old.length&&p<now.length&&old[p]===now[p])p++;while(q<old.length-p&&q<now.length-p&&old[old.length-1-q]===now[now.length-1-q])q++;const end=old.length-q,delta=now.length-old.length;
+          e.marks=e.marks.flatMap(m=>{if(!m||!Number.isInteger(m.start)||!Number.isInteger(m.end))return[];let n=m.end<=p?m:m.start>=end?{...m,start:m.start+delta,end:m.end+delta}:null;return n&&now.slice(n.start,n.end)===n.text?[n]:[]})
+        }else if(e&&Array.isArray(e.marks))e.marks=validMarks(e);before=null;close();schedule();
+        if(!composing&&!reduce.matches&&!prefs.typing&&ev.inputType==='insertText'&&ev.data&&ev.data.length<=4){layout();const rr=boxes(Math.max(0,b.selectionStart-ev.data.length),b.selectionStart)[0];if(rr&&rr.top>=rect.top&&rr.bottom<=rect.bottom+1){const g=document.createElement('span');g.className='fx-glyph';g.textContent=ev.data;Object.assign(g.style,{left:rr.left+'px',top:rr.top+'px',font:style.font,lineHeight:style.lineHeight,color:style.color,'--speed':prefs.speed+'ms'});document.body.append(g);g.addEventListener('animationend',()=>g.remove(),{once:true});setTimeout(()=>g.remove(),prefs.speed+100)}}});
+        ['scroll','focus','blur','click','keyup','select'].forEach(n=>b.addEventListener(n,schedule));document.addEventListener('selectionchange',schedule);window.addEventListener('resize',schedule);document.addEventListener('scroll',schedule,true);new ResizeObserver(schedule).observe(b);new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});new MutationObserver(()=>{if(b.style.opacity!=='0')schedule()}).observe(document.getElementById('fm-text-overlay'),{attributes:true,attributeFilter:['hidden']});
+        const old=renderEditor;renderEditor=function(){old();close();schedule()};schedule()
+      }
+
       // Initialize App
       installAppearanceMotion();
       installEntryActions();
       loadEntries();
       bindEvents();
+      installWritingDetails();
       renderGarden();
       renderEntriesList();
       renderEditor();
