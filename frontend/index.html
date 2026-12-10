@@ -327,6 +327,10 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 @media(max-width:360px){.fx-auth-right{padding-inline:16px}.fx-auth-colors{gap:9px}}
 </style>
 <style id="fx-natural-pencil">.fx-auth-quote{position:relative;isolation:isolate}.fx-auth-pencil{position:absolute;left:0;top:0;pointer-events:none;z-index:2}.fx-auth-word.marked{transform:none!important}.fx-pencil-replay{text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:7px;color:var(--fx-muted)}</style>
+<style id="fx-release-style">
+.fx-release-link{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:8px;color:var(--fx-muted);font:11px "DM Mono",monospace;text-align:left;border-radius:6px;cursor:pointer}.fx-release-link:hover{background:var(--fx-list)}
+#fx-release-log{width:min(570px,calc(100vw - 28px));max-height:85vh;margin:auto;padding:clamp(22px,5vw,38px);border:1px solid var(--fx-line);border-radius:13px;background:var(--fx-paper);color:var(--fx-ink);overflow:auto;box-shadow:0 16px 60px #0002}#fx-release-log::backdrop{background:#15191677;backdrop-filter:blur(3px)}#fx-release-log h2{font:38px Gilda Display,Georgia,serif;margin:10px 0 4px}#fx-release-log h3{font:25px Crimson Pro,Georgia,serif;margin:14px 0 10px}#fx-release-log article{border-top:1px solid var(--fx-line);padding:20px 0}#fx-release-log ul{list-style:disc;padding-left:19px;line-height:1.8;font:16px/1.65 Crimson Pro,Georgia,serif}#fx-release-log small,#fx-release-log p{font:11px/1.65 "DM Mono",monospace;color:var(--fx-muted)}#fx-release-log a{text-decoration:underline;text-underline-offset:3px}#fx-release-log .fx-release-close{float:right;font:24px Georgia,serif;cursor:pointer;padding:2px 8px}#fx-release-log :focus-visible{outline:2px solid var(--fx-accent);outline-offset:3px}
+</style>
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
 
@@ -1811,6 +1815,19 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('input',()=>{if(!stroke)schedule()});dialog.addEventListener('pointerdown',()=>{if(!stroke)schedule()});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPencil();redraw()}else if(dialog.open)schedule()});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);if(!sessionOpen)show()
       }
 
+
+      function installReleaseLog(){
+        const releases=[{"version":"0.2.0","date":"2026-12-10","title":"Between the Lines","items":["Japanese Ink and Moonstone palettes, new typography and brand options.","Fourteen entry aesthetics, six panel transitions and four opening text reveals.","Pinned entries, hover actions, Markdown export and undoable deletion.","Coloured graphite annotations, Living Ink typing and custom carets.","Typography-only welcome experience with timed pencil strokes and local profiles.","Entry editor, reordering and responsive welcome-screen fixes."],"note":"Public beta. Journals are stored in this browser; local profiles are not authenticated accounts. Export a JSON backup before clearing browser data."},{"version":"0.1.0","date":"2026-12-08","title":"The beginning","items":["Original local-first journal with search, favourites, focus mode and backup/restore.","Initial Cloudflare Pages deployment."],"note":"Initial version label assigned retrospectively."}];
+        const log=document.createElement('dialog');log.id='fx-release-log';log.setAttribute('aria-labelledby','fx-release-title');
+        const close=document.createElement('button');close.type='button';close.className='fx-release-close';close.textContent='×';close.setAttribute('aria-label','Close update log');close.onclick=()=>log.close();log.append(close);
+        const h=document.createElement('h2');h.id='fx-release-title';h.textContent='Little by little.';log.append(h);
+        const sub=document.createElement('p');sub.textContent='FLWR / UPDATE LOG';log.append(sub);
+        for(const release of releases){const article=document.createElement('article'),meta=document.createElement('small'),title=document.createElement('h3'),ul=document.createElement('ul'),note=document.createElement('p');meta.textContent='v'+release.version+' · '+release.date;title.textContent=release.title;for(const item of release.items){const li=document.createElement('li');li.textContent=item;ul.append(li)}note.textContent=release.note;article.append(meta,title,ul,note);log.append(article)}
+        const link=document.createElement('a');link.href='changelog.html';link.target='_blank';link.rel='noopener';link.textContent='Full release history ↗';log.append(link);document.body.append(log);
+        const button=document.createElement('button');button.type='button';button.className='fx-release-link';button.innerHTML='<span>What’s new</span><span>v0.2.0</span>';button.onclick=()=>log.showModal();el.settingsBtn.before(button);
+        const settingsLink=button.cloneNode(true);settingsLink.onclick=()=>log.showModal();document.getElementById('fm-settings').append(settingsLink);
+      }
+
       // Initialize App
       installAppearanceMotion();
       installEntryActions();
@@ -1820,6 +1837,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       renderGarden();
       renderEntriesList();
       renderEditor();
+      installReleaseLog();
       installLocalWelcome();
     })();
   </script>
