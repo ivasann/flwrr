@@ -195,19 +195,26 @@
 
 </style>
 <style>
-/* Original garden palette and compact 12 x 6 layout. */
-#garden-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
-#garden-grid .fm-garden-tile{display:block;width:100%;aspect-ratio:1;min-width:0;border:0;border-radius:3px;padding:0;transition:transform .16s ease,box-shadow .16s ease}
-#garden-grid .fm-garden-0{background:#DDE2D8}
-#garden-grid .fm-garden-1{background:#B9CBB9}
-#garden-grid .fm-garden-2{background:#7D9D86}
-#garden-grid .fm-garden-3{background:#254135}
-.fm-night #garden-grid .fm-garden-0{background:#364239}
-.fm-night #garden-grid .fm-garden-1{background:#546d55}
-.fm-night #garden-grid .fm-garden-2{background:#77977a}
-.fm-night #garden-grid .fm-garden-3{background:#b0c8a4}
-#garden-grid .fm-garden-tile:hover,#garden-grid .fm-garden-tile:focus-visible{transform:scale(1.08);outline:1px solid #7D9D86;outline-offset:1px}
-@media(prefers-reduced-motion:reduce){#garden-grid .fm-garden-tile{transition:none;transform:none}}
+/* Forest Floor: approved mushroom study, same 72-day garden. */
+#garden-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;--garden-paper:#eff0eb}
+#garden-grid .fm-garden-tile{display:block;width:100%;aspect-ratio:1;min-width:0;border:0;padding:0;background:none;position:relative;cursor:default}
+#garden-grid .fm-garden-tile svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:bottom;transition:transform .6s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+#garden-grid .fm-garden-0{color:#d3dbce}
+#garden-grid .fm-garden-1{color:#b4c7ae}
+#garden-grid .fm-garden-2{color:#7d9d86}
+#garden-grid .fm-garden-3{color:#254135}
+.fm-night #garden-grid{--garden-paper:#222b24}
+.fm-night #garden-grid .fm-garden-0{color:#364239}
+.fm-night #garden-grid .fm-garden-1{color:#546d55}
+.fm-night #garden-grid .fm-garden-2{color:#77977a}
+.fm-night #garden-grid .fm-garden-3{color:#b0c8a4}
+#garden-grid .fm-mushroom-cap{transform-origin:center;transform-box:fill-box;transition:transform .4s}
+#garden-grid .fm-garden-tile:hover,#garden-grid .fm-garden-tile:focus-visible{z-index:2}
+#garden-grid .fm-garden-tile:hover svg,#garden-grid .fm-garden-tile:focus-visible svg{transform:translateY(-3px) scale(1.45) rotate(-9deg)}
+#garden-grid .fm-garden-tile:hover .fm-mushroom-cap,#garden-grid .fm-garden-tile:focus-visible .fm-mushroom-cap{transform:scaleX(1.12)}
+#garden-grid .fm-garden-tile:active svg{transform:scale(.85)}
+#garden-grid .fm-garden-tile:focus-visible{outline:1px solid #7d9d86;outline-offset:2px;border-radius:3px}
+@media(prefers-reduced-motion:reduce){#garden-grid .fm-garden-tile svg,#garden-grid .fm-mushroom-cap{transition:none!important;transform:none!important}}
 </style>
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
@@ -876,6 +883,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const tile = document.createElement('button');
           tile.type = 'button';
           tile.className = `fm-garden-tile ${colorClass}`;
+          // Fixed SVG geometry from the approved Forest Floor preview.
+          // Level is an integer in 0..3; no user text is interpolated into the SVG.
+          const scale = 0.64 + level * 0.12;
+          const spots = level >= 2 ? '<circle cx="8" cy="6" r="1.4"/><circle cx="16" cy="9" r="1.1"/>' : '';
+          const extraSpots = level === 3 ? '<circle cx="13" cy="4.5" r="1.2"/><circle cx="5" cy="10" r=".8"/>' : '';
+          tile.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="translate(12 23) scale(' + scale + ') translate(-12 -23)"><path d="M10 11H14L15 21Q12 23 9 21Z" fill="currentColor" opacity=".7"/><g class="fm-mushroom-cap"><path d="M1 12Q2 1 12 1Q22 1 23 12Q12 16 1 12Z" fill="currentColor"/><g fill="var(--garden-paper)">' + spots + extraSpots + '</g></g></g></svg>';
           const displayWords = realWords > 0 ? `${realWords}w` : 'Rest day';
           const shortLabel = `${dd} ${cellDate.toLocaleDateString('en-GB', { month: 'short' })}: ${displayWords}${isSample ? ' · Preview colours' : ''}`;
           tile.title = shortLabel + (isSample ? ' (sample garden)' : '');
