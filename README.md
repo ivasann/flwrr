@@ -51,4 +51,12 @@ Develop on a non-production branch and verify journal persistence, keyboard navi
 
 Public beta. Browser-level regression testing remains ongoing.
 
+## Development
+
+- Cloudflare Workers + D1 (development)
+- Google OAuth (in progress)
+- Cloud storage and sync (planned)
+
+flwr is proprietary software. All rights reserved.
+
 *Write. Observe. Understand.*
