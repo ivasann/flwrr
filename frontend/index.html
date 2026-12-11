@@ -333,36 +333,32 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 </style>
 
 <style id="ghost-ink-style">
-#ghost-ink[hidden],#ghost-ink [hidden]{display:none!important}
-#ghost-ink{position:fixed;z-index:45;width:212px;padding:2px 0 8px 13px;color:#59695e;background:transparent;border-left:1px solid #9da99b;font:400 17px 'Crimson Pro',Georgia,serif;animation:gi-appear .45s ease both;overflow-y:auto;overscroll-behavior:contain}
-.fm-night #ghost-ink{color:#b8c3b7;border-color:#849183}
-#ghost-ink.gi-dock{position:static;width:auto;max-width:650px;max-height:min(28vh,210px);flex:0 0 auto;align-self:stretch;margin:0 clamp(16px,5vw,80px) 12px;padding:7px 12px 7px 13px;overflow-y:auto}
+#ghost-ink[hidden],#ghost-ink [hidden],#ghost-ink .gi-label:empty{display:none!important}
+#ghost-ink{position:fixed;z-index:45;width:212px;box-sizing:border-box;padding:4px 0 8px;color:#59695e;background:transparent;border:0;font:400 15px/1.6 'DM Mono',monospace;letter-spacing:-.3px;animation:gi-appear .45s ease both;overflow-y:auto;overscroll-behavior:contain}
+.fm-night #ghost-ink{color:#b8c3b7}
+#ghost-ink.gi-dock{position:static;width:auto;max-width:none;max-height:min(28vh,210px);flex:0 0 auto;align-self:flex-start;margin:0 0 12px var(--gi-dock-offset,16px);padding:6px 0 5px;overflow-y:auto}
 #editor-pane.gi-dock-active > .gi-writing-canvas{min-height:0}
-#ghost-ink .gi-field [data-close]{font:16px 'DM Mono',monospace;flex-shrink:0}
 #gi-thread{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:44;color:#8c9b89}
 .fm-night #gi-thread{color:#a1b09b}
 #gi-thread[hidden]{display:none!important}
-#ghost-ink .gi-field{min-width:0}
-#ghost-ink .gi-field input{font-size:19px}
-#ghost-ink .gi-actions{flex-wrap:wrap;gap:4px}
-#ghost-ink .gi-label{overflow-wrap:anywhere}
-
-#ghost-ink .gi-field{display:flex;gap:8px;align-items:center}
-#ghost-ink input{min-width:0;flex:1;background:transparent;border:0;outline:none;color:inherit;font:italic 21px 'Crimson Pro',Georgia,serif;user-select:text}
+#ghost-ink .gi-field{display:flex;align-items:center;gap:10px;min-width:0;position:relative;padding:2px 0 7px}
+#ghost-ink .gi-field::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,currentColor,transparent 95%);opacity:.18;transform:scaleX(.18);transform-origin:left;transition:transform .55s cubic-bezier(.2,.8,.3,1),opacity .35s;pointer-events:none}
+#ghost-ink .gi-field:focus-within::after{transform:scaleX(1);opacity:.55}
+#ghost-ink input{min-width:0;flex:1;padding:0;margin:0;background:transparent;border:0!important;outline:none!important;box-shadow:none!important;color:inherit;font:inherit;letter-spacing:inherit;caret-color:currentColor;user-select:text}
 #ghost-ink input::placeholder{color:inherit;opacity:.55}
-#ghost-ink button{color:inherit;background:none;border:0;cursor:pointer;padding:4px;opacity:.7}
+#ghost-ink button{color:inherit;background:none;border:0;cursor:pointer;padding:3px 0;opacity:.65;font:inherit;flex-shrink:0;transition:opacity .2s,transform .25s}
 #ghost-ink button:hover,#ghost-ink button:focus-visible{opacity:1}
-#ghost-ink :focus-visible{outline:1px dotted currentColor;outline-offset:3px}
-#ghost-ink .gi-answer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;font:15px/1.5 'Pixelify Sans','DM Mono',monospace;margin:12px 0 4px;user-select:text}
+#ghost-ink button:focus-visible{outline:1px solid currentColor;outline-offset:3px;border-radius:2px}
+#ghost-ink .gi-field [data-send]:hover{transform:translate(1px,-2px)}
+#ghost-ink .gi-answer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;font:inherit;letter-spacing:inherit;margin:12px 0 4px;user-select:text}
 #ghost-ink .gi-answer[draggable=true]{cursor:grab}
 #ghost-ink .gi-word{animation:gi-appear .55s ease both}
-#ghost-ink .gi-actions{display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;margin-top:5px}
-#ghost-ink .gi-actions[hidden]{display:none}
-#ghost-ink .gi-label{font:9px 'DM Mono',monospace;opacity:.65;margin-top:6px}
+#ghost-ink .gi-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px;font:10px 'DM Mono',monospace;margin-top:5px}
+#ghost-ink .gi-label{overflow-wrap:anywhere;font:10px/1.5 'DM Mono',monospace;opacity:.75;margin-top:6px}
 @keyframes gi-appear{from{opacity:0;filter:blur(5px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
-@media(prefers-reduced-motion:reduce){#ghost-ink,#ghost-ink .gi-word{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#ghost-ink,#ghost-ink .gi-word{animation:none!important}#ghost-ink .gi-field::after,#ghost-ink button{transition:none!important}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400&display=swap" rel="stylesheet">
+
 
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
@@ -1867,7 +1863,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function installGhostInk(){
         const b=el.editorBody, panel=document.createElement('section');
         panel.id='ghost-ink';panel.hidden=true;panel.setAttribute('aria-label','Ghost Ink');
-        panel.innerHTML='<div class="gi-field"><span aria-hidden="true" style="opacity:.55">↳</span><input aria-label="Ask a question" placeholder="A question…" autocomplete="off"><button type="button" data-send aria-label="Ask">↵</button><button type="button" data-close aria-label="Dismiss Ghost Ink" title="Escape">×</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button></div><div class="gi-label">Local intelligence · no API key</div>';
+        panel.innerHTML='<div class="gi-field"><input aria-label="Ask a question" placeholder="A little curiosity" autocomplete="off"><button type="button" data-send aria-label="Ask">↗</button><button type="button" data-close aria-label="Dismiss Ghost Ink" title="Escape">×</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button></div><div class="gi-label" role="status"></div>';
         document.body.append(panel);
         const writingColumn=b.parentElement,writingCanvas=writingColumn.parentElement,editorPane=el.editorPane;
         const footer=editorPane.querySelector('footer');
@@ -1901,7 +1897,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           placementMode=mode;
           editorPane.classList.toggle('gi-dock-active',mode==='dock');
           panel.classList.toggle('gi-dock',mode==='dock');
-          panel.style.removeProperty('left');panel.style.removeProperty('top');panel.style.removeProperty('width');panel.style.removeProperty('max-height');
+          panel.style.removeProperty('left');panel.style.removeProperty('top');panel.style.removeProperty('width');panel.style.removeProperty('max-height');panel.style.removeProperty('--gi-dock-offset');
           if(mode==='dock'&&footer)footer.before(panel);
           else if(panel.parentElement!==document.body)document.body.append(panel);
           b.dispatchEvent(new Event('flwr:layoutchange'));
@@ -1910,16 +1906,26 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         function clearPlacement(){
           thread.setAttribute('hidden','');changeMode('');
         }
+        function dockGeometry(columnLeft,columnWidth,paneLeft,paneWidth){
+          const offset=Math.max(0,columnLeft-paneLeft);
+          return {offset,width:Math.max(0,Math.min(columnWidth,paneWidth-offset))};
+        }
+        function alignDock(){
+          const column=b.getBoundingClientRect(),pane=editorPane.getBoundingClientRect();
+          const g=dockGeometry(column.left,column.width,pane.left+editorPane.clientLeft,editorPane.clientWidth);
+          panel.style.setProperty('--gi-dock-offset',g.offset+'px');
+          panel.style.width=g.width+'px';
+        }
         function position(){
           if(panel.hidden||!trigger)return;
           if(!valid()||!b.getClientRects().length||!editorPane.getClientRects().length){close(false);return}
           const canvas=writingCanvas.getBoundingClientRect(),column=writingColumn.getBoundingClientRect();
           const mode=marginGeometry(column.right,canvas.right,innerWidth);
           changeMode(mode.mode);
-          if(mode.mode==='dock'){thread.setAttribute('hidden','');return}
+          if(mode.mode==='dock'){alignDock();thread.setAttribute('hidden','');return}
           const node=layout(),r=rectAt(node,trigger.end),bounds=b.getBoundingClientRect();
           const visibleTop=Math.max(8,canvas.top+10),visibleBottom=Math.min(innerHeight-8,canvas.bottom-10);
-          if(visibleBottom-visibleTop<80){changeMode('dock');thread.setAttribute('hidden','');return}
+          if(visibleBottom-visibleTop<80){changeMode('dock');alignDock();thread.setAttribute('hidden','');return}
           panel.style.width=mode.width+'px';panel.style.left=mode.left+'px';panel.style.maxHeight=(visibleBottom-visibleTop)+'px';
           const anchorY=Math.max(visibleTop,Math.min(r.top,visibleBottom));
           const top=Math.max(visibleTop,Math.min(anchorY,visibleBottom-panel.offsetHeight));
@@ -1932,7 +1938,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
         function valid(){return trigger&&getActiveEntry()?.id===trigger.id&&b.value===trigger.value&&!b.disabled&&!state.storageReadFailed}
         function close(focus=true){const t=trigger;if(working)stopWorker();pendingQuestion='';download.hidden=true;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;clearPlacement();if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
-        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='Local intelligence · no API key';download.hidden=true;position();if(!panel.hidden)input.focus({preventScroll:true})}
+        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='';download.hidden=true;position();if(!panel.hidden)input.focus({preventScroll:true})}
         let previousInput=null;
         b.addEventListener('beforeinput',e=>{previousInput={value:b.value,start:b.selectionStart,end:b.selectionEnd,type:e.inputType}});
         b.addEventListener('input',e=>{
