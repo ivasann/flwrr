@@ -2133,8 +2133,11 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function installPaperPortal(makeAIWorker){
         const host=document.createElement('dialog');host.id='paper-portal';host.setAttribute('aria-label','Paper Portal');
         Object.assign(host.style,{position:'fixed',inset:'0',margin:'0',width:'100%',height:'100%',maxWidth:'none',maxHeight:'none',border:'0',padding:'0',background:'var(--fm-bg)',color:'var(--fm-ink)',overflow:'hidden'});
+        const surface=document.createElement('div');
+        Object.assign(surface.style,{display:'block',width:'100%',height:'100%',minHeight:'0'});
+        const root=surface.attachShadow({mode:'open'});
+        host.append(surface);
         document.body.append(host);
-        const root=host.attachShadow({mode:'open'});
         const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
         root.innerHTML='<style>'+
           ':host{font:16px "Crimson Pro",Georgia,serif;color:var(--fm-ink);background:var(--fm-bg)}*{box-sizing:border-box}[hidden]{display:none!important}button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:7px 9px}button:hover{color:var(--fm-accent)}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:1px solid var(--fm-accent);outline-offset:3px}'+
@@ -2339,10 +2342,16 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       bindEvents();
       installWritingDetails();
       const portalAIWorker=installGhostInk();
-      installPaperPortal(portalAIWorker);
       renderGarden();
       renderEntriesList();
       renderEditor();
+      // A reader initialization failure must not prevent the journal from loading.
+      try{installPaperPortal(portalAIWorker)}catch(error){
+        document.getElementById('paper-portal')?.remove();
+        document.getElementById('paper-portal-launch')?.remove();
+        console.error('Paper Portal initialization failed:',error);
+        showToast('Library could not initialize. Your journal is unaffected.');
+      }
       installReleaseLog();
       installLocalWelcome();
     })();
