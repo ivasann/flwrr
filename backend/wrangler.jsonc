@@ -1,0 +1,12 @@
+{
+  "name": "flwr-api-dev",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-11",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flwr-dev",
+      "database_id": "30bac4a2-8074-4eac-8b5e-4e3daa2f5af2"
+    }
+  ]
+}
