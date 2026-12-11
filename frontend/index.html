@@ -336,9 +336,9 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 #ghost-ink[hidden],#ghost-ink [hidden]{display:none!important}
 #ghost-ink{position:fixed;z-index:45;width:212px;padding:2px 0 8px 13px;color:#59695e;background:transparent;border-left:1px solid #9da99b;font:400 17px 'Crimson Pro',Georgia,serif;animation:gi-appear .45s ease both;overflow-y:auto;overscroll-behavior:contain}
 .fm-night #ghost-ink{color:#b8c3b7;border-color:#849183}
-.gi-margin-active{padding-right:var(--gi-reserve,244px)!important}
-#ghost-ink.gi-inline{position:static;width:100%;max-width:100%;max-height:none!important;flex-shrink:0;margin-top:20px;padding-left:13px;overflow:visible}
-.gi-inline-active{height:auto!important;min-height:100%}
+#ghost-ink.gi-dock{position:static;width:auto;max-width:650px;max-height:min(28vh,210px);flex:0 0 auto;align-self:stretch;margin:0 clamp(16px,5vw,80px) 12px;padding:7px 12px 7px 13px;overflow-y:auto}
+#editor-pane.gi-dock-active > .gi-writing-canvas{min-height:0}
+#ghost-ink .gi-field [data-close]{font:16px 'DM Mono',monospace;flex-shrink:0}
 #gi-thread{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:44;color:#8c9b89}
 .fm-night #gi-thread{color:#a1b09b}
 #gi-thread[hidden]{display:none!important}
@@ -1672,7 +1672,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  })}
  const oldEditor=renderEditor;
  renderEditor=function(){const previous=lastEntry;oldEditor();const entry=getActiveEntry();lastEntry=entry?.id??null;if(previous!==lastEntry){finishReveal();if(previous!==null&&entry)reveal(entry)}};
- ['pointerdown','focus','input','scroll'].forEach(ev=>body.addEventListener(ev,finishReveal));window.addEventListener('resize',finishReveal);
+ ['pointerdown','focus','input','scroll','flwr:layoutchange'].forEach(ev=>body.addEventListener(ev,finishReveal));window.addEventListener('resize',finishReveal);
+ if(typeof ResizeObserver==='function'){let previousSize=body.clientWidth+':'+body.clientHeight;new ResizeObserver(()=>{const size=body.clientWidth+':'+body.clientHeight;if(size!==previousSize){previousSize=size;finishReveal()}}).observe(body)}
 
  // Reorder only in unfiltered view; mutate the existing entry array and save using original safeguards.
  const oldList=renderEntriesList;
@@ -1796,7 +1797,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           e.marks=e.marks.flatMap(m=>{if(!m||!Number.isInteger(m.start)||!Number.isInteger(m.end))return[];let n=m.end<=p?m:m.start>=end?{...m,start:m.start+delta,end:m.end+delta}:null;return n&&now.slice(n.start,n.end)===n.text?[n]:[]})
         }else if(e&&Array.isArray(e.marks))e.marks=validMarks(e);before=null;close();schedule();
         if(!composing&&!reduce.matches&&!prefs.typing&&ev.inputType==='insertText'&&ev.data&&ev.data.length<=4){layout();const rr=boxes(Math.max(0,b.selectionStart-ev.data.length),b.selectionStart)[0];if(rr&&rr.top>=rect.top&&rr.bottom<=rect.bottom+1){const g=document.createElement('span');g.className='fx-glyph';g.textContent=ev.data;Object.assign(g.style,{left:rr.left+'px',top:rr.top+'px',font:style.font,lineHeight:style.lineHeight,color:style.color,'--speed':prefs.speed+'ms'});document.body.append(g);g.addEventListener('animationend',()=>g.remove(),{once:true});setTimeout(()=>g.remove(),prefs.speed+100)}}});
-        ['scroll','focus','blur','click','keyup','select'].forEach(n=>b.addEventListener(n,schedule));document.addEventListener('selectionchange',schedule);window.addEventListener('resize',schedule);document.addEventListener('scroll',schedule,true);new ResizeObserver(schedule).observe(b);new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});new MutationObserver(()=>{if(b.style.opacity!=='0')schedule()}).observe(document.getElementById('fm-text-overlay'),{attributes:true,attributeFilter:['hidden']});
+        ['scroll','focus','blur','click','keyup','select','flwr:layoutchange'].forEach(n=>b.addEventListener(n,schedule));document.addEventListener('selectionchange',schedule);window.addEventListener('resize',schedule);document.addEventListener('scroll',schedule,true);new ResizeObserver(schedule).observe(b);new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});new MutationObserver(()=>{if(b.style.opacity!=='0')schedule()}).observe(document.getElementById('fm-text-overlay'),{attributes:true,attributeFilter:['hidden']});
         const old=renderEditor;renderEditor=function(){old();close();schedule()};schedule()
       }
 
@@ -1866,9 +1867,11 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function installGhostInk(){
         const b=el.editorBody, panel=document.createElement('section');
         panel.id='ghost-ink';panel.hidden=true;panel.setAttribute('aria-label','Ghost Ink');
-        panel.innerHTML='<div class="gi-field"><span aria-hidden="true" style="opacity:.55">↳</span><input aria-label="Ask a question" placeholder="A question…" autocomplete="off"><button type="button" data-send aria-label="Ask">↵</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button><button type="button" data-close>esc ×</button></div><div class="gi-label">Local intelligence · no API key</div>';
+        panel.innerHTML='<div class="gi-field"><span aria-hidden="true" style="opacity:.55">↳</span><input aria-label="Ask a question" placeholder="A question…" autocomplete="off"><button type="button" data-send aria-label="Ask">↵</button><button type="button" data-close aria-label="Dismiss Ghost Ink" title="Escape">×</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button></div><div class="gi-label">Local intelligence · no API key</div>';
         document.body.append(panel);
-        const writingColumn=b.parentElement,writingCanvas=writingColumn.parentElement;
+        const writingColumn=b.parentElement,writingCanvas=writingColumn.parentElement,editorPane=el.editorPane;
+        const footer=editorPane.querySelector('footer');
+        writingCanvas.classList.add('gi-writing-canvas');
         const thread=document.createElementNS('http://www.w3.org/2000/svg','svg');
         thread.id='gi-thread';thread.setAttribute('aria-hidden','true');thread.setAttribute('hidden','');
         const threadPath=document.createElementNS(thread.namespaceURI,'path');
@@ -1885,53 +1888,62 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           return mirror.firstChild;
         }
         function rectAt(node,i){const r=document.createRange();r.setStart(node,i);r.setEnd(node,Math.min(i+1,node.length));return r.getBoundingClientRect()}
-        // Reserve a real right margin while open; never cover the writing surface.
-        function marginGeometry(width){
-          if(width<650)return {inline:true,reserve:0};
-          return {inline:false,reserve:Math.min(264,Math.max(224,Math.round(width*.27)))};
+        // Use only unused space. Never change the writing column width or padding.
+        function marginGeometry(rightEdge,canvasRight,viewportWidth){
+          const left=Math.ceil(rightEdge+16),right=Math.min(canvasRight,viewportWidth)-12;
+          const width=Math.min(250,Math.floor(right-left));
+          return width>=172?{mode:'margin',left,width}:{mode:'dock'};
+        }
+        let placementMode='';
+        function changeMode(mode){
+          if(mode===placementMode)return;
+          const focused=panel.contains(document.activeElement)?document.activeElement:null;
+          placementMode=mode;
+          editorPane.classList.toggle('gi-dock-active',mode==='dock');
+          panel.classList.toggle('gi-dock',mode==='dock');
+          panel.style.removeProperty('left');panel.style.removeProperty('top');panel.style.removeProperty('width');panel.style.removeProperty('max-height');
+          if(mode==='dock'&&footer)footer.before(panel);
+          else if(panel.parentElement!==document.body)document.body.append(panel);
+          b.dispatchEvent(new Event('flwr:layoutchange'));
+          if(focused&&!panel.hidden)focused.focus({preventScroll:true});
         }
         function clearPlacement(){
-          thread.setAttribute('hidden','');writingCanvas.classList.remove('gi-margin-active');
-          writingCanvas.style.removeProperty('--gi-reserve');writingColumn.classList.remove('gi-inline-active');
-          panel.classList.remove('gi-inline');panel.style.removeProperty('left');panel.style.removeProperty('top');panel.style.removeProperty('width');panel.style.removeProperty('max-height');
-          if(panel.parentElement!==document.body)document.body.append(panel);
+          thread.setAttribute('hidden','');changeMode('');
         }
         function position(){
           if(panel.hidden||!trigger)return;
-          if(!valid()||!b.getClientRects().length){close(false);return}
-          const canvas=writingCanvas.getBoundingClientRect(),mode=marginGeometry(canvas.width);
-          const focused=panel.contains(document.activeElement)?document.activeElement:null;
-          if(mode.inline){
-            thread.setAttribute('hidden','');writingCanvas.classList.remove('gi-margin-active');writingCanvas.style.removeProperty('--gi-reserve');
-            writingColumn.classList.add('gi-inline-active');panel.classList.add('gi-inline');
-            panel.style.removeProperty('left');panel.style.removeProperty('top');panel.style.removeProperty('width');panel.style.removeProperty('max-height');
-            if(panel.parentElement!==writingColumn){writingColumn.append(panel);if(focused)focused.focus({preventScroll:true})}
-            return;
-          }
-          writingColumn.classList.remove('gi-inline-active');panel.classList.remove('gi-inline');
-          if(panel.parentElement!==document.body){document.body.append(panel);if(focused)focused.focus({preventScroll:true})}
-          writingCanvas.style.setProperty('--gi-reserve',mode.reserve+'px');writingCanvas.classList.add('gi-margin-active');
+          if(!valid()||!b.getClientRects().length||!editorPane.getClientRects().length){close(false);return}
+          const canvas=writingCanvas.getBoundingClientRect(),column=writingColumn.getBoundingClientRect();
+          const mode=marginGeometry(column.right,canvas.right,innerWidth);
+          changeMode(mode.mode);
+          if(mode.mode==='dock'){thread.setAttribute('hidden','');return}
           const node=layout(),r=rectAt(node,trigger.end),bounds=b.getBoundingClientRect();
           const visibleTop=Math.max(8,canvas.top+10),visibleBottom=Math.min(innerHeight-8,canvas.bottom-10);
-          if(visibleBottom<=visibleTop){thread.setAttribute('hidden','');return}
-          const left=canvas.right-mode.reserve+15,width=mode.reserve-32;
-          panel.style.width=width+'px';panel.style.left=left+'px';panel.style.maxHeight=Math.max(80,visibleBottom-visibleTop)+'px';
+          if(visibleBottom-visibleTop<80){changeMode('dock');thread.setAttribute('hidden','');return}
+          panel.style.width=mode.width+'px';panel.style.left=mode.left+'px';panel.style.maxHeight=(visibleBottom-visibleTop)+'px';
           const anchorY=Math.max(visibleTop,Math.min(r.top,visibleBottom));
           const top=Math.max(visibleTop,Math.min(anchorY,visibleBottom-panel.offsetHeight));
           panel.style.top=top+'px';
-          // Connect from the writing edge at the trigger line, not through journal text.
-          if(r.bottom<visibleTop||r.top>visibleBottom){thread.setAttribute('hidden','');return}
-          const x=Math.min(left-7,bounds.right+3),y=Math.max(visibleTop,Math.min((r.top+r.bottom)/2,visibleBottom)),endX=left-3,endY=top+12,mid=(x+endX)/2;
+          const clipTop=Math.max(visibleTop,bounds.top),clipBottom=Math.min(visibleBottom,bounds.bottom);
+          if(r.bottom<clipTop||r.top>clipBottom){thread.setAttribute('hidden','');return}
+          const x=bounds.right+3,y=Math.max(clipTop,Math.min((r.top+r.bottom)/2,clipBottom)),endX=mode.left-3,endY=top+12,mid=(x+endX)/2;
           threadPath.setAttribute('d','M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+endY+' '+endX+' '+endY);
           threadDot.setAttribute('cx',endX);threadDot.setAttribute('cy',endY);thread.removeAttribute('hidden');
         }
         function valid(){return trigger&&getActiveEntry()?.id===trigger.id&&b.value===trigger.value&&!b.disabled&&!state.storageReadFailed}
         function close(focus=true){const t=trigger;if(working)stopWorker();pendingQuestion='';download.hidden=true;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;clearPlacement();if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
-        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='Local intelligence · no API key';download.hidden=true;position();input.focus()}
+        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='Local intelligence · no API key';download.hidden=true;position();if(!panel.hidden)input.focus({preventScroll:true})}
+        let previousInput=null;
+        b.addEventListener('beforeinput',e=>{previousInput={value:b.value,start:b.selectionStart,end:b.selectionEnd,type:e.inputType}});
         b.addEventListener('input',e=>{
+          const previous=previousInput;previousInput=null;
           if(!panel.hidden){if(!valid())close(false);return}
-          if(e.isComposing||e.inputType!=='insertText'||e.data!=='?'||b.selectionStart!==b.selectionEnd)return;
-          const p=b.selectionStart;if(p>=2&&b.value.slice(p-2,p)==='??'&&b.value[p-3]!=='?')open();
+          if(e.isComposing||b.selectionStart!==b.selectionEnd)return;
+          if(e.inputType&&e.inputType!=='insertText')return;
+          const p=b.selectionStart;
+          const direct=e.data==='?';
+          const inferred=e.data==null&&previous&&previous.type==='insertText'&&p===previous.start+1&&b.value===previous.value.slice(0,previous.start)+'?'+previous.value.slice(previous.end);
+          if((direct||inferred)&&p>=2&&b.value.slice(p-2,p)==='??'&&b.value[p-3]!=='?')open();
         });
         // Worker loads the public model only after the user explicitly agrees.
         function edgeWorker(){
@@ -2031,7 +2043,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const t=trigger,old=b.value,start=t.end-2;let text=old.slice(0,start)+old.slice(t.end);
           let p=Math.max(0,Math.min(old.length,at));p=p>=t.end?p-2:p>start?start:p;
           const note='\n\n'+result+'\n\n';text=text.slice(0,p)+note+text.slice(p);
-          close(false);b.focus();b.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,inputType:'insertText',data:note}));b.value=text;b.setSelectionRange(p+note.length,p+note.length);b.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:note}));
+          close(false);b.focus({preventScroll:true});b.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,inputType:'insertText',data:note}));b.value=text;b.setSelectionRange(p+note.length,p+note.length);b.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:note}));
         }
         function dropOffset(x,y){
           const node=layout();let lo=0,hi=b.value.length;
