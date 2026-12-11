@@ -333,6 +333,15 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 </style>
 
 <style id="ghost-ink-style">
+/* Cinematic focus: visual-only, never modifies the journal text or its geometry. */
+.gi-cinema-chrome,.gi-cinema-page,#editor-body{transition:filter .5s ease,opacity .5s ease}
+html.gi-cinematic .gi-cinema-chrome{filter:blur(6px);opacity:.23}
+html.gi-cinematic .gi-cinema-page,html.gi-cinematic #editor-body{filter:blur(4px);opacity:.25}
+html.gi-cinematic #fx-writing-layer{opacity:.25}
+#gi-focus-paragraph{position:fixed;z-index:12;pointer-events:none;user-select:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;opacity:0}
+html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
+#gi-focus-paragraph[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.gi-cinema-chrome,.gi-cinema-page,#editor-body,#gi-focus-paragraph{transition:none!important}}
 #ghost-ink[hidden],#ghost-ink [hidden],#ghost-ink .gi-label:empty{display:none!important}
 #ghost-ink{position:fixed;z-index:45;width:212px;box-sizing:border-box;padding:4px 0 8px;color:#59695e;background:transparent;border:0;font:400 15px/1.6 'DM Mono',monospace;letter-spacing:-.3px;animation:gi-appear .45s ease both;overflow-y:auto;overscroll-behavior:contain}
 .fm-night #ghost-ink{color:#b8c3b7}
@@ -1868,6 +1877,47 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const writingColumn=b.parentElement,writingCanvas=writingColumn.parentElement,editorPane=el.editorPane;
         const footer=editorPane.querySelector('footer');
         writingCanvas.classList.add('gi-writing-canvas');
+        // Mark individual surrounding regions; never filter a parent of the chatbot.
+        for(const node of [el.leftSidebar,el.entriesPane,editorPane.querySelector('header'),footer])node?.classList.add('gi-cinema-chrome');
+        for(const node of [document.getElementById('editor-title'),document.getElementById('editor-date-header')])node?.classList.add('gi-cinema-page');
+        const focusParagraph=document.createElement('div');
+        focusParagraph.id='gi-focus-paragraph';focusParagraph.hidden=true;focusParagraph.setAttribute('aria-hidden','true');document.body.append(focusParagraph);
+        function paragraphRange(value,offset){
+          const p=Math.max(0,Math.min(value.length,offset));
+          let start=0,end=value.length;
+          for(const match of value.matchAll(/\n[\t ]*\n(?:[\t ]*\n)*/g)){
+            const a=match.index,z=a+match[0].length;
+            if(z<=p)start=z;
+            else if(a>=p){end=a;break}
+          }
+          return {start,end};
+        }
+        function cinema(active){
+          document.documentElement.classList.toggle('gi-cinematic',active);
+          if(!active){focusParagraph.hidden=true;focusParagraph.textContent='';focusParagraph.style.clipPath='';}
+        }
+        function paintFocusParagraph(){
+          if(panel.hidden||!trigger){focusParagraph.hidden=true;return}
+          const bounds=b.getBoundingClientRect(),canvas=writingCanvas.getBoundingClientRect(),c=getComputedStyle(b);
+          const width=b.clientWidth,height=b.clientHeight,left=bounds.left+b.clientLeft,top=bounds.top+b.clientTop;
+          if(!width||!height){focusParagraph.hidden=true;return}
+          const background=getComputedStyle(editorPane).backgroundColor;
+          Object.assign(focusParagraph.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',font:c.font,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,wordSpacing:c.wordSpacing,padding:c.padding,textAlign:c.textAlign,tabSize:c.tabSize,direction:c.direction,whiteSpace:'pre-wrap',overflowWrap:'break-word',color:c.color,backgroundColor:background,border:'0',margin:'0'});
+          const value=b.value,range=paragraphRange(value,Math.max(0,trigger.end-2)),content=value+'\u200b';
+          if(focusParagraph.textContent!==content)focusParagraph.textContent=content;
+          focusParagraph.hidden=false;focusParagraph.scrollTop=b.scrollTop;focusParagraph.scrollLeft=b.scrollLeft;
+          const n=focusParagraph.firstChild,r=document.createRange();
+          r.setStart(n,range.start);r.setEnd(n,Math.min(n.length,Math.max(range.start+1,range.end)));
+          const boxes=[...r.getClientRects()];
+          if(!boxes.length){focusParagraph.hidden=true;return}
+          const line=parseFloat(c.lineHeight)||parseFloat(c.fontSize)*1.65;
+          const first=Math.min(...boxes.map(x=>x.top)),last=Math.max(...boxes.map(x=>x.bottom));
+          const half=Math.max(0,(line-boxes[0].height)/2);
+          const y1=Math.max(top,canvas.top,0,first-half),y2=Math.min(top+height,canvas.bottom,innerHeight,last+half);
+          const x1=Math.max(left,canvas.left,0),x2=Math.min(left+width,canvas.right,innerWidth);
+          if(y2<=y1||x2<=x1){focusParagraph.hidden=true;return}
+          focusParagraph.style.clipPath='inset('+[y1-top,left+width-x2,top+height-y2,x1-left].map(x=>Math.max(0,x)+'px').join(' ')+')';
+        }
         const thread=document.createElementNS('http://www.w3.org/2000/svg','svg');
         thread.id='gi-thread';thread.setAttribute('aria-hidden','true');thread.setAttribute('hidden','');
         const threadPath=document.createElementNS(thread.namespaceURI,'path');
@@ -1917,6 +1967,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           panel.style.width=g.width+'px';
         }
         function position(){
+          positionPanel();
+          if(!panel.hidden&&trigger)paintFocusParagraph();
+        }
+        function positionPanel(){
           if(panel.hidden||!trigger)return;
           if(!valid()||!b.getClientRects().length||!editorPane.getClientRects().length){close(false);return}
           const canvas=writingCanvas.getBoundingClientRect(),column=writingColumn.getBoundingClientRect();
@@ -1937,8 +1991,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           threadDot.setAttribute('cx',endX);threadDot.setAttribute('cy',endY);thread.removeAttribute('hidden');
         }
         function valid(){return trigger&&getActiveEntry()?.id===trigger.id&&b.value===trigger.value&&!b.disabled&&!state.storageReadFailed}
-        function close(focus=true){const t=trigger;if(working)stopWorker();pendingQuestion='';download.hidden=true;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;clearPlacement();if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
-        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='';download.hidden=true;position();if(!panel.hidden)input.focus({preventScroll:true})}
+        function close(focus=true){const t=trigger;if(working)stopWorker();pendingQuestion='';download.hidden=true;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;cinema(false);clearPlacement();if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
+        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='';download.hidden=true;cinema(true);position();if(!panel.hidden)input.focus({preventScroll:true})}
         let previousInput=null;
         b.addEventListener('beforeinput',e=>{previousInput={value:b.value,start:b.selectionStart,end:b.selectionEnd,type:e.inputType}});
         b.addEventListener('input',e=>{
@@ -2067,6 +2121,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         let placementFrame=0;
         function schedulePlacement(){if(panel.hidden||placementFrame)return;placementFrame=requestAnimationFrame(()=>{placementFrame=0;position()})}
         window.addEventListener('resize',schedulePlacement);window.addEventListener('scroll',schedulePlacement,true);
+        b.addEventListener('scroll',schedulePlacement);
+        // Font swaps can change line metrics without resizing the textarea.
+        document.fonts?.ready.then(schedulePlacement);
         if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(schedulePlacement);observer.observe(writingCanvas);observer.observe(b)}
         new MutationObserver(()=>{if(!panel.hidden&&!valid())close(false)}).observe(el.entriesList,{childList:true,subtree:true});
       }
