@@ -676,7 +676,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
         <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
           <div>
             <p class="text-[13.5px] font-medium text-flwr-ink">Export full backup (JSON)</p>
-            <p class="text-[11.5px] text-flwr-muted">Download all entries, dates, and favourites.</p>
+            <p class="text-[11.5px] text-flwr-muted">Download journal entries, PDF files, pencil marks and reading progress.</p>
           </div>
           <button id="export-json-btn" class="px-3.5 py-2 rounded-xl bg-flwr-forest hover:bg-flwr-forestHover text-white text-xs font-medium shrink-0 cursor-pointer transition">
             Export JSON
@@ -698,7 +698,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
         <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
           <div>
             <p class="text-[13.5px] font-medium text-flwr-ink">Restore from backup</p>
-            <p class="text-[11.5px] text-flwr-muted">Import a previously exported flwr. JSON file.</p>
+            <p class="text-[11.5px] text-flwr-muted">Restore journal and library from a full backup, or import an older journal-only backup.</p>
           </div>
           <label class="px-3.5 py-2 rounded-xl border border-flwr-forest/30 hover:bg-flwr-sageCard/50 text-flwr-ink text-xs font-medium shrink-0 cursor-pointer transition">
             Import JSON
@@ -910,11 +910,58 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
 
       function validEntries(entries) {
-        return Array.isArray(entries) && entries.every(entry =>
-          entry && typeof entry.id === 'string' &&
-          typeof entry.title === 'string' && typeof entry.content === 'string' &&
-          typeof entry.dateISO === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.dateISO)
-        );
+        if(!Array.isArray(entries))return false;
+        const seen=new Set();
+        return entries.every(entry=>{
+          if(!entry||typeof entry.id!=='string'||!entry.id.trim()||seen.has(entry.id)||typeof entry.title!=='string'||typeof entry.content!=='string'||typeof entry.dateISO!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(entry.dateISO))return false;
+          const [year,month,day]=entry.dateISO.split('-').map(Number);
+          if(year<1||month<1||month>12||day<1)return false;
+          const leap=year%4===0&&(year%100!==0||year%400===0);
+          const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+          if(day>days[month-1])return false;
+          seen.add(entry.id);return true;
+        });
+      }
+
+      // Versioned library backup; legacy journal-array backups remain supported.
+      const LIBRARY_BACKUP_LIMIT=180*1024*1024;
+      let libraryBackup=null,backupRunning=false;
+      function validLibraryMetadata(item){
+        if(!item||typeof item.id!=='string'||!item.id.trim()||typeof item.name!=='string'||!Number.isInteger(item.pages)||item.pages<1||!Number.isInteger(item.page)||item.page<1||item.page>item.pages||!Array.isArray(item.marks)||!Number.isFinite(item.updated))return false;
+        if(item.zoom!==undefined&&(!Number.isFinite(item.zoom)||item.zoom<50||item.zoom>200))return false;
+        const ids=new Set();
+        return item.marks.every(m=>{
+          if(!m||typeof m.id!=='string'||!m.id||ids.has(m.id)||!Number.isInteger(m.page)||m.page<1||m.page>item.pages||typeof m.text!=='string'||typeof m.saved!=='boolean'||typeof m.explanation!=='string'||!Array.isArray(m.lines)||!m.lines.every(l=>l&&[l.x,l.y,l.w].every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&l.x+l.w<=1.000001))return false;
+          ids.add(m.id);return true;
+        });
+      }
+      function decodeLibraryFile(data){
+        if(typeof data!=='string'||data.length<8||data.length>84*1024*1024||!/^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data))throw Error('Invalid PDF backup encoding');
+        const decoded=atob(data);
+        if(decoded.length>60*1024*1024||!decoded.slice(0,1024).includes('%PDF-'))throw Error('Invalid or oversized PDF in backup');
+        const bytes=new Uint8Array(decoded.length);for(let i=0;i<bytes.length;i++)bytes[i]=decoded.charCodeAt(i);
+        return new Blob([bytes],{type:'application/pdf'});
+      }
+      async function parseBackup(payload){
+        if(Array.isArray(payload)){
+          if(!validEntries(payload))throw Error('Invalid journal entries, duplicate IDs or dates');
+          return {entries:payload,library:null};
+        }
+        if(!payload||payload.format!=='flwr-backup'||payload.version!==2||!validEntries(payload.entries)||!Array.isArray(payload.library))throw Error('Invalid or unsupported flwr backup');
+        const seen=new Set(),library=[];let total=0;
+        for(const item of payload.library){
+          if(!item||!validLibraryMetadata(item.book)||seen.has(item.book.id))throw Error('Invalid or duplicate PDF metadata');
+          seen.add(item.book.id);
+          if(typeof item.base64!=='string')throw Error('Missing PDF data');
+          total+=item.base64.length;if(total>LIBRARY_BACKUP_LIMIT)throw Error('Library backup is too large');
+          library.push({book:item.book,blob:decodeLibraryFile(item.base64)});
+        }
+        return {entries:payload.entries,library};
+      }
+      function backupFeedback(message){el.modalFeedback.textContent=message;el.modalFeedback.classList.remove('hidden')}
+      function backupLock(value){backupRunning=value;el.exportJsonBtn.disabled=value;el.importJsonInput.disabled=value;el.resetDemoBtn.disabled=value;el.closeSettingsBtn.disabled=value;}
+      function blobBase64(blob){
+        return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(reader.error||Error('Could not read PDF'));reader.readAsDataURL(blob)});
       }
 
       function markSaveError(message) {
@@ -1516,11 +1563,20 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         });
 
         // Export All JSON
-        el.exportJsonBtn.addEventListener('click', () => {
-          const payload = JSON.stringify(state.entries, null, 2);
-          downloadFile('flwr-journal-backup.json', payload, 'application/json');
-          el.modalFeedback.textContent = 'Backup downloaded as flwr-journal-backup.json';
-          el.modalFeedback.classList.remove('hidden');
+        el.exportJsonBtn.addEventListener('click', async () => {
+          if(backupRunning)return;
+          backupLock(true);backupFeedback('Preparing local backup…');
+          try{
+            if(state.storageReadFailed)throw Error('Journal storage unavailable. Restore a valid backup first.');
+            if(!libraryBackup)throw Error('Library unavailable; cannot create a complete backup.');
+            const entries=JSON.parse(JSON.stringify(state.entries));
+            if(!validEntries(entries))throw Error('Journal data contains invalid entries. Export Markdown to recover your text.');
+            const library=await libraryBackup.exportAll();
+            const payload=JSON.stringify({format:'flwr-backup',version:2,entries,library});
+            downloadFile('flwr-full-backup.json',payload,'application/json');
+            backupFeedback('Full backup downloaded: '+entries.length+' entries, '+library.length+' PDFs. Keep it somewhere safe.');
+          }catch(e){backupFeedback('Backup not created: '+String(e.message||e))}
+          finally{backupLock(false)}
         });
 
         // Export All Markdown
@@ -1534,43 +1590,36 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         });
 
         // Import JSON Backup
-        el.importJsonInput.addEventListener('change', (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (evt) => {
-            try {
-              const imported = JSON.parse(evt.target.result);
-              if (validEntries(imported)) {
-                if (!window.confirm('Restore this backup and replace the current journal?')) {
-                  e.target.value = '';
-                  return;
-                }
-                state.entries = imported;
-                state.activeId = imported[0]?.id || null;
-                state.storageReadFailed = false;
-                const saved = persistEntries(true);
-                renderEntriesList();
-                renderEditor();
-                renderGarden();
-                el.modalFeedback.textContent = saved ? `Restored ${imported.length} entries successfully.` : 'Backup loaded, but not saved on this device.';
-                el.modalFeedback.classList.remove('hidden');
-              } else {
-                el.modalFeedback.textContent = 'Invalid flwr. backup file format.';
-                el.modalFeedback.classList.remove('hidden');
-              }
-            } catch (err) {
-              el.modalFeedback.textContent = 'Could not parse JSON file.';
-              el.modalFeedback.classList.remove('hidden');
+        el.importJsonInput.addEventListener('change',async e=>{
+          const file=e.target.files?.[0];if(!file||backupRunning)return;
+          backupLock(true);backupFeedback('Checking backup…');
+          try{
+            if(file.size>LIBRARY_BACKUP_LIMIT+20*1024*1024)throw Error('Backup is too large for this importer');
+            const imported=await parseBackup(JSON.parse(await file.text()));
+            if(imported.library!==null&&!libraryBackup)throw Error('Library unavailable; cannot restore full backup');
+            if(!window.confirm(imported.library===null?'Replace the current journal? Your PDF library will not change.':'Replace the current journal and PDF library with this backup? Export your current data first.'))return;
+            const oldEntries=state.entries,oldActive=state.activeId,oldFailure=state.storageReadFailed;
+            // Preserve original stored bytes, including malformed data, for rollback.
+            const oldRaw=localStorage.getItem(STORAGE_KEY);
+            clearTimeout(state.saveTimer);state.saveTimer=null;
+            state.entries=imported.entries;state.activeId=imported.entries[0]?.id||null;state.storageReadFailed=false;
+            if(!commitEntries()){state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;throw Error('Journal could not be saved; existing library unchanged')}
+            try{if(imported.library!==null)await libraryBackup.restoreAll(imported.library)}
+            catch(err){
+              state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;
+              try{if(oldRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,oldRaw)}
+              catch{state.storageReadFailed=true;markSaveError('Restore interrupted — keep your backup file');throw Error('Library restore failed and journal rollback could not be saved; keep the backup file')}
+              markSaveError('Restore failed — previous data retained');throw err;
             }
-            e.target.value = '';
-          };
-          reader.readAsText(file);
+            renderEntriesList();renderEditor();renderGarden();
+            backupFeedback('Restored '+imported.entries.length+' entries'+(imported.library===null?' (library unchanged)':' and '+imported.library.length+' PDFs')+'.');
+          }catch(err){backupFeedback('Restore not completed: '+String(err.message||err))}
+          finally{e.target.value='';backupLock(false)}
         });
 
         // Reset Demo Sample Entries
         el.resetDemoBtn.addEventListener('click', () => {
-          if (!window.confirm('Replace your journal with the sample entries? Export a backup first if needed.')) return;
+          if (backupRunning || !window.confirm('Replace your journal with the sample entries? Export a backup first if needed.')) return;
           state.storageReadFailed = false;
           state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
           state.activeId = state.entries[0].id;
@@ -2195,6 +2244,48 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const write=bookWrites.catch(()=>{}).then(()=>store(['books'],'readwrite',tx=>tx.objectStore('books').put(snapshot)));
           bookWrites=write;return write;
         };
+        // Backup reads both stores in one consistent IndexedDB transaction.
+        async function librarySnapshot(){
+          const db=await database();
+          return new Promise((resolve,reject)=>{
+            const tx=db.transaction(['books','files'],'readonly'),books=tx.objectStore('books').getAll(),files=tx.objectStore('files').getAll();
+            tx.oncomplete=()=>resolve({books:books.result,files:files.result});
+            tx.onabort=()=>reject(tx.error||Error('Could not read library'));tx.onerror=()=>{};
+          });
+        }
+        libraryBackup={
+          async exportAll(){
+            if(busy)throw Error('Reader is busy. Retry once it finishes.');
+            setBusy(true);
+            try{
+              await flushPosition();await bookWrites;
+              const data=await librarySnapshot(),files=new Map(data.files.map(f=>[f.id,f.blob]));
+              const result=[];let estimated=0;
+              for(const meta of data.books){
+                if(!validLibraryMetadata(meta))throw Error('Invalid stored PDF metadata');
+                const blob=files.get(meta.id);
+                if(!(blob instanceof Blob))throw Error('A PDF file is missing; complete backup cannot be created');
+                estimated+=4*Math.ceil(blob.size/3);if(estimated>LIBRARY_BACKUP_LIMIT)throw Error('Library exceeds backup size limit');
+                result.push({book:meta,base64:await blobBase64(blob)});
+              }
+              return result;
+            }finally{setBusy(false)}
+          },
+          async restoreAll(items){
+            if(busy)throw Error('Reader is busy. Retry once it finishes.');
+            setBusy(true);
+            try{
+              await flushPosition();await releasePDF();book=null;setView('shelf');
+              // One transaction: either both PDF stores are restored, or neither changes.
+              await store(['books','files'],'readwrite',tx=>{
+                const books=tx.objectStore('books'),files=tx.objectStore('files');
+                books.clear();files.clear();
+                for(const item of items){books.put(item.book);files.put({id:item.book.id,blob:item.blob})}
+              });
+              await refreshIndex();
+            }finally{setBusy(false)}
+          }
+        };
         function setBusy(value){busy=value;for(const name of ['import','empty-import','library','passages','prev','next','remove','jump','plus','minus','fit','duet'])q('[data-'+name+']').disabled=value;indexRoot.querySelectorAll('.book').forEach(b=>b.disabled=value);updateNav()}
         function updateNav(){
           const reading=view==='reader'&&!!pdf&&!!book;
@@ -2535,6 +2626,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
       installReleaseLog();
       installLocalWelcome();
+      if('serviceWorker' in navigator&&window.isSecureContext){
+        navigator.serviceWorker.register('./sw.js').catch(()=>{console.warn('flwr offline cache could not initialize')});
+      }
     })();
   </script>
 </body>
