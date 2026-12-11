@@ -333,7 +333,7 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 </style>
 
 <style id="ghost-ink-style">
-#ghost-ink[hidden]{display:none}
+#ghost-ink[hidden],#ghost-ink [hidden]{display:none!important}
 #ghost-ink{position:fixed;z-index:45;width:min(330px,calc(100vw - 24px));padding:12px 14px;color:#282e2c;background:rgba(249,248,244,.96);font:400 17px 'Crimson Pro',Georgia,serif;animation:gi-appear .45s ease both}
 .fm-night #ghost-ink{color:#e5e5df;background:rgba(55,58,62,.96)}
 #ghost-ink .gi-field{display:flex;gap:8px;align-items:center}
@@ -1855,7 +1855,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function installGhostInk(){
         const b=el.editorBody, panel=document.createElement('section');
         panel.id='ghost-ink';panel.hidden=true;panel.setAttribute('aria-label','Ghost Ink');
-        panel.innerHTML='<div class="gi-field"><span aria-hidden="true" style="opacity:.55">↳</span><input aria-label="Ask a question" placeholder="A question…" autocomplete="off"><button type="button" data-send aria-label="Ask">↵</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button><button type="button" data-close>esc ×</button></div><div class="gi-label">Local preview · definitions &amp; arithmetic</div>';
+        panel.innerHTML='<div class="gi-field"><span aria-hidden="true" style="opacity:.55">↳</span><input aria-label="Ask a question" placeholder="A question…" autocomplete="off"><button type="button" data-send aria-label="Ask">↵</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button><button type="button" data-close>esc ×</button></div><div class="gi-label">Local intelligence · no API key</div>';
         document.body.append(panel);
         const input=panel.querySelector('input'),out=panel.querySelector('.gi-answer'),actions=panel.querySelector('.gi-actions'),keep=panel.querySelector('[data-keep]'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
         let trigger=null,epoch=0,ready=false,result='',dragging=false;
@@ -1875,31 +1875,105 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           panel.style.left=left+'px';panel.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
         }
         function valid(){return trigger&&getActiveEntry()?.id===trigger.id&&b.value===trigger.value&&!b.disabled&&!state.storageReadFailed}
-        function close(focus=true){const t=trigger;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
-        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';position();input.focus()}
+        function close(focus=true){const t=trigger;if(working)stopWorker();pendingQuestion='';download.hidden=true;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
+        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='Local intelligence · no API key';download.hidden=true;position();input.focus()}
         b.addEventListener('input',e=>{
           if(!panel.hidden){if(!valid())close(false);return}
           if(e.isComposing||e.inputType!=='insertText'||e.data!=='?'||b.selectionStart!==b.selectionEnd)return;
           const p=b.selectionStart;if(p>=2&&b.value.slice(p-2,p)==='??'&&b.value[p-3]!=='?')open();
         });
-        function answer(s){
-          const t=s.toLowerCase().trim().replace(/\?$/,'').trim(),m=t.match(/^(?:what is\s+)?(-?\d+(?:\.\d+)?)\s*(times|multiplied by|×|\*|plus|\+|minus|-|divided by|\/|÷)\s*(-?\d+(?:\.\d+)?)$/);
-          if(m){const a=Number(m[1]),b=Number(m[3]),o=m[2],v=['times','multiplied by','×','*'].includes(o)?a*b:['plus','+'].includes(o)?a+b:['minus','-'].includes(o)?a-b:a/b;return Number.isFinite(v)?String(Number(v.toPrecision(12))):'Result is undefined or outside the supported numeric range.'}
-          if(t.includes('cohesive'))return 'Cohesive means forming a unified whole, with parts that fit together naturally.';
-          if(t.includes('compulsion'))return 'Compulsion is a strong urge to do something that is difficult to resist.';
-          if(t.includes('curiosity'))return 'Curiosity is the desire to learn or understand something.';
-          return null;
+        // Worker loads the public model only after the user explicitly agrees.
+        function edgeWorker(){
+          let pipe=null,api=null,busy=false;
+          const model='HuggingFaceTB/SmolLM2-360M-Instruct';
+          const version='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+          const report=(id,type,data={})=>self.postMessage({id,type,...data});
+          self.onmessage=async({data:m})=>{
+            if(m.type!=='ask'||busy)return;busy=true;
+            try{
+              if(!api){
+                api=await import(version);
+                api.env.allowLocalModels=false;
+                api.env.useBrowserCache=true;
+                api.env.backends.onnx.wasm.numThreads=1;
+              }
+              if(!pipe){
+                const load=async device=>api.pipeline('text-generation',model,{device,dtype:'q4',progress_callback:p=>{
+                  if(p.status==='progress')report(m.id,'progress',{file:String(p.file||'').split('/').pop(),percent:Math.round(p.progress||0)});
+                  else if(p.status==='initiate')report(m.id,'status',{text:'Preparing model…'});
+                }});
+                let gpu=false;
+                try{gpu=!!(self.navigator.gpu&&await self.navigator.gpu.requestAdapter())}catch{}
+                if(gpu){try{pipe=await load('webgpu')}catch{report(m.id,'status',{text:'Switching to CPU…'});pipe=await load('wasm')}}
+                else pipe=await load('wasm');
+              }
+              report(m.id,'status',{text:'Thinking on this device…'});
+              let streamed='';
+              const streamer=new api.TextStreamer(pipe.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:chunk=>{
+                streamed+=chunk;report(m.id,'token',{text:chunk});
+              }});
+              const messages=[{role:'system',content:'You are Ghost Ink, a concise, helpful assistant. Answer in clear English. Be accurate and say when unsure. Do not invent facts.'},{role:'user',content:m.question}];
+              const output=await pipe(messages,{max_new_tokens:128,do_sample:false,streamer});
+              const generated=output?.[0]?.generated_text;
+              const final=Array.isArray(generated)?generated[generated.length-1]?.content:streamed||generated;
+              report(m.id,'done',{text:String(final||streamed||'').trim()});
+            }catch(err){report(m.id,'error',{text:String(err?.message||err).slice(0,180)});pipe=null}
+            finally{busy=false}
+          };
         }
+        let worker=null,working=false,consented=false,pendingQuestion='',timeout=null;
+        const label=panel.querySelector('.gi-label'),download=document.createElement('button');
+        download.type='button';download.textContent='Enable local AI';download.hidden=true;
+        label.after(download);download.style.font="11px 'DM Mono',monospace";download.style.textDecoration='underline';
+        function stopWorker(){clearTimeout(timeout);if(worker)worker.terminate();worker=null;working=false}
+        function calculator(s){
+          const t=s.toLowerCase().trim().replace(/\?$/,'').trim(),m=t.match(/^(?:what is\s+)?(-?\d+(?:\.\d+)?)\s*(times|multiplied by|×|\*|plus|\+|minus|-|divided by|\/|÷)\s*(-?\d+(?:\.\d+)?)$/);
+          if(!m)return null;
+          const a=Number(m[1]),b=Number(m[3]),o=m[2],v=['times','multiplied by','×','*'].includes(o)?a*b:['plus','+'].includes(o)?a+b:['minus','-'].includes(o)?a-b:a/b;
+          return Number.isFinite(v)?String(Number(v.toPrecision(12))):'Result is undefined or outside the supported numeric range.';
+        }
+        function finish(text){
+          result=text.trim();out.textContent=result||'No answer was generated. Try another question.';ready=!!result;
+          out.draggable=ready;keep.disabled=!ready;working=false;label.textContent='On-device · AI can make mistakes';position();
+        }
+        function appendChunk(text){
+          if(!text)return;
+          const span=document.createElement('span');span.className='gi-word';span.textContent=text;out.append(span);out.scrollTop=out.scrollHeight;position();
+        }
+        function fail(message){
+          stopWorker();ready=false;keep.disabled=true;out.draggable=false;out.textContent=message;label.textContent='Local AI unavailable · retry or use arithmetic';position();
+        }
+        function resetTimeout(){clearTimeout(timeout);timeout=setTimeout(()=>{if(working)fail('Local AI stopped responding. Try again on a compatible device.')},180000)}
+        function startModel(question){
+          if(!valid())return;
+          const id=++epoch;working=true;result='';out.textContent='';label.textContent='Loading local AI…';download.hidden=true;resetTimeout();
+          try{
+            if(!worker){
+              const url=URL.createObjectURL(new Blob(['('+edgeWorker.toString()+')()'],{type:'text/javascript'}));
+              try{worker=new Worker(url,{type:'module'})}finally{URL.revokeObjectURL(url)}
+              worker.onmessage=({data:m})=>{
+                if(m.id!==epoch||!working||!valid())return;
+                resetTimeout();
+                if(m.type==='progress'){label.textContent='Downloading '+m.file+' · '+m.percent+'%';position()}
+                else if(m.type==='status'){label.textContent=m.text;position()}
+                else if(m.type==='token'){appendChunk(m.text)}
+                else if(m.type==='done'){clearTimeout(timeout);finish(m.text)}
+                else if(m.type==='error'){fail('Could not run the local model. Check your connection, free memory and browser support, then retry.');console.warn('Ghost Ink:',m.text)}
+              };
+              worker.onerror=()=>{if(working)fail('Local AI could not start in this browser. Try Chrome or Edge on a desktop.')};
+            }
+            worker.postMessage({type:'ask',id,question});
+          }catch{fail('Local AI could not start in this browser.')}
+        }
+        download.onclick=()=>{if(!valid()||!pendingQuestion)return;consented=true;const question=pendingQuestion;pendingQuestion='';startModel(question)};
         function send(){
           if(!valid()){close(false);return}const s=input.value.trim();if(!s)return;
-          const g=++epoch;result=answer(s);ready=false;out.hidden=false;actions.hidden=false;keep.disabled=true;out.draggable=false;out.replaceChildren();
-          if(result===null){out.textContent='General questions need a local language model. Try cohesive meaning or 10 times 10.';position();return}
-          const chunks=result.match(/\S+\s*|\s+/g)||[];let i=0;
-          function reveal(){if(g!==epoch||!valid()){if(g===epoch)close(false);return}
-            if(i>=chunks.length){ready=true;keep.disabled=false;out.draggable=true;position();return}
-            const w=document.createElement('span');w.className='gi-word';w.textContent=chunks[i++];out.append(w);position();setTimeout(reveal,/[.!?]\s*$/.test(w.textContent)?220:45);
-          }
-          if(reduce.matches){out.textContent=result;ready=true;keep.disabled=false;out.draggable=true;position()}else reveal();
+          if(working)stopWorker();const g=++epoch;result='';ready=false;out.hidden=false;actions.hidden=false;keep.disabled=true;out.draggable=false;out.replaceChildren();download.hidden=true;pendingQuestion='';
+          if(s.length>1000){out.textContent='Please keep questions under 1,000 characters.';position();return}
+          const value=calculator(s);
+          if(value!==null){finish(value);label.textContent='Local calculation';return}
+          if(!consented){pendingQuestion=s;out.textContent='Enable local AI? The first use downloads approximately 400 MB or more of model and runtime files. Questions run on this device, not on a paid AI service. Browser storage may be cleared.';label.textContent='Optional one-time setup';download.hidden=false;position();return}
+          startModel(s);
         }
         function insert(at){
           if(!ready||!valid())return;
