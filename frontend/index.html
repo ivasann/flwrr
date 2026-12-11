@@ -2401,20 +2401,16 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }catch(e){reportError(e)}finally{setBusy(false)}
         }
         q('[data-night]').onclick=toggleNightPaper;
-        // Map neutral paper and ink in native-resolution RGBA data. Preserve
-        // chromatic pixels and blend smoothly at low saturation; anti-aliased
-        // glyphs keep their original coverage. Grayscale artwork also remaps.
+        // One affine luminance transform for every pixel, including colored
+        // anti-aliased glyph edges. No saturation thresholds or color branches.
+        // Night mode is monochrome by design; day mode re-renders the original.
         const NIGHT_PAPER=[38,40,42],NIGHT_INK=[222,219,210];
         function remapNightPixels(data){
           for(let i=0;i<data.length;i+=4){
-            if(data[i+3]===0)continue;
-            const r=data[i],g=data[i+1],b=data[i+2],chroma=Math.max(r,g,b)-Math.min(r,g,b);
-            if(chroma>=40)continue;
-            const tone=(r*.2126+g*.7152+b*.0722)/255;
-            const mix=Math.max(0,Math.min(1,(chroma-6)/34)),preserve=mix*mix*(3-2*mix);
-            data[i]=Math.round((NIGHT_INK[0]+(NIGHT_PAPER[0]-NIGHT_INK[0])*tone)*(1-preserve)+r*preserve);
-            data[i+1]=Math.round((NIGHT_INK[1]+(NIGHT_PAPER[1]-NIGHT_INK[1])*tone)*(1-preserve)+g*preserve);
-            data[i+2]=Math.round((NIGHT_INK[2]+(NIGHT_PAPER[2]-NIGHT_INK[2])*tone)*(1-preserve)+b*preserve);
+            const tone=(data[i]*.2126+data[i+1]*.7152+data[i+2]*.0722)/255;
+            data[i]=Math.round(NIGHT_INK[0]+(NIGHT_PAPER[0]-NIGHT_INK[0])*tone);
+            data[i+1]=Math.round(NIGHT_INK[1]+(NIGHT_PAPER[1]-NIGHT_INK[1])*tone);
+            data[i+2]=Math.round(NIGHT_INK[2]+(NIGHT_PAPER[2]-NIGHT_INK[2])*tone);
           }
           return data;
         }
