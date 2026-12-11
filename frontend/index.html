@@ -331,6 +331,28 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 .fx-release-link{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:8px;color:var(--fx-muted);font:11px "DM Mono",monospace;text-align:left;border-radius:6px;cursor:pointer}.fx-release-link:hover{background:var(--fx-list)}
 #fx-release-log{width:min(570px,calc(100vw - 28px));max-height:85vh;margin:auto;padding:clamp(22px,5vw,38px);border:1px solid var(--fx-line);border-radius:13px;background:var(--fx-paper);color:var(--fx-ink);overflow:auto;box-shadow:0 16px 60px #0002}#fx-release-log::backdrop{background:#15191677;backdrop-filter:blur(3px)}#fx-release-log h2{font:38px Gilda Display,Georgia,serif;margin:10px 0 4px}#fx-release-log h3{font:25px Crimson Pro,Georgia,serif;margin:14px 0 10px}#fx-release-log article{border-top:1px solid var(--fx-line);padding:20px 0}#fx-release-log ul{list-style:disc;padding-left:19px;line-height:1.8;font:16px/1.65 Crimson Pro,Georgia,serif}#fx-release-log small,#fx-release-log p{font:11px/1.65 "DM Mono",monospace;color:var(--fx-muted)}#fx-release-log a{text-decoration:underline;text-underline-offset:3px}#fx-release-log .fx-release-close{float:right;font:24px Georgia,serif;cursor:pointer;padding:2px 8px}#fx-release-log :focus-visible{outline:2px solid var(--fx-accent);outline-offset:3px}
 </style>
+
+<style id="ghost-ink-style">
+#ghost-ink[hidden]{display:none}
+#ghost-ink{position:fixed;z-index:45;width:min(330px,calc(100vw - 24px));padding:12px 14px;color:#282e2c;background:rgba(249,248,244,.96);font:400 17px 'Crimson Pro',Georgia,serif;animation:gi-appear .45s ease both}
+.fm-night #ghost-ink{color:#e5e5df;background:rgba(55,58,62,.96)}
+#ghost-ink .gi-field{display:flex;gap:8px;align-items:center}
+#ghost-ink input{min-width:0;flex:1;background:transparent;border:0;outline:none;color:inherit;font:italic 21px 'Crimson Pro',Georgia,serif;user-select:text}
+#ghost-ink input::placeholder{color:inherit;opacity:.55}
+#ghost-ink button{color:inherit;background:none;border:0;cursor:pointer;padding:4px;opacity:.7}
+#ghost-ink button:hover,#ghost-ink button:focus-visible{opacity:1}
+#ghost-ink :focus-visible{outline:1px dotted currentColor;outline-offset:3px}
+#ghost-ink .gi-answer{white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;font:15px/1.5 'Pixelify Sans','DM Mono',monospace;margin:12px 0 4px;user-select:text}
+#ghost-ink .gi-answer[draggable=true]{cursor:grab}
+#ghost-ink .gi-word{animation:gi-appear .55s ease both}
+#ghost-ink .gi-actions{display:flex;justify-content:space-between;font:10px 'DM Mono',monospace;margin-top:5px}
+#ghost-ink .gi-actions[hidden]{display:none}
+#ghost-ink .gi-label{font:9px 'DM Mono',monospace;opacity:.65;margin-top:6px}
+@keyframes gi-appear{from{opacity:0;filter:blur(5px);transform:translateY(3px)}to{opacity:1;filter:none;transform:none}}
+@media(prefers-reduced-motion:reduce){#ghost-ink,#ghost-ink .gi-word{animation:none!important}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400&display=swap" rel="stylesheet">
+
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
 
@@ -1828,12 +1850,88 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const settingsLink=button.cloneNode(true);settingsLink.onclick=()=>log.showModal();document.getElementById('fm-settings').append(settingsLink);
       }
 
+
+      // Ghost Ink: an opt-in, local demonstration; never sends journal text.
+      function installGhostInk(){
+        const b=el.editorBody, panel=document.createElement('section');
+        panel.id='ghost-ink';panel.hidden=true;panel.setAttribute('aria-label','Ghost Ink');
+        panel.innerHTML='<div class="gi-field"><span aria-hidden="true" style="opacity:.55">↳</span><input aria-label="Ask a question" placeholder="A question…" autocomplete="off"><button type="button" data-send aria-label="Ask">↵</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button><button type="button" data-close>esc ×</button></div><div class="gi-label">Local preview · definitions &amp; arithmetic</div>';
+        document.body.append(panel);
+        const input=panel.querySelector('input'),out=panel.querySelector('.gi-answer'),actions=panel.querySelector('.gi-actions'),keep=panel.querySelector('[data-keep]'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+        let trigger=null,epoch=0,ready=false,result='',dragging=false;
+        const mirror=document.createElement('div');mirror.setAttribute('aria-hidden','true');document.body.append(mirror);
+        function layout(){
+          const r=b.getBoundingClientRect(),c=getComputedStyle(b);
+          Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',zIndex:'-1',left:r.left+'px',top:r.top+'px',width:b.clientWidth+'px',height:b.clientHeight+'px',boxSizing:'border-box',overflow:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word',font:c.font,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,wordSpacing:c.wordSpacing,padding:c.padding,textAlign:c.textAlign,tabSize:c.tabSize,direction:c.direction,border:'0'});
+          mirror.textContent=b.value+'\u200b';mirror.scrollTop=b.scrollTop;mirror.scrollLeft=b.scrollLeft;
+          return mirror.firstChild;
+        }
+        function rectAt(node,i){const r=document.createRange();r.setStart(node,i);r.setEnd(node,Math.min(i+1,node.length));return r.getBoundingClientRect()}
+        function position(){
+          if(panel.hidden||!trigger)return;
+          if(!valid()||!b.getClientRects().length){close(false);return}
+          const node=layout(),r=rectAt(node,trigger.end),bounds=b.getBoundingClientRect(),w=panel.offsetWidth,h=panel.offsetHeight;
+          const left=Math.max(12,Math.min(r.left,innerWidth-w-12)),y=Math.max(bounds.top,Math.min(r.bottom+5,bounds.bottom));
+          panel.style.left=left+'px';panel.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';
+        }
+        function valid(){return trigger&&getActiveEntry()?.id===trigger.id&&b.value===trigger.value&&!b.disabled&&!state.storageReadFailed}
+        function close(focus=true){const t=trigger;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
+        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';position();input.focus()}
+        b.addEventListener('input',e=>{
+          if(!panel.hidden){if(!valid())close(false);return}
+          if(e.isComposing||e.inputType!=='insertText'||e.data!=='?'||b.selectionStart!==b.selectionEnd)return;
+          const p=b.selectionStart;if(p>=2&&b.value.slice(p-2,p)==='??'&&b.value[p-3]!=='?')open();
+        });
+        function answer(s){
+          const t=s.toLowerCase().trim().replace(/\?$/,'').trim(),m=t.match(/^(?:what is\s+)?(-?\d+(?:\.\d+)?)\s*(times|multiplied by|×|\*|plus|\+|minus|-|divided by|\/|÷)\s*(-?\d+(?:\.\d+)?)$/);
+          if(m){const a=Number(m[1]),b=Number(m[3]),o=m[2],v=['times','multiplied by','×','*'].includes(o)?a*b:['plus','+'].includes(o)?a+b:['minus','-'].includes(o)?a-b:a/b;return Number.isFinite(v)?String(Number(v.toPrecision(12))):'Result is undefined or outside the supported numeric range.'}
+          if(t.includes('cohesive'))return 'Cohesive means forming a unified whole, with parts that fit together naturally.';
+          if(t.includes('compulsion'))return 'Compulsion is a strong urge to do something that is difficult to resist.';
+          if(t.includes('curiosity'))return 'Curiosity is the desire to learn or understand something.';
+          return null;
+        }
+        function send(){
+          if(!valid()){close(false);return}const s=input.value.trim();if(!s)return;
+          const g=++epoch;result=answer(s);ready=false;out.hidden=false;actions.hidden=false;keep.disabled=true;out.draggable=false;out.replaceChildren();
+          if(result===null){out.textContent='General questions need a local language model. Try cohesive meaning or 10 times 10.';position();return}
+          const chunks=result.match(/\S+\s*|\s+/g)||[];let i=0;
+          function reveal(){if(g!==epoch||!valid()){if(g===epoch)close(false);return}
+            if(i>=chunks.length){ready=true;keep.disabled=false;out.draggable=true;position();return}
+            const w=document.createElement('span');w.className='gi-word';w.textContent=chunks[i++];out.append(w);position();setTimeout(reveal,/[.!?]\s*$/.test(w.textContent)?220:45);
+          }
+          if(reduce.matches){out.textContent=result;ready=true;keep.disabled=false;out.draggable=true;position()}else reveal();
+        }
+        function insert(at){
+          if(!ready||!valid())return;
+          const t=trigger,old=b.value,start=t.end-2;let text=old.slice(0,start)+old.slice(t.end);
+          let p=Math.max(0,Math.min(old.length,at));p=p>=t.end?p-2:p>start?start:p;
+          const note='\n\n'+result+'\n\n';text=text.slice(0,p)+note+text.slice(p);
+          close(false);b.focus();b.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,inputType:'insertText',data:note}));b.value=text;b.setSelectionRange(p+note.length,p+note.length);b.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:note}));
+        }
+        function dropOffset(x,y){
+          const node=layout();let lo=0,hi=b.value.length;
+          while(lo<hi){const mid=(lo+hi)>>1,r=rectAt(node,mid);if(r.bottom<y||(r.top<=y&&r.left+r.width/2<x))lo=mid+1;else hi=mid}
+          return lo;
+        }
+        panel.querySelector('[data-send]').onclick=send;keep.onclick=()=>insert(trigger?.end||0);panel.querySelector('[data-close]').onclick=()=>close();
+        input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();send()}});
+        panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}});
+        out.addEventListener('dragstart',e=>{if(!ready||!valid()){e.preventDefault();return}dragging=true;e.dataTransfer.setData('application/x-flwr-ghost','1');e.dataTransfer.setData('text/plain',result);e.dataTransfer.effectAllowed='copy'});
+        out.addEventListener('dragend',()=>{dragging=false});
+        b.addEventListener('dragover',e=>{if(dragging&&valid()){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+        b.addEventListener('drop',e=>{if(!dragging||!e.dataTransfer.getData('application/x-flwr-ghost'))return;e.preventDefault();if(valid())insert(dropOffset(e.clientX,e.clientY));else close(false)});
+        document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!dragging)close(false)});
+        window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
+        new MutationObserver(()=>{if(!panel.hidden&&!valid())close(false)}).observe(el.entriesList,{childList:true,subtree:true});
+      }
+
       // Initialize App
       installAppearanceMotion();
       installEntryActions();
       loadEntries();
       bindEvents();
       installWritingDetails();
+      installGhostInk();
       renderGarden();
       renderEntriesList();
       renderEditor();
