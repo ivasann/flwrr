@@ -1,6 +1,6 @@
 /* flwr offline shell. Only public static resources are cached. */
 "use strict";
-const CACHE="flwr-shell-v1";
+const CACHE="flwr-shell-v2";
 const BASE=new URL(self.registration.scope);
 const LOCAL=["index.html","pricing.html","manifest.webmanifest","icons/initial.svg"].map(path=>new URL(path,BASE).href);
 const TAILWIND="https://cdn.tailwindcss.com/";

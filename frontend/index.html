@@ -732,7 +732,20 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
      * live word count & reading time estimation, focus mode, and JSON/Markdown backups.
      */
     (function () {
-      const STORAGE_KEY = 'flwr_journal_entries_v1';
+      // Each document owns exactly one journal. A fresh document also discards
+      // undo stacks, selection ranges, reader workers and pending UI callbacks.
+      let journal = null, dirty = false, retiring = false;
+      function openJournal(userId) {
+        if (journal || retiring) return false;
+        const suffix = userId === null ? '' : ':user:' + userId;
+        journal = Object.freeze({
+          userId,
+          key: 'flwr_journal_entries_v1' + suffix,
+          library: 'flwr-paper-portal-v1' + suffix
+        });
+        loadEntries();
+        return true;
+      }
 
       // Helper to construct a 142-word thoughtful entry matching the screenshot text
       const DEFAULT_ENTRIES = [
@@ -972,7 +985,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
       function loadEntries() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(journal.key);
           if (raw !== null) {
             const parsed = JSON.parse(raw);
             if (!validEntries(parsed)) throw new Error('Invalid stored journal format');
@@ -986,12 +999,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           markSaveError('Storage unavailable — export or restore a backup');
           return;
         }
+        if (journal.userId !== null) return;
         state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
         state.activeId = state.entries[0].id;
         persistEntries(true);
       }
 
       function commitEntries() {
+        if (!journal || retiring) return false;
         clearTimeout(state.saveTimer);
         state.saveTimer = null;
         if (state.storageReadFailed) {
@@ -999,8 +1014,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           return false;
         }
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+          localStorage.setItem(journal.key, JSON.stringify(state.entries));
+          dirty = false;
         } catch (err) {
+          dirty = true;
           console.error('Could not save journal:', err);
           markSaveError('Not saved — export a backup');
           return false;
@@ -1012,6 +1029,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
 
       function persistEntries(immediate = false) {
+        if (!journal || retiring) return false;
+        dirty = true;
         if (state.storageReadFailed) {
           markSaveError('Storage unavailable — export or restore a backup');
           return false;
@@ -1021,11 +1040,15 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.saveDot.classList.add('bg-amber-500');
         clearTimeout(state.saveTimer);
         if (immediate) return commitEntries();
-        state.saveTimer = setTimeout(commitEntries, 320);
+        const owner = journal;
+        const timer = setTimeout(() => {
+          if (journal === owner && state.saveTimer === timer) commitEntries();
+        }, 320);
+        state.saveTimer = timer;
       }
 
       function flushPendingSave() {
-        if (state.saveTimer !== null) commitEntries();
+        return !dirty || commitEntries();
       }
 
       // =========================================================
@@ -1373,6 +1396,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // =========================================================
       function bindEvents() {
         window.addEventListener('pagehide', flushPendingSave);
+        window.addEventListener('beforeunload', event => {
+          if (!flushPendingSave() || backupRunning) {
+            event.preventDefault();
+            event.returnValue = true;
+          }
+        });
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'hidden') flushPendingSave();
         });
@@ -1598,16 +1627,17 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             const imported=await parseBackup(JSON.parse(await file.text()));
             if(imported.library!==null&&!libraryBackup)throw Error('Library unavailable; cannot restore full backup');
             if(!window.confirm(imported.library===null?'Replace the current journal? Your PDF library will not change.':'Replace the current journal and PDF library with this backup? Export your current data first.'))return;
+            if(!flushPendingSave())throw Error('Save or export your current changes first.');
             const oldEntries=state.entries,oldActive=state.activeId,oldFailure=state.storageReadFailed;
             // Preserve original stored bytes, including malformed data, for rollback.
-            const oldRaw=localStorage.getItem(STORAGE_KEY);
+            const oldRaw=localStorage.getItem(journal.key);
             clearTimeout(state.saveTimer);state.saveTimer=null;
             state.entries=imported.entries;state.activeId=imported.entries[0]?.id||null;state.storageReadFailed=false;
-            if(!commitEntries()){state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;throw Error('Journal could not be saved; existing library unchanged')}
+            if(!commitEntries()){state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;dirty=false;throw Error('Journal could not be saved; existing library unchanged')}
             try{if(imported.library!==null)await libraryBackup.restoreAll(imported.library)}
             catch(err){
               state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;
-              try{if(oldRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,oldRaw)}
+              try{if(oldRaw===null)localStorage.removeItem(journal.key);else localStorage.setItem(journal.key,oldRaw)}
               catch{state.storageReadFailed=true;markSaveError('Restore interrupted — keep your backup file');throw Error('Library restore failed and journal rollback could not be saved; keep the backup file')}
               markSaveError('Restore failed — previous data retained');throw err;
             }
@@ -1620,19 +1650,26 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         // Reset Demo Sample Entries
         el.resetDemoBtn.addEventListener('click', () => {
           if (backupRunning || !window.confirm('Replace your journal with the sample entries? Export a backup first if needed.')) return;
+          if (!flushPendingSave()) { backupFeedback('Could not save the current journal. Reset cancelled.'); return; }
+          const previous = {entries:state.entries, activeId:state.activeId, storageReadFailed:state.storageReadFailed};
           state.storageReadFailed = false;
           state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
           state.activeId = state.entries[0].id;
+          if (!commitEntries()) {
+            Object.assign(state, previous);
+            dirty = false;
+            backupFeedback('Reset failed. Previous journal retained.');
+            return;
+          }
           state.filterMode = 'all';
           state.searchQuery = '';
           el.searchInput.value = '';
           el.searchContainer.classList.add('hidden');
           updateNavHighlight('all');
-          const saved = persistEntries(true);
           renderEntriesList();
           renderEditor();
           renderGarden();
-          el.modalFeedback.textContent = saved ? 'Sample journal entries restored.' : 'Samples loaded, but not saved on this device.';
+          el.modalFeedback.textContent = 'Sample journal entries restored.';
           el.modalFeedback.classList.remove('hidden');
         });
 
@@ -1872,20 +1909,37 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         let accountMode=false,closing=false;
         function exitLabels(){signout.textContent=mobileExit.textContent=accountMode?'Sign out':'Close journal';mobileExit.title=accountMode?'Sign out of Google account':'Return to welcome screen'}
         async function closeJournal(){
-          if(closing)return;
-          if(!commitEntries()){showToast('Journal is not saved. Export a backup before closing.');return}
-          closing=true;signout.disabled=mobileExit.disabled=true;
+          if(closing||backupRunning)return;
+          if(!flushPendingSave()){showToast('Journal is not saved. Export a backup before closing.');return}
+          closing=retiring=true;document.body.inert=true;signout.disabled=mobileExit.disabled=true;
           try{
             if(accountMode){
               const r=await fetch('/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});
               if(!r.ok)throw Error('Sign-out failed');
             }
-            const wasAccount=accountMode;
-            accountMode=false;accountGeneration++;exitLabels();el.moreDropdown.classList.add('hidden');
-            try{sessionStorage.removeItem('flwr_local_session_v1');sessionStorage.removeItem('flwr_account_session_v1')}catch{}
-            sessionOpen=false;show(!wasAccount);
-          }catch{showToast('Could not sign out. Try again.')}
-          finally{closing=false;signout.disabled=mobileExit.disabled=false}
+            if(accountMode) sessionEvents?.postMessage('changed');
+            leaveJournal(!accountMode);
+          }catch{
+            closing=retiring=false;document.body.inert=false;signout.disabled=mobileExit.disabled=false;
+            showToast('Could not sign out. Try again.');
+            recheck();
+          }
+        }
+        function leaveJournal(farewell){
+          closing=retiring=true;
+          accountGeneration++;
+          try{
+            sessionStorage.removeItem('flwr_local_session_v1');
+            sessionStorage.removeItem('flwr_account_session_v1');
+            if(farewell)sessionStorage.setItem('flwr_farewell','1');
+          }catch{}
+          clearTimeout(state.saveTimer);
+          state.saveTimer=null;
+          journal=null;
+          state.entries=[];state.activeId=null;state.searchQuery='';
+          el.editorTitle.value=el.editorBody.value=el.searchInput.value='';
+          document.body.replaceChildren();
+          location.reload();
         }
         signout.onclick=mobileExit.onclick=closeJournal;
         const $=id=>dialog.querySelector('#'+id);
@@ -1901,11 +1955,68 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }
           if(restoreAccount)sessionOpen=false;
         }
-        async function renderAccount(){
+        let sessionEvents;
+        try{sessionEvents=new BroadcastChannel('flwr-session')}catch{}
+        async function verifiedSession(){
+          const result=await fetch('/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+          if(result.status===401)return null;
+          if(!result.ok||!result.headers.get('content-type')?.includes('application/json'))throw Error('Account unavailable');
+          const {user}=await result.json();
+          if(typeof user?.id!=='string'||!user.id.trim()||typeof user.email!=='string'||!user.email)throw Error('Invalid account');
+          return user;
+        }
+        // Other tabs may change the cookie. Messages only request verification.
+        // Hide the entire workspace (including descendants with visibility:visible).
+        const recovery=document.createElement('button');
+        recovery.type='button';
+        recovery.hidden=true;
+        recovery.onclick=()=>recheck();
+        document.documentElement.append(recovery);
+        function conceal(){
+          document.body.style.opacity='0';
+          document.body.inert=true;
+        }
+        let check=0;
+        async function recheck(){
+          if(!accountMode||closing)return;
+          const request=++check;
+          conceal();
+          let user;
+          try{user=await verifiedSession()}catch{}
+          if(request!==check||closing)return;
+          if(user?.id===journal.userId){
+            recovery.hidden=true;
+            if(!document.hidden){
+              document.body.style.opacity='';
+              document.body.inert=false;
+            }
+            return;
+          }
+          if(backupRunning){
+            setTimeout(()=>{if(request===check)recheck()},500);
+            return;
+          }
+          if(!flushPendingSave()){
+            recovery.textContent='Unsaved edits. Keep this tab open. Free device space or sign back into the original account in another tab, then click here to retry.';
+            recovery.hidden=false;
+            return;
+          }
+          leaveJournal(false);
+        }
+        if(sessionEvents)sessionEvents.onmessage=recheck;
+        window.addEventListener('focus',recheck);
+        window.addEventListener('pagehide',()=>{if(accountMode){check++;conceal()}});
+        window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
+        document.addEventListener('visibilitychange',()=>{
+          if(!accountMode)return;
+          if(document.hidden){check++;conceal()}
+          else recheck();
+        });
+        async function renderAccount(openRequested=false){
           const host=$('fx-account-preview');if(!accountPreview||!host)return;
           const generation=++accountGeneration;
           const current=()=>generation===accountGeneration&&host.isConnected;
-          const shouldEnter=authReturn==='ok'||restoreAccount;
+          const shouldEnter=openRequested||authReturn==='ok'||restoreAccount;
           const callbackFailed=authReturn==='error';
           authReturn='';restoreAccount=false;
           const status=document.createElement('div');status.className='fx-auth-info';status.setAttribute('role','status');status.textContent='Checking account…';host.replaceChildren(status);
@@ -1919,22 +2030,18 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             button('Continue with Google',()=>location.assign('/auth/google'));
           }
           try{
-            const result=await fetch('/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+            const user=await verifiedSession();
             if(!current())return;
-            if(result.status===401){
+            if(!user){
               try{sessionStorage.removeItem('flwr_account_session_v1')}catch{}
               signin(shouldEnter||callbackFailed?'Sign-in did not complete. Please try again.':'');return
             }
-            if(!result.ok||!result.headers.get('content-type')?.includes('application/json'))throw Error('Account unavailable');
-            const data=await result.json();if(!current())return;
-            if(typeof data.user?.id!=='string'||!data.user.id||typeof data.user?.email!=='string'||!data.user.email)throw Error('Invalid account');
-            // The callback flag is not proof of identity. Only a verified server session opens the account preview.
-            if(shouldEnter&&!callbackFailed){enter(true);return}
-            status.textContent='Signed in as '+data.user.email;
-            button('Open your journal',()=>enter(true));
+            if(shouldEnter&&!callbackFailed){enter(user.id);return}
+            status.textContent='Signed in as '+user.email;
+            button('Open your journal',()=>renderAccount(true));
             const logout=button('Sign out',async()=>{
               logout.disabled=true;
-              try{const r=await fetch('/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('Sign-out failed');if(current()){try{sessionStorage.removeItem('flwr_account_session_v1')}catch{}await renderAccount()}}
+              try{const r=await fetch('/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});if(!r.ok)throw Error('Sign-out failed');sessionEvents?.postMessage('changed');if(current()){try{sessionStorage.removeItem('flwr_account_session_v1')}catch{}await renderAccount()}}
               catch{if(current()){status.textContent='Could not sign out. Try again.';logout.disabled=false}}
             },false);
           }catch{
@@ -1962,11 +2069,19 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           q.onpointermove=e=>{if(drag||stroke||reduce.matches)return;words().forEach(w=>{if(w.classList.contains('marked'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,f=Math.max(0,1-Math.hypot(dx,dy)/90);w.style.transform='translate('+dx*f*.14+'px,'+dy*f*.14+'px) scale('+(1+f*.035)+')'})};q.onpointerleave=()=>words().forEach(w=>w.style.transform='none');
           const colors=$('fx-colors');colors.replaceChildren();names.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(i===pigment));b.style.background=color(i);b.onclick=()=>{pigment=i;[...colors.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)))};colors.append(b)});watch=new ResizeObserver(redraw);watch.observe(q);document.fonts?.ready.then(()=>{if(q.isConnected)redraw()});requestAnimationFrame(redraw);schedule()
         }
-        function enter(asAccount=false){accountGeneration++;accountMode=accountPreview&&asAccount===true;exitLabels();stopPencil();watch?.disconnect();try{if(accountMode){sessionStorage.removeItem('flwr_local_session_v1');sessionStorage.setItem('flwr_account_session_v1','open')}else{sessionStorage.removeItem('flwr_account_session_v1');sessionStorage.setItem('flwr_local_session_v1','open')}}catch{}sessionOpen=true;if(dialog.open)dialog.close();renderEntriesList();renderEditor();renderGarden();requestAnimationFrame(()=>{if(!el.editorTitle.disabled&&el.editorTitle.getClientRects().length)el.editorTitle.focus({preventScroll:true});else if(el.newEntryBtn.getClientRects().length)el.newEntryBtn.focus({preventScroll:true})})}
-        function welcome(){stopPencil();watch?.disconnect();dialog.innerHTML='<div class="fx-auth-bloom"><div class="fx-auth-page">f.</div><h1 id="fx-greeting"></h1><p class="fx-auth-info">Your words. Your space. Your own pace.</p><button class="fx-auth-primary" id="fx-open">Open journal <span>→</span></button></div>';$('fx-greeting').textContent=profile?'A page for you, '+profile+'.':'Your first page awaits.';$('fx-open').onclick=enter;dialog.scrollTop=0;$('fx-open').focus({preventScroll:true})}
+        function enter(userId=null){
+          if(!openJournal(userId))return;
+          accountGeneration++;
+          accountMode=userId!==null;
+          if(accountMode){
+            if(document.hidden)conceal();
+            sessionEvents?.postMessage('changed');
+          }
+          exitLabels();stopPencil();watch?.disconnect();try{if(accountMode){sessionStorage.removeItem('flwr_local_session_v1');sessionStorage.setItem('flwr_account_session_v1','open')}else{sessionStorage.removeItem('flwr_account_session_v1');sessionStorage.setItem('flwr_local_session_v1','open')}}catch{}sessionOpen=true;if(dialog.open)dialog.close();renderEntriesList();renderEditor();renderGarden();requestAnimationFrame(()=>{if(!el.editorTitle.disabled&&el.editorTitle.getClientRects().length)el.editorTitle.focus({preventScroll:true});else if(el.newEntryBtn.getClientRects().length)el.newEntryBtn.focus({preventScroll:true})})}
+        function welcome(){stopPencil();watch?.disconnect();dialog.innerHTML='<div class="fx-auth-bloom"><div class="fx-auth-page">f.</div><h1 id="fx-greeting"></h1><p class="fx-auth-info">Your words. Your space. Your own pace.</p><button class="fx-auth-primary" id="fx-open">Open journal <span>→</span></button></div>';$('fx-greeting').textContent=profile?'A page for you, '+profile+'.':'Your first page awaits.';$('fx-open').onclick=()=>enter();dialog.scrollTop=0;$('fx-open').focus({preventScroll:true})}
         function form(){dialog.innerHTML='<div class="fx-auth-grid"><section class="fx-auth-left"><div><div class="fx-auth-brand">flwr.</div><div class="fx-auth-small">A SPACE FOR WORDS</div></div><div class="fx-auth-form"><h1 id="fx-heading"></h1><p>A little more of yourself, on paper.</p><label id="fx-name-field" hidden>Your name<input id="fx-name" maxlength="60" autocomplete="given-name" placeholder="Your name"></label><div id="fx-account-preview" hidden></div><button class="fx-auth-primary" id="fx-enter">Open your journal <span>→</span></button><button class="fx-auth-secondary" id="fx-guest">Continue as guest</button><button class="fx-auth-link" id="fx-create"></button><div id="fx-local-notice" class="fx-auth-info">Local journal only. No password protection or cloud sync. Anyone with access to this browser may access these entries.</div></div><div class="fx-auth-info">Write. Observe. Understand.</div></section><section class="fx-auth-right"><header><span>BETWEEN THE LINES</span><button class="fx-auth-theme" id="fx-theme">Change theme</button></header><div class="fx-auth-quote" id="fx-quote"></div><div><div class="fx-auth-author" id="fx-author"></div><a id="fx-source" class="fx-auth-source" target="_blank" rel="noopener noreferrer"></a></div><div class="fx-auth-colors" id="fx-colors"></div><div class="fx-auth-info">Watch the pencil, or leave a mark of your own. <button type="button" id="fx-replay-pencil" class="fx-pencil-replay">Replay stroke</button></div><footer><span id="fx-index"></span><div class="fx-auth-nav"><button id="fx-prev" aria-label="Previous passage">←</button><button id="fx-next" aria-label="Next passage">→</button></div></footer></section></div>';
           function mode(){ $('fx-heading').textContent=creating?'Begin anywhere.':profile?'Welcome back, '+profile+'.':'Welcome to flwr.';$('fx-name-field').hidden=!creating;$('fx-enter').firstChild.textContent=creating?'Create local profile ':'Open your journal ';$('fx-create').textContent=creating?'Return to welcome':'Personalize this device'}
-          $('fx-create').onclick=()=>{creating=!creating;mode();if(creating)$('fx-name').focus()};$('fx-enter').onclick=()=>{if(creating){let n=$('fx-name').value.trim();if(!n){$('fx-name').setCustomValidity('Please enter a name.');$('fx-name').reportValidity();$('fx-name').focus();return}try{localStorage.setItem('flwr_local_profile_v1',n)}catch{$('fx-name').setCustomValidity('This browser could not save your profile. You can still continue as a guest.');$('fx-name').reportValidity();return}profile=n;welcome()}else enter()};$('fx-name').addEventListener('input',()=> $('fx-name').setCustomValidity(''));$('fx-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fx-enter').click()}});$('fx-guest').onclick=enter;$('fx-theme').onclick=()=>{document.getElementById('fm-dark').click();paint()};$('fx-prev').onclick=()=>{index=(index+passages.length-1)%passages.length;paint()};$('fx-next').onclick=()=>{index=(index+1)%passages.length;paint()};$('fx-replay-pencil').onclick=()=>{stopPencil();marks[index].clear();done.delete(index);manual.delete(index);sync();redraw();schedule(350)};mode();paint();if(accountPreview){
+          $('fx-create').onclick=()=>{creating=!creating;mode();if(creating)$('fx-name').focus()};$('fx-enter').onclick=()=>{if(creating){let n=$('fx-name').value.trim();if(!n){$('fx-name').setCustomValidity('Please enter a name.');$('fx-name').reportValidity();$('fx-name').focus();return}try{localStorage.setItem('flwr_local_profile_v1',n)}catch{$('fx-name').setCustomValidity('This browser could not save your profile. You can still continue as a guest.');$('fx-name').reportValidity();return}profile=n;welcome()}else enter()};$('fx-name').addEventListener('input',()=> $('fx-name').setCustomValidity(''));$('fx-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fx-enter').click()}});$('fx-guest').onclick=()=>enter();$('fx-theme').onclick=()=>{document.getElementById('fm-dark').click();paint()};$('fx-prev').onclick=()=>{index=(index+passages.length-1)%passages.length;paint()};$('fx-next').onclick=()=>{index=(index+1)%passages.length;paint()};$('fx-replay-pencil').onclick=()=>{stopPencil();marks[index].clear();done.delete(index);manual.delete(index);sync();redraw();schedule(350)};mode();paint();if(accountPreview){
             $('fx-heading').textContent='Welcome to flwr.';
             $('fx-enter').style.display=$('fx-create').style.display=$('fx-name-field').style.display='none';
             $('fx-account-preview').hidden=false;
@@ -1976,7 +2091,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }
         }
         function show(farewell=false){stopPencil();watch?.disconnect();creating=false;if(!farewell){form();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;return}dialog.innerHTML='<div class="fx-auth-bloom"><div class="fx-auth-page">f.</div><h1>Until the next page.</h1><p class="fx-auth-info">Your journal remains on this device.</p><button class="fx-auth-primary" id="fx-return">Return to welcome <span>→</span></button></div>';$('fx-return').onclick=()=>{form();dialog.scrollTop=0;$(accountPreview?'fx-guest':'fx-enter').focus({preventScroll:true})};if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('fx-return').focus({preventScroll:true})}
-        dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('input',()=>{if(!stroke)schedule()});dialog.addEventListener('pointerdown',()=>{if(!stroke)schedule()});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPencil();redraw()}else if(dialog.open)schedule()});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);if(!sessionOpen)show()
+        dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('input',()=>{if(!stroke)schedule()});dialog.addEventListener('pointerdown',()=>{if(!stroke)schedule()});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPencil();redraw()}else if(dialog.open)schedule()});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);if(sessionOpen)enter();
+        else {
+          let farewell=false;
+          try{farewell=sessionStorage.getItem('flwr_farewell')==='1';sessionStorage.removeItem('flwr_farewell')}catch{}
+          show(farewell&&!authReturn&&!restoreAccount);
+        }
       }
 
 
@@ -2295,7 +2415,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(dbPromise)return dbPromise;
           dbPromise=new Promise((resolve,reject)=>{
             if(!globalThis.indexedDB){reject(new Error('Local PDF storage is unavailable'));return}
-            const req=indexedDB.open('flwr-paper-portal-v1',1);
+            const req=indexedDB.open(journal.library,1);
             req.onupgradeneeded=()=>{const db=req.result;db.createObjectStore('books',{keyPath:'id'});db.createObjectStore('files',{keyPath:'id'})};
             req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();dbPromise=null};resolve(db)};
             req.onerror=()=>reject(req.error||new Error('Could not open local storage'));
@@ -2779,7 +2899,6 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // Initialize App
       installAppearanceMotion();
       installEntryActions();
-      loadEntries();
       bindEvents();
       installWritingDetails();
       const portalAIWorker=installGhostInk();
