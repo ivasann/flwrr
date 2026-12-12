@@ -1,0 +1,89 @@
+// Server-side Google OAuth. Never persist Google access tokens or accept client-supplied identity.
+const SESSION = "__Host-flwr_session", ATTEMPT = "__Host-flwr_oauth";
+const ATTEMPT_TTL = 600, SESSION_TTL = 7*86400;
+const now = () => Math.floor(Date.now()/1000);
+const hex = bytes => Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+const random = () => hex(crypto.getRandomValues(new Uint8Array(32)));
+const digest = async value => new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));
+const hash = async value => hex(await digest(value));
+const challenge = async value => btoa(String.fromCharCode(...await digest(value))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const valid = value => typeof value==="string" && /^[a-f0-9]{64}$/.test(value);
+function cookie(request,name) {
+ const values=(request.headers.get("Cookie")||"").split(";").map(s=>s.trim()).filter(s=>s.startsWith(name+"="));
+ const value=values.length===1?values[0].slice(name.length+1):"";
+ return valid(value)?value:null;
+}
+const setCookie=(name,value,age)=>name+"="+value+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+age;
+function response(body,status,headers={},cookies=[]) {
+ const h=new Headers({"Cache-Control":"no-store","Content-Type":"application/json; charset=utf-8","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer",...headers});
+ for(const value of cookies)h.append("Set-Cookie",value);
+ return new Response(body===null?null:JSON.stringify(body),{status,headers:h});
+}
+const redirect=(location,cookies=[])=>response(null,303,{Location:location},cookies);
+function config(request,env) {
+ if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.GOOGLE_REDIRECT_URI)return null;
+ try {
+  const callback=new URL(env.GOOGLE_REDIRECT_URI),origin=new URL(request.url).origin;
+  const local=callback.protocol==="http:"&&["localhost","127.0.0.1"].includes(callback.hostname);
+  if((!local&&callback.protocol!=="https:")||callback.origin!==origin||callback.pathname!=="/auth/google/callback"||callback.search||callback.hash||callback.username||callback.password)return null;
+  return {origin,callback:callback.href};
+ }catch{return null}
+}
+const q=(env,sql,...params)=>env.DB.prepare(sql).bind(...params);
+const fail=()=>redirect("/?auth=error",[setCookie(ATTEMPT,"",0)]);
+export async function handleAuth(request,env,googleFetch=fetch) {
+ const url=new URL(request.url);
+ const methods={"/auth/google":"GET","/auth/google/callback":"GET","/auth/me":"GET","/auth/logout":"POST"};
+ if(!Object.hasOwn(methods,url.pathname))return response({error:"not_found"},404);
+ if(request.method!==methods[url.pathname])return response({error:"method_not_allowed"},405,{Allow:methods[url.pathname]});
+ const cfg=config(request,env);
+ if(!cfg||!env.DB)return response({error:"auth_unavailable"},503);
+ try {
+  if(url.pathname==="/auth/google"){
+   const state=random(),verifier=random(),expiry=now()+ATTEMPT_TTL,previous=cookie(request,ATTEMPT);
+   await q(env,"DELETE FROM oauth_attempts WHERE expires_at <= ?",now()).run();
+   if(previous)await q(env,"DELETE FROM oauth_attempts WHERE state_hash = ?",await hash(previous)).run();
+   await q(env,"INSERT INTO oauth_attempts (state_hash,verifier,expires_at) VALUES (?,?,?)",await hash(state),verifier,expiry).run();
+   const target=new URL("https://accounts.google.com/o/oauth2/v2/auth");
+   target.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:cfg.callback,response_type:"code",scope:"openid email profile",state,code_challenge:await challenge(verifier),code_challenge_method:"S256",access_type:"online",prompt:"select_account"}).toString();
+   return redirect(target.href,[setCookie(ATTEMPT,state,ATTEMPT_TTL)]);
+  }
+  if(url.pathname==="/auth/google/callback"){
+   const state=url.searchParams.get("state");
+   if(!valid(state)||state!==cookie(request,ATTEMPT))return fail();
+   // Consume exactly once, even when two callbacks race.
+   const attempt=await q(env,"DELETE FROM oauth_attempts WHERE state_hash = ? AND expires_at > ? RETURNING verifier",await hash(state),now()).first();
+   if(!attempt||url.searchParams.has("error"))return fail();
+   const code=url.searchParams.get("code");
+   if(!code||code.length>4096)return fail();
+   const tr=await googleFetch("https://oauth2.googleapis.com/token",{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:cfg.callback,grant_type:"authorization_code",code_verifier:attempt.verifier}),signal:AbortSignal.timeout(10000)});
+   if(!tr.ok)return fail();
+   const token=await tr.json();
+   if(typeof token.access_token!=="string"||!token.access_token||String(token.token_type).toLowerCase()!=="bearer")return fail();
+   // Identity comes directly from Google's authenticated UserInfo endpoint, not an unverified JWT.
+   const ur=await googleFetch("https://openidconnect.googleapis.com/v1/userinfo",{redirect:"error",headers:{Authorization:"Bearer "+token.access_token},signal:AbortSignal.timeout(10000)});
+   if(!ur.ok)return fail();
+   const identity=await ur.json();
+   if(typeof identity.sub!=="string"||!identity.sub||identity.sub.length>255||identity.email_verified!==true||typeof identity.email!=="string"||!identity.email.includes("@")||identity.email.length>320)return fail();
+   const name=typeof identity.name==="string"?identity.name.slice(0,120):null;
+   // Never link users by email; a conflicting unique email fails closed.
+   const user=await q(env,"INSERT INTO users (id,auth_subject,email,display_name) VALUES (?,?,?,?) ON CONFLICT(auth_subject) DO UPDATE SET email=excluded.email,display_name=excluded.display_name,updated_at=CURRENT_TIMESTAMP RETURNING id",crypto.randomUUID(),"google:"+identity.sub,identity.email,name).first();
+   if(!user?.id)return fail();
+   const session=random(),expiry=now()+SESSION_TTL,previous=cookie(request,SESSION);
+   await q(env,"DELETE FROM sessions WHERE expires_at <= ?",now()).run();
+   if(previous)await q(env,"DELETE FROM sessions WHERE token_hash = ?",await hash(previous)).run();
+   await q(env,"INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)",await hash(session),user.id,expiry).run();
+   return redirect("/?auth=ok",[setCookie(ATTEMPT,"",0),setCookie(SESSION,session,SESSION_TTL)]);
+  }
+  if(url.pathname==="/auth/logout"){
+   if(request.headers.get("Origin")!==cfg.origin)return response({error:"forbidden"},403);
+   const session=cookie(request,SESSION);
+   if(session)await q(env,"DELETE FROM sessions WHERE token_hash = ?",await hash(session)).run();
+   return response({ok:true},200,{},[setCookie(SESSION,"",0)]);
+  }
+  const session=cookie(request,SESSION);
+  if(!session)return response({error:"unauthenticated"},401);
+  const user=await q(env,"SELECT users.id,users.email,users.display_name FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?",await hash(session),now()).first();
+  return user?response({user},200):response({error:"unauthenticated"},401,{},[setCookie(SESSION,"",0)]);
+ }catch{return url.pathname==="/auth/google/callback"?fail():response({error:"auth_unavailable"},503)}
+}
