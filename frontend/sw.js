@@ -1,6 +1,6 @@
 /* flwr offline shell. Only public static resources are cached. */
 "use strict";
-const CACHE="flwr-shell-v2";
+const CACHE="flwr-shell-v3";
 const BASE=new URL(self.registration.scope);
 const LOCAL=["index.html","pricing.html","manifest.webmanifest","icons/initial.svg"].map(path=>new URL(path,BASE).href);
 const TAILWIND="https://cdn.tailwindcss.com/";
@@ -14,9 +14,10 @@ self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await cache.addAll(LOCAL.map(url=>new Request(url,{cache:"reload"})));
-    const tw=await fetch(new Request(TAILWIND,{mode:"no-cors",cache:"reload"}));
+    try{const tw=await fetch(new Request(TAILWIND,{mode:"no-cors",cache:"reload"}));
     if(!cacheable(tw))throw Error("Could not cache layout");
-    await cache.put(TAILWIND,tw);
+    await cache.put(TAILWIND,tw)}catch{}
+    await self.skipWaiting();
     try{const fonts=await fetch(new Request(FONTS,{mode:"no-cors",cache:"reload"}));if(cacheable(fonts))await cache.put(FONTS,fonts)}catch{}
   })());
 });
@@ -26,6 +27,9 @@ self.addEventListener("activate",event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener("fetch",event=>{
   const req=event.request,url=new URL(req.url);
+  // Never intercept private endpoints, including OAuth redirects back to /.
+  if(url.origin===BASE.origin && (/^\/(auth|api|health)(\/|$)/.test(url.pathname) ||
+      ['auth','code','state','error'].some(key=>url.searchParams.has(key))))return;
   if(req.method!=="GET"||req.headers.has("range"))return;
   if(url.origin===BASE.origin&&url.pathname.startsWith(BASE.pathname)){
     const relative=url.pathname.slice(BASE.pathname.length);
@@ -34,7 +38,7 @@ self.addEventListener("fetch",event=>{
       const key=new URL(page,BASE).href;
       event.respondWith((async()=>{
         const cache=await caches.open(CACHE);
-        try{const response=await fetch(req);if(response.ok&&!response.redirected)try{await cache.put(key,response.clone())}catch{}return response}
+        try{const response=await fetch(req);if(response.ok&&!response.redirected&&!/private|no-store/i.test(response.headers.get("cache-control")||""))try{await cache.put(key,response.clone())}catch{}return response}
         catch{const cached=await cache.match(key);return cached||new Response("flwr is not cached yet. Reconnect and open it once.",{status:503,headers:{"Content-Type":"text/plain"}})}
       })());return;
     }

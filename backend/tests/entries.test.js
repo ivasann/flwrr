@@ -12,7 +12,7 @@ const entry = { id: "entry-1", title: "First", dateISO: "2024-02-29", content: "
 function setup(t) {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
-  for (const file of ["0001_initial.sql", "0002_auth.sql"]) {
+  for (const file of ["0001_initial.sql", "0002_auth.sql", "0003_journal_sync.sql"]) {
     db.exec(readFileSync(new URL("../migrations/" + file, import.meta.url), "utf8"));
   }
   for (const id of ["a", "b", "c"]) {
@@ -30,8 +30,13 @@ function setup(t) {
       }) };
     } }
   };
-  async function call(status, method, path, data, account = "a", source = origin, type = "application/json") {
+  async function call(status, method, path, data, account = "a", source = origin, type = "application/json", extra = {}) {
     const headers = new Headers({ "Content-Type": type });
+    if (["PATCH", "DELETE"].includes(method) && extra !== null) {
+      const current = db.prepare("SELECT version FROM entries WHERE id=? AND user_id=?").get(path.split("/").pop(), account);
+      headers.set("If-Match", '"'+(current?.version ?? 1)+'"');
+    }
+    for (const [key,value] of Object.entries(extra ?? {})) headers.set(key,value);
     if (account) headers.set("Cookie", "__Host-flwr_session=" + account.repeat(64));
     if (source) headers.set("Origin", source);
     const body = typeof data === "string" ? data : JSON.stringify(data);
@@ -155,4 +160,45 @@ test("DELETE accepts empty body streams safely", async t => {
   await call(404, "DELETE", path, "", "b");
   await call(200, "DELETE", path, "");
   await call(404, "GET", path);
+});
+
+test("conditional updates, deletes, session binding and tombstones", async t => {
+  const {call} = setup(t);
+  const path = base + "/" + entry.id;
+  const send = (status, method, body, headers) => call(status, method, method === "POST" ? base : path,
+    body, "a", origin, "application/json", headers);
+  const account = {"X-Flwr-Account":"a"};
+  const stale = {...account, "If-Match":'"1"'};
+  await send(403,"POST",entry,{"X-Flwr-Account":"b"});
+  const created = await send(201,"POST",{...entry,pinned:true,position:7},account);
+  assert.equal(created.entry.version,1);
+  assert.equal(created.entry.pinned,true);
+  await send(428,"PATCH",{title:"blind"},null);
+  await send(428,"DELETE",undefined,null);
+  const winner = await send(200,"PATCH",{content:"winner"},stale);
+  assert.equal(winner.entry.version,2);
+  assert.equal(winner.entry.position,7);
+  await send(412,"PATCH",{content:"loser"},stale);
+  await send(412,"DELETE",undefined,stale);
+  assert.equal((await send(200,"GET",undefined,account)).entry.content,"winner");
+  await send(200,"DELETE",undefined,{...account,"If-Match":'"2"'});
+  await send(404,"GET",undefined,account);
+  await send(409,"POST",entry,account);
+});
+
+test("deleted entries retain no private journal text", async t => {
+  const { call, db } = setup(t);
+
+  await call(201, "POST", base, entry);
+  await call(200, "DELETE", base + "/" + entry.id);
+
+  const row = db.prepare(
+    "SELECT title, content, deleted FROM entries WHERE id=?"
+  ).get(entry.id);
+
+  assert.equal(row.title, "");
+  assert.equal(row.content, "");
+  assert.equal(row.deleted, 1);
+
+  await call(409, "POST", base, entry);
 });

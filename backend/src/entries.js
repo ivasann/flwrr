@@ -2,9 +2,9 @@ import { verifySession } from "./auth.js";
 import { json } from "./json.js";
 
 const MAX_BYTES = 256 * 1024;
-const columns = "id, title, content, entry_date AS dateISO, starred";
+const basic = "id, title, content, entry_date AS dateISO, starred";
 const validId = id => typeof id === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(id);
-const serialize = row => ({ ...row, starred: Boolean(row.starred) });
+const conflict = () => json({error:"version_conflict"}, 412);
 const missing = () => json({ error: "not_found" }, 404);
 const invalid = () => json({ error: "invalid_request" }, 400);
 const tooLarge = () => json({ error: "payload_too_large" }, 413);
@@ -40,6 +40,9 @@ async function readFields(request, creating) {
     title: value => typeof value === "string" && value.length <= 512,
     content: value => typeof value === "string" && value.length <= 200000,
     starred: value => typeof value === "boolean",
+    pinned: value => typeof value === "boolean",
+    position: Number.isSafeInteger,
+    sourceEntryId: value => value === "" || validId(value),
     dateISO: validDate
   };
   if (creating) {
@@ -53,21 +56,37 @@ async function readFields(request, creating) {
 }
 
 async function execute(request, db, userId, id, url) {
+  // The header is a session precondition, never an identity source.
+  const account = request.headers.get("X-Flwr-Account");
+  if (account !== null && account !== userId) return json({error:"session_changed"}, 403);
+  const columns = account === null ? basic + ", version" :
+    basic + ", version, position, pinned, source_entry_id AS sourceEntryId";
+  // Preserve legacy response bodies. A single-resource ETag also lets
+  // clients outside the sync protocol obtain a conditional write token.
+  const serialize = ({version, ...row}) => ({...row, starred:Boolean(row.starred),
+    ...(account === null ? {} : {version, pinned:Boolean(row.pinned)})});
+  const resource = (row, status=200) => json({entry:serialize(row)},status,{ETag:'"'+row.version+'"'});
   const query = (sql, ...args) => db.prepare(sql).bind(...args);
   if (request.method === "GET" && !id) {
     const offset = url.searchParams.get("offset") ?? "0";
     if (!/^\d{1,9}$/.test(offset)) return invalid();
     const { results } = await query(
-      `SELECT ${columns} FROM entries WHERE user_id = ?
-       ORDER BY entry_date DESC, created_at DESC, id DESC LIMIT 21 OFFSET ?`,
+      `SELECT ${columns} FROM entries WHERE user_id = ? AND deleted = 0
+       ORDER BY position, entry_date DESC, created_at DESC, id DESC LIMIT 21 OFFSET ?`,
       userId, Number(offset)
     ).all();
     return json({ entries: results.slice(0, 20).map(serialize),
       nextOffset: results.length > 20 ? Number(offset) + 20 : null });
   }
   if (request.method === "GET") {
-    const row = await query(`SELECT ${columns} FROM entries WHERE user_id = ? AND id = ?`, userId, id).first();
-    return row ? json({ entry: serialize(row) }) : missing();
+    const row = await query(`SELECT ${columns} FROM entries WHERE user_id = ? AND id = ? AND deleted = 0`, userId, id).first();
+    return row ? resource(row) : missing();
+  }
+  const match = request.headers.get("If-Match");
+  const version = /^"[1-9]\d{0,14}"$/.test(match) ? Number(match.slice(1,-1)) : null;
+  async function failedWrite() {
+    const exists = await query("SELECT id FROM entries WHERE user_id = ? AND id = ? AND deleted = 0", userId, id).first();
+    return exists ? conflict() : missing();
   }
   if (request.method === "DELETE") {
     if (Number(request.headers.get("content-length")) > 0) return invalid();
@@ -77,8 +96,12 @@ async function execute(request, db, userId, id, url) {
         if (chunk.byteLength > 0) return invalid();
       }
     }
-    const row = await query("DELETE FROM entries WHERE user_id = ? AND id = ? RETURNING id", userId, id).first();
-    return row ? json({ deleted: true }) : missing();
+    if (!version) return json({error:"version_required"}, 428);
+    const row = await query(`UPDATE entries SET deleted=1,
+      title='', content='', starred=0, pinned=0,
+      source_entry_id='', position=0, version=version+1, updated_at=CURRENT_TIMESTAMP
+      WHERE user_id=? AND id=? AND version=? AND deleted=0 RETURNING id`, userId, id, version).first();
+    return row ? json({ deleted: true }) : failedWrite();
   }
 
   const creating = request.method === "POST";
@@ -87,20 +110,25 @@ async function execute(request, db, userId, id, url) {
   const { title, content, dateISO, starred } = fields;
   if (creating) {
     const row = await query(
-      `INSERT INTO entries (user_id, id, title, content, entry_date, starred)
-       VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING ${columns}`,
-      userId, fields.id ?? crypto.randomUUID(), title ?? "", content ?? "", dateISO, Number(starred ?? false)
+      `INSERT INTO entries (user_id, id, title, content, entry_date, starred, pinned, position, source_entry_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING ${columns}`,
+      userId, fields.id ?? crypto.randomUUID(), title ?? "", content ?? "", dateISO, Number(starred ?? false),
+      Number(fields.pinned ?? false), fields.position ?? 0, fields.sourceEntryId ?? ""
     ).first();
-    return row ? json({ entry: serialize(row) }, 201) : json({ error: "id_conflict" }, 409);
+    return row ? resource(row,201) : json({ error: "id_conflict" }, 409);
   }
+  if (!version) return json({error:"version_required"}, 428);
   // Explicit nulls are invalid, so SQL NULL always means an omitted field.
   const row = await query(
     `UPDATE entries SET title = COALESCE(?, title), content = COALESCE(?, content),
-     entry_date = COALESCE(?, entry_date), starred = COALESCE(?, starred), updated_at = CURRENT_TIMESTAMP
-     WHERE user_id = ? AND id = ? RETURNING ${columns}`,
-    title ?? null, content ?? null, dateISO ?? null, starred === undefined ? null : Number(starred), userId, id
+     entry_date = COALESCE(?, entry_date), starred = COALESCE(?, starred),
+     pinned=COALESCE(?, pinned), position=COALESCE(?, position), source_entry_id=COALESCE(?, source_entry_id),
+     version=version+1, updated_at = CURRENT_TIMESTAMP
+     WHERE user_id = ? AND id = ? AND version = ? AND deleted = 0 RETURNING ${columns}`,
+    title ?? null, content ?? null, dateISO ?? null, starred === undefined ? null : Number(starred),
+    fields.pinned === undefined ? null : Number(fields.pinned), fields.position ?? null, fields.sourceEntryId ?? null, userId, id, version
   ).first();
-  return row ? json({ entry: serialize(row) }) : missing();
+  return row ? resource(row) : failedWrite();
 }
 
 export async function handleEntries(request, env) {

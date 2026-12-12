@@ -983,6 +983,335 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.saveDot.classList.add('bg-red-500');
       }
 
+      // The Phase 4A array remains a readable local mirror. Immutable change
+      // records survive termination before a Web Lock can be acquired. Only
+      // the lock holder compacts them into the account checkpoint.
+      let cloudSync = null;
+      function journalSync(owner, verify, expire) {
+        const root = 'flwr_sync_v1:' + encodeURIComponent(owner.userId);
+        const prefix = root + ':change:';
+        const equal = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+        const fields = e => ({
+          title:e.title, content:e.content, dateISO:e.dateISO, starred:!!e.starred,
+          pinned:!!e.pinned, sourceEntryId:e.sourceEntryId || ''
+        });
+        const same = (a,b) => a && b ? equal(fields(a),fields(b)) : a === b;
+        const byId = list => new Map(list.map(e=>[e.id,e]));
+        const original = structuredClone(state.entries);
+        let previous = original, timer, attempts=0, running=false, again=false, paused=false;
+        let controller, sequence=0, retryAt=0;
+        const live = () => journal===owner && !retiring && !paused;
+        function status(text) {
+          if(!live() || dirty || state.storageReadFailed)return;
+          el.saveStatusText.textContent=text;
+          el.saveDot.classList.toggle('bg-red-500',text==='Sync failed');
+          el.saveDot.classList.toggle('bg-amber-500',text==='Syncing');
+          el.saveDot.classList.toggle('bg-flwr-forest',!['Syncing','Sync failed'].includes(text));
+        }
+        function schedule(delay=600) {
+          if(!live())return;
+          clearTimeout(timer);
+          timer=setTimeout(run,delay);
+        }
+        function pause() {
+          paused=true;
+          clearTimeout(timer);
+          controller?.abort();
+        }
+        function resume() {
+          paused=false;
+          retryAt=0;
+          schedule(0);
+        }
+        // Compact long typing sessions even when the network debounce never
+        // fires. Do not wait behind an in-flight sync or touch tentative restores.
+        let folding=false;
+        function foldSoon(){
+          if(folding||backupRunning||!navigator.locks)return;
+          folding=true;
+          navigator.locks.request(root,{ifAvailable:true},lock=>{
+            if(lock&&live()&&!backupRunning&&!dirty&&keys().length)compact();
+          }).catch(()=>status('Sync failed')).finally(()=>folding=false);
+        }
+        function stage(entries) {
+          const before=byId(previous), after=byId(entries);
+          const changes=[];
+          for(const id of new Set([...before.keys(),...after.keys()])){
+            const old=before.get(id), entry=after.get(id);
+            if(!equal(old,entry))changes.push({id,old,entry});
+          }
+          const order=Array.from(after.keys());
+          const moved=!equal(order,Array.from(before.keys()));
+          if(!changes.length&&!moved)return null;
+          const key=prefix+String(Date.now()).padStart(15,'0')+'-'+String(sequence++).padStart(10,'0')+'-'+crypto.randomUUID();
+          const delta={changes,order:moved?order:null};
+          if(!localStorage.getItem(root))delta.initial=previous;
+          localStorage.setItem(key,JSON.stringify(delta));
+          return key;
+        }
+        function save(entries) {
+          const key=stage(entries);
+          try{localStorage.setItem(owner.key,JSON.stringify(entries))}
+          catch(error){if(key)localStorage.removeItem(key);throw error}
+          previous=structuredClone(entries);
+          foldSoon();
+          schedule();
+          return key;
+        }
+        function rollback(key,entries) {
+          if(key)localStorage.removeItem(key);
+          previous=structuredClone(entries);
+          schedule();
+        }
+        function keys(){
+          return Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort();
+        }
+        function recover(rows,entry) {
+          const id=crypto.randomUUID();
+          const title='Recovered copy — '+entry.title;
+          const copy={...entry,id,title:title.length<=512?title:entry.title};
+          rows.set(id,{entry:copy,position:-Date.now(),pending:true,version:0});
+        }
+        function apply(rows,delta) {
+          for(const {id,old,entry} of delta.changes){
+            const row=rows.get(id);
+            const current=row?.entry;
+            if(equal(current,entry))continue;
+            if(!same(current,old) && !same(current,entry)){
+              // A second writer changed this entry since the editor read it.
+              if(entry)recover(rows,entry);
+              else if(current)recover(rows,current);
+              if(entry)continue;
+            }
+            if(!entry && !row)continue;
+            rows.set(id,{...row,entry,version:row?.version||0,position:row?.position||0,
+              pending:!!row?.pending || !same(current,entry)});
+          }
+          if(delta.order){
+            // Leave existing ranks alone on prepend/delete. Renumber only
+            // when a drag or restore actually changes relative order.
+            let next=Infinity;
+            for(const id of [...delta.order].reverse()){
+              const row=rows.get(id);
+              if(!row?.entry)continue;
+              if(row.position>=next){row.position=next-1;row.pending=true}
+              next=row.position;
+            }
+          }
+        }
+        function checkpoint(rows,applied=[]) {
+          const value=JSON.stringify({rows:[...rows],applied});
+          if(localStorage.getItem(root)!==value)localStorage.setItem(root,value);
+        }
+        function compact(){
+          const raw=localStorage.getItem(root);
+          const snapshot=raw?JSON.parse(raw):null;
+          const pending=keys();
+          const deltas=pending.map(key=>JSON.parse(localStorage.getItem(key)));
+          const seed=deltas[0]?.initial || original;
+          const rows=new Map(snapshot?snapshot.rows:seed.map((entry,position)=>
+            [entry.id,{entry,position,version:0,pending:true}]));
+          if(!validEntries([...rows.values()].flatMap(r=>r.entry?[r.entry]:[])))throw Error('Invalid checkpoint');
+          deltas.forEach((delta,i)=>{
+            if(!snapshot?.applied.includes(pending[i]))apply(rows,delta);
+          });
+          // Persist applied IDs before removing records, including on quota errors.
+          if(!snapshot||pending.length){
+            checkpoint(rows,pending);
+            for(const key of pending)localStorage.removeItem(key);
+          }
+          return rows;
+        }
+        function publish(rows) {
+          if(!live()||dirty||backupRunning||keys().length)return;
+          const entries=[...rows.values()].filter(r=>r.entry)
+            .sort((a,b)=>a.position-b.position).map(r=>r.entry);
+          if(!validEntries(entries))throw Error('Malformed entries');
+          if(equal(previous,entries))return;
+          localStorage.setItem(owner.key,JSON.stringify(entries));
+          previous=structuredClone(entries);
+          state.entries=structuredClone(entries);
+          if(!entries.some(e=>e.id===state.activeId))state.activeId=entries[0]?.id||null;
+          renderEntriesList();renderEditor();renderGarden();
+        }
+        function guard(signal){
+          signal.throwIfAborted();
+          if(!live()||backupRunning||state.storageReadFailed)throw Error('Paused');
+        }
+        async function request(signal,path,method='GET',payload,version) {
+          guard(signal);
+          const headers={'X-Flwr-Account':owner.userId,Accept:'application/json'};
+          if(version)headers['If-Match']='"'+version+'"';
+          if(payload)headers['Content-Type']='application/json';
+          const response=await fetch('/api/entries'+path,{method,headers,signal,
+            credentials:'same-origin',cache:'no-store',redirect:'error',body:JSON.stringify(payload)});
+          guard(signal);
+          if(!response.ok)throw Object.assign(Error('Request rejected'),{status:response.status});
+          const data=await response.json();
+          guard(signal);
+          return data;
+        }
+        function validate(row,id) {
+          if(!validEntries([row])||!/^[A-Za-z0-9_-]{1,128}$/.test(id)||row.id!==id||!Number.isSafeInteger(row.version)||row.version<1||
+            !Number.isSafeInteger(row.position)||typeof row.starred!=='boolean')throw Error('Invalid cloud entry');
+          return row;
+        }
+        function accept(rows,remote) {
+          const {version,position,id}=remote;
+          const entry={...rows.get(id)?.entry,id,title:remote.title,content:remote.content,
+            dateISO:remote.dateISO,starred:remote.starred};
+          if(remote.pinned||'pinned' in entry)entry.pinned=!!remote.pinned;
+          if(remote.sourceEntryId)entry.sourceEntryId=remote.sourceEntryId;
+          else delete entry.sourceEntryId;
+          rows.set(id,{entry,version,position,pending:false});
+        }
+        async function reconcile(rows,signal) {
+          const user=await verify(signal);
+          guard(signal);
+          if(user?.id!==owner.userId)throw Object.assign(Error('Session changed'),{status:401});
+          const cloud=new Map();
+          let offset=0;
+          do{
+            const page=await request(signal,'?offset='+offset);
+            if(!validEntries(page.entries))throw Error('Malformed page');
+            for(const entry of page.entries)cloud.set(entry.id,validate(entry,entry.id));
+            const next=page.nextOffset;
+            if(next!==null&&(!Number.isSafeInteger(next)||next<=offset||!page.entries.length))throw Error('Invalid cursor');
+            offset=next;
+          }while(offset!==null);
+          // Offset pages can shift under concurrent writes. Absence alone
+          // never authorizes removing a previously acknowledged local entry.
+          for(const [id,row] of [...rows]){
+            if(!/^[A-Za-z0-9_-]{1,128}$/.test(id)){
+              if(row.entry){
+                const newId=crypto.randomUUID();
+                rows.set(newId,{...row,entry:{...row.entry,id:newId},pending:true,version:0});
+              }
+              rows.delete(id);
+              continue;
+            }
+            if(cloud.has(id)||!(row.version||row.sent))continue;
+            try{
+              const data=await request(signal,'/'+id);
+              cloud.set(id,validate(data.entry,id));
+            }catch(error){if(error.status!==404)throw error}
+          }
+          guard(signal);
+          for(const [id,remote] of cloud){
+            const local=rows.get(id);
+            if(!local?.pending){accept(rows,remote);continue}
+            const matches=local.entry&&same(remote,local.entry)&&remote.position===local.position;
+            if(matches){accept(rows,remote);continue}
+            // A response may have been lost after the server committed.
+            if(local.sent && equal(local.sent,{...fields(remote),position:remote.position})){
+              local.version=remote.version;
+              delete local.sent;
+            }
+            if(local.version!==remote.version){
+              if(local.entry)recover(rows,local.entry);
+              accept(rows,remote);
+            }
+          }
+          for(const [id,row] of [...rows]){
+            if(cloud.has(id))continue;
+            if(row.version){
+              if(row.pending&&row.entry)recover(rows,row.entry);
+              rows.delete(id);
+            }else if(!row.entry)rows.delete(id);
+          }
+          checkpoint(rows);
+          let rejected=false;
+          for(const [id,row] of [...rows]){
+            if(!row.pending)continue;
+            guard(signal);
+            const {entry,version,position}=row;
+            const method=!entry?'DELETE':version?'PATCH':'POST';
+            const path=version?'/'+id:'';
+            const payload=entry?{...fields(entry),position}:undefined;
+            if(entry){
+              row.sent=payload;
+              checkpoint(rows);
+            }
+            try{
+              const result=await request(signal,path,method,version?payload:{id,...payload},version);
+              guard(signal);
+              if(!entry){
+                if(result.deleted!==true)throw Error('Unacknowledged deletion');
+                rows.delete(id);
+              }else{
+                const remote=validate(result.entry,id);
+                if(remote.version!==version+1||!same(remote,entry)||remote.position!==position)throw Error('Invalid acknowledgement');
+                accept(rows,remote);
+              }
+              checkpoint(rows);
+            }catch(error){
+              if(error.status===409&&!version){
+                // The primary key may be reserved by a tombstone or another
+                // account. Never overwrite it or reuse the reserved ID.
+                let existing;
+                try{existing=await request(signal,'/'+id)}
+                catch(readError){if(readError.status!==404)throw readError}
+                if(!existing){recover(rows,entry);rows.delete(id);checkpoint(rows)}
+                rejected=true;
+              }else if([400,413,412,404].includes(error.status))rejected=true;
+              else throw error;
+            }
+          }
+          if(rejected)throw Error('Pending changes');
+        }
+        async function run(){
+          if(!live()||state.storageReadFailed)return;
+          if(running){again=true;return}
+          if(backupRunning||dirty){schedule(1000);return}
+          running=true;
+          const task=controller=new AbortController();
+          const timeout=setTimeout(()=>task.abort(),60000);
+          try{
+            if(!navigator.locks)throw Error('Lock support required');
+            await navigator.locks.request(root,{signal:task.signal},async()=>{
+              guard(task.signal);
+              const rows=compact();
+              publish(rows);
+              if(!navigator.onLine)throw new TypeError('Offline');
+              if(Date.now()<retryAt){schedule(retryAt-Date.now());return}
+              status('Syncing');
+              try{
+                await reconcile(rows,task.signal);
+                guard(task.signal);
+                attempts=retryAt=0;
+                if(keys().length||dirty)again=true;
+                else status('Synced');
+                schedule(60000);
+              }finally{
+                if(live()&&!task.signal.aborted)publish(rows);
+              }
+            });
+          }catch(error){
+            if(!live())return;
+            if([401,403].includes(error.status)){
+              pause();expire();return;
+            }
+            status(!navigator.onLine||error instanceof TypeError?'Offline — saved locally':'Sync failed');
+            const delay=Math.min(60000,1000*2**Math.min(6,attempts++));
+            retryAt=Date.now()+delay;
+            schedule(delay);
+          }finally{
+            clearTimeout(timeout);
+            running=false;
+            if(again){again=false;schedule()}
+          }
+        }
+        window.addEventListener('online',()=>{retryAt=0;schedule(0)});
+        window.addEventListener('offline',()=>{controller?.abort();status('Offline — saved locally')});
+        window.addEventListener('storage',event=>{
+          if(event.key===root||event.key?.startsWith(prefix))schedule();
+        });
+        schedule(0);
+        // Import and its possible rollback must be invisible to other sync workers.
+        const restore=fn=>navigator.locks.request(root,fn);
+        return {save,rollback,pause,resume,restore};
+      }
+
       function loadEntries() {
         try {
           const raw = localStorage.getItem(journal.key);
@@ -1005,6 +1334,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         persistEntries(true);
       }
 
+      let restoreChange=null;
       function commitEntries() {
         if (!journal || retiring) return false;
         clearTimeout(state.saveTimer);
@@ -1014,7 +1344,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           return false;
         }
         try {
-          localStorage.setItem(journal.key, JSON.stringify(state.entries));
+          if(cloudSync){
+            const change=cloudSync.save(state.entries);
+            if(backupRunning)restoreChange=change;
+          }else localStorage.setItem(journal.key, JSON.stringify(state.entries));
           dirty = false;
         } catch (err) {
           dirty = true;
@@ -1039,7 +1372,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.saveDot.classList.remove('bg-flwr-forest', 'bg-red-500');
         el.saveDot.classList.add('bg-amber-500');
         clearTimeout(state.saveTimer);
-        if (immediate) return commitEntries();
+        if (immediate || cloudSync) return commitEntries();
         const owner = journal;
         const timer = setTimeout(() => {
           if (journal === owner && state.saveTimer === timer) commitEntries();
@@ -1628,19 +1961,23 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             if(imported.library!==null&&!libraryBackup)throw Error('Library unavailable; cannot restore full backup');
             if(!window.confirm(imported.library===null?'Replace the current journal? Your PDF library will not change.':'Replace the current journal and PDF library with this backup? Export your current data first.'))return;
             if(!flushPendingSave())throw Error('Save or export your current changes first.');
-            const oldEntries=state.entries,oldActive=state.activeId,oldFailure=state.storageReadFailed;
-            // Preserve original stored bytes, including malformed data, for rollback.
-            const oldRaw=localStorage.getItem(journal.key);
-            clearTimeout(state.saveTimer);state.saveTimer=null;
-            state.entries=imported.entries;state.activeId=imported.entries[0]?.id||null;state.storageReadFailed=false;
-            if(!commitEntries()){state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;dirty=false;throw Error('Journal could not be saved; existing library unchanged')}
-            try{if(imported.library!==null)await libraryBackup.restoreAll(imported.library)}
-            catch(err){
-              state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;
-              try{if(oldRaw===null)localStorage.removeItem(journal.key);else localStorage.setItem(journal.key,oldRaw)}
-              catch{state.storageReadFailed=true;markSaveError('Restore interrupted — keep your backup file');throw Error('Library restore failed and journal rollback could not be saved; keep the backup file')}
-              markSaveError('Restore failed — previous data retained');throw err;
-            }
+            const replace=async()=>{
+              const oldEntries=state.entries,oldActive=state.activeId,oldFailure=state.storageReadFailed;
+              // Preserve original stored bytes, including malformed data, for rollback.
+              const oldRaw=localStorage.getItem(journal.key);
+              clearTimeout(state.saveTimer);state.saveTimer=null;
+              state.entries=imported.entries;state.activeId=imported.entries[0]?.id||null;state.storageReadFailed=false;
+              if(!commitEntries()){state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;dirty=false;throw Error('Journal could not be saved; existing library unchanged')}
+              try{if(imported.library!==null)await libraryBackup.restoreAll(imported.library)}
+              catch(err){
+                state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;
+                try{cloudSync?.rollback(restoreChange,oldEntries);if(oldRaw===null)localStorage.removeItem(journal.key);else localStorage.setItem(journal.key,oldRaw)}
+                catch{state.storageReadFailed=true;markSaveError('Restore interrupted — keep your backup file');throw Error('Library restore failed and journal rollback could not be saved; keep the backup file')}
+                markSaveError('Restore failed — previous data retained');throw err;
+              }
+            };
+            if(cloudSync)await cloudSync.restore(replace);
+            else await replace();
             renderEntriesList();renderEditor();renderGarden();
             backupFeedback('Restored '+imported.entries.length+' entries'+(imported.library===null?' (library unchanged)':' and '+imported.library.length+' PDFs')+'.');
           }catch(err){backupFeedback('Restore not completed: '+String(err.message||err))}
@@ -1911,7 +2248,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         async function closeJournal(){
           if(closing||backupRunning)return;
           if(!flushPendingSave()){showToast('Journal is not saved. Export a backup before closing.');return}
-          closing=retiring=true;document.body.inert=true;signout.disabled=mobileExit.disabled=true;
+          cloudSync?.pause();closing=retiring=true;document.body.inert=true;signout.disabled=mobileExit.disabled=true;
           try{
             if(accountMode){
               const r=await fetch('/auth/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});
@@ -1926,6 +2263,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }
         }
         function leaveJournal(farewell){
+          cloudSync?.pause();
           closing=retiring=true;
           accountGeneration++;
           try{
@@ -1957,9 +2295,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
         let sessionEvents;
         try{sessionEvents=new BroadcastChannel('flwr-session')}catch{}
-        async function verifiedSession(){
-          const result=await fetch('/auth/me',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
-          if(result.status===401)return null;
+        async function verifiedSession(signal){
+          const result=await fetch('/auth/me',{signal,credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+          if(result.status===401||result.status===403)return null;
           if(!result.ok||!result.headers.get('content-type')?.includes('application/json'))throw Error('Account unavailable');
           const {user}=await result.json();
           if(typeof user?.id!=='string'||!user.id.trim()||typeof user.email!=='string'||!user.email)throw Error('Invalid account');
@@ -1976,15 +2314,21 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           document.body.style.opacity='0';
           document.body.inert=true;
         }
-        let check=0;
-        async function recheck(){
+        let check=0, mustVerify=false;
+        async function recheck(force=false){
           if(!accountMode||closing)return;
+          mustVerify ||= force;
+          cloudSync?.pause();
           const request=++check;
           conceal();
           let user;
-          try{user=await verifiedSession()}catch{}
+          let unavailable=false;
+          try{user=await verifiedSession(AbortSignal.timeout(12000))}
+          catch(error){unavailable=error instanceof TypeError || error.name==='TimeoutError'}
           if(request!==check||closing)return;
-          if(user?.id===journal.userId){
+          if(user?.id===journal.userId || (unavailable && !mustVerify && recovery.hidden)){
+            mustVerify=false;
+            cloudSync?.resume();
             recovery.hidden=true;
             if(!document.hidden){
               document.body.style.opacity='';
@@ -1993,7 +2337,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             return;
           }
           if(backupRunning){
-            setTimeout(()=>{if(request===check)recheck()},500);
+            setTimeout(()=>{if(request===check)recheck(force)},500);
             return;
           }
           if(!flushPendingSave()){
@@ -2003,10 +2347,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }
           leaveJournal(false);
         }
-        if(sessionEvents)sessionEvents.onmessage=recheck;
-        window.addEventListener('focus',recheck);
-        window.addEventListener('pagehide',()=>{if(accountMode){check++;conceal()}});
-        window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
+        if(sessionEvents)sessionEvents.onmessage=()=>recheck(true);
+        window.addEventListener('focus',()=>recheck());
+        window.addEventListener('pagehide',()=>{if(accountMode){cloudSync?.pause();check++;conceal()}});
+        window.addEventListener('pageshow',e=>{if(e.persisted)recheck(true)});
         document.addEventListener('visibilitychange',()=>{
           if(!accountMode)return;
           if(document.hidden){check++;conceal()}
@@ -2074,6 +2418,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           accountGeneration++;
           accountMode=userId!==null;
           if(accountMode){
+            cloudSync=journalSync(journal,verifiedSession,()=>{
+              // A rejected API session invalidates the current document even if
+              // a later request could succeed with a different cookie.
+              mustVerify=true;
+              conceal();
+              if(backupRunning||!flushPendingSave())recheck(true);
+              else leaveJournal(false);
+            });
             if(document.hidden)conceal();
             sessionEvents?.postMessage('changed');
           }
@@ -2086,7 +2438,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             $('fx-enter').style.display=$('fx-create').style.display=$('fx-name-field').style.display='none';
             $('fx-account-preview').hidden=false;
             $('fx-local-notice').style.marginTop='16px';
-            $('fx-local-notice').textContent='Development preview. Your journal stays on this device, accessible to anyone using this browser. Google sign-in does not lock or sync it.';
+            $('fx-local-notice').textContent='Signed-in entries sync to your account. Guest journals and PDFs stay on this device. Local data is accessible to anyone using this browser.';
             renderAccount()
           }
         }

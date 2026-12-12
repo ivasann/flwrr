@@ -54,3 +54,17 @@ test("expired session rejected",async t=>{
  const x=setup();t.after(()=>x.sqlite.close());const r=await x.callback(await x.start());const c=x.cookie(r,"__Host-flwr_session");
  x.sqlite.exec("UPDATE sessions SET expires_at=0");assert.equal((await handleAuth(x.req("/auth/me",{Cookie:c}),x.env)).status,401);
 });
+
+test("a stale session lookup cannot expire a newer browser cookie",async t=>{
+ const x=setup();t.after(()=>x.sqlite.close());
+ const first=await x.callback(await x.start());
+ const stale=x.cookie(first,"__Host-flwr_session");
+ const attempt=await x.start();
+ const second=await handleAuth(x.req("/auth/google/callback?code=abc&state="+attempt.state,
+   {Cookie:attempt.cookie+"; "+stale}),x.env,x.google);
+ const current=x.cookie(second,"__Host-flwr_session");
+ const response=await handleAuth(x.req("/auth/me",{Cookie:stale}),x.env);
+ assert.equal(response.status,401);
+ assert.equal(response.headers.has("set-cookie"),false);
+ assert.equal((await handleAuth(x.req("/auth/me",{Cookie:current}),x.env)).status,200);
+});
