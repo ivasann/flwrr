@@ -30,60 +30,91 @@ function config(request,env) {
  }catch{return null}
 }
 const q=(env,sql,...params)=>env.DB.prepare(sql).bind(...params);
-const fail=()=>redirect("/?auth=error",[setCookie(ATTEMPT,"",0)]);
+// Fixed diagnostic labels only: never log URLs, cookies, OAuth payloads, errors or identities.
+function diagnostic(event,status) {
+ console.info(JSON.stringify(status===undefined?{component:"flwr-auth",event}:{component:"flwr-auth",event,status}));
+}
+const fail=(event,status)=>{diagnostic(event,status);return redirect("/?auth=error",[setCookie(ATTEMPT,"",0)])};
 export async function handleAuth(request,env,googleFetch=fetch) {
  const url=new URL(request.url);
  const methods={"/auth/google":"GET","/auth/google/callback":"GET","/auth/me":"GET","/auth/logout":"POST"};
  if(!Object.hasOwn(methods,url.pathname))return response({error:"not_found"},404);
  if(request.method!==methods[url.pathname])return response({error:"method_not_allowed"},405,{Allow:methods[url.pathname]});
  const cfg=config(request,env);
- if(!cfg||!env.DB)return response({error:"auth_unavailable"},503);
+ if(!cfg||!env.DB){diagnostic("configuration_unavailable",503);return response({error:"auth_unavailable"},503)}
+ let stage="request";
  try {
   if(url.pathname==="/auth/google"){
+   stage="initiate";
    const state=random(),verifier=random(),expiry=now()+ATTEMPT_TTL,previous=cookie(request,ATTEMPT);
    await q(env,"DELETE FROM oauth_attempts WHERE expires_at <= ?",now()).run();
    if(previous)await q(env,"DELETE FROM oauth_attempts WHERE state_hash = ?",await hash(previous)).run();
    await q(env,"INSERT INTO oauth_attempts (state_hash,verifier,expires_at) VALUES (?,?,?)",await hash(state),verifier,expiry).run();
    const target=new URL("https://accounts.google.com/o/oauth2/v2/auth");
    target.search=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:cfg.callback,response_type:"code",scope:"openid email profile",state,code_challenge:await challenge(verifier),code_challenge_method:"S256",access_type:"online",prompt:"select_account"}).toString();
+   diagnostic("attempt_created");
    return redirect(target.href,[setCookie(ATTEMPT,state,ATTEMPT_TTL)]);
   }
   if(url.pathname==="/auth/google/callback"){
+   stage="callback_state";
+   diagnostic("callback_received");
    const state=url.searchParams.get("state");
-   if(!valid(state)||state!==cookie(request,ATTEMPT))return fail();
+   if(!valid(state))return fail("state_invalid");
+   const browserState=cookie(request,ATTEMPT);
+   if(!browserState)return fail("state_cookie_missing_or_invalid");
+   if(state!==browserState)return fail("state_mismatch");
+   diagnostic("state_verified");
+   stage="consume_attempt";
    // Consume exactly once, even when two callbacks race.
    const attempt=await q(env,"DELETE FROM oauth_attempts WHERE state_hash = ? AND expires_at > ? RETURNING verifier",await hash(state),now()).first();
-   if(!attempt||url.searchParams.has("error"))return fail();
+   if(!attempt)return fail("attempt_missing_or_expired");
+   diagnostic("attempt_consumed");
+   if(url.searchParams.has("error"))return fail("google_authorization_denied");
    const code=url.searchParams.get("code");
-   if(!code||code.length>4096)return fail();
+   if(!code||code.length>4096)return fail("authorization_code_missing_or_invalid");
+   stage="token_exchange";
    const tr=await googleFetch("https://oauth2.googleapis.com/token",{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:cfg.callback,grant_type:"authorization_code",code_verifier:attempt.verifier}),signal:AbortSignal.timeout(10000)});
-   if(!tr.ok)return fail();
+   if(!tr.ok)return fail("token_exchange_failed",tr.status);
    const token=await tr.json();
-   if(typeof token.access_token!=="string"||!token.access_token||String(token.token_type).toLowerCase()!=="bearer")return fail();
+   if(typeof token.access_token!=="string"||!token.access_token||String(token.token_type).toLowerCase()!=="bearer")return fail("token_response_invalid");
+   diagnostic("token_exchange_succeeded");
+   stage="userinfo";
    // Identity comes directly from Google's authenticated UserInfo endpoint, not an unverified JWT.
    const ur=await googleFetch("https://openidconnect.googleapis.com/v1/userinfo",{redirect:"error",headers:{Authorization:"Bearer "+token.access_token},signal:AbortSignal.timeout(10000)});
-   if(!ur.ok)return fail();
+   if(!ur.ok)return fail("userinfo_failed",ur.status);
    const identity=await ur.json();
-   if(typeof identity.sub!=="string"||!identity.sub||identity.sub.length>255||identity.email_verified!==true||typeof identity.email!=="string"||!identity.email.includes("@")||identity.email.length>320)return fail();
+   if(typeof identity.sub!=="string"||!identity.sub||identity.sub.length>255||identity.email_verified!==true||typeof identity.email!=="string"||!identity.email.includes("@")||identity.email.length>320)return fail("identity_invalid_or_unverified");
+   diagnostic("identity_verified");
+   stage="user_upsert";
    const name=typeof identity.name==="string"?identity.name.slice(0,120):null;
    // Never link users by email; a conflicting unique email fails closed.
    const user=await q(env,"INSERT INTO users (id,auth_subject,email,display_name) VALUES (?,?,?,?) ON CONFLICT(auth_subject) DO UPDATE SET email=excluded.email,display_name=excluded.display_name,updated_at=CURRENT_TIMESTAMP RETURNING id",crypto.randomUUID(),"google:"+identity.sub,identity.email,name).first();
-   if(!user?.id)return fail();
+   if(!user?.id)return fail("user_upsert_no_result");
+   diagnostic("user_upserted");
+   stage="session_create";
    const session=random(),expiry=now()+SESSION_TTL,previous=cookie(request,SESSION);
    await q(env,"DELETE FROM sessions WHERE expires_at <= ?",now()).run();
    if(previous)await q(env,"DELETE FROM sessions WHERE token_hash = ?",await hash(previous)).run();
    await q(env,"INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,?)",await hash(session),user.id,expiry).run();
+   diagnostic("session_created");
    return redirect("/?auth=ok",[setCookie(ATTEMPT,"",0),setCookie(SESSION,session,SESSION_TTL)]);
   }
   if(url.pathname==="/auth/logout"){
+   stage="logout";
    if(request.headers.get("Origin")!==cfg.origin)return response({error:"forbidden"},403);
    const session=cookie(request,SESSION);
    if(session)await q(env,"DELETE FROM sessions WHERE token_hash = ?",await hash(session)).run();
    return response({ok:true},200,{},[setCookie(SESSION,"",0)]);
   }
+  stage="session_lookup";
   const session=cookie(request,SESSION);
-  if(!session)return response({error:"unauthenticated"},401);
+  if(!session){diagnostic("session_cookie_missing_or_invalid",401);return response({error:"unauthenticated"},401)}
   const user=await q(env,"SELECT users.id,users.email,users.display_name FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?",await hash(session),now()).first();
+  diagnostic(user?"session_verified":"session_not_found_or_expired",user?200:401);
   return user?response({user},200):response({error:"unauthenticated"},401,{},[setCookie(SESSION,"",0)]);
- }catch{return url.pathname==="/auth/google/callback"?fail():response({error:"auth_unavailable"},503)}
+ }catch{
+  const event=stage+"_exception";
+  if(url.pathname==="/auth/google/callback")return fail(event);
+  diagnostic(event,503);return response({error:"auth_unavailable"},503)
+ }
 }
