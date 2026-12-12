@@ -1,22 +1,12 @@
+import { handleEntries } from "./entries.js";
 import { handleAuth } from "./auth.js";
-
-// flwr development API. No private data routes until authentication is ready.
-function json(body, status = 200, extraHeaders = {}) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-      ...extraHeaders
-    }
-  });
-}
+import { json } from "./json.js";
 
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (path === "/auth" || path.startsWith("/auth/")) return handleAuth(request, env);
+    if (path === "/api" || path.startsWith("/api/")) return handleEntries(request, env);
     if (path !== "/health") {
       // Only the development Worker serves the existing static journal alongside auth.
       if (env.ASSETS && (request.method === "GET" || request.method === "HEAD")) {

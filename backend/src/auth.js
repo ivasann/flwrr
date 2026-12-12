@@ -107,14 +107,19 @@ export async function handleAuth(request,env,googleFetch=fetch) {
    return response({ok:true},200,{},[setCookie(SESSION,"",0)]);
   }
   stage="session_lookup";
-  const session=cookie(request,SESSION);
-  if(!session){diagnostic("session_cookie_missing_or_invalid",401);return response({error:"unauthenticated"},401)}
-  const user=await q(env,"SELECT users.id,users.email,users.display_name FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?",await hash(session),now()).first();
-  diagnostic(user?"session_verified":"session_not_found_or_expired",user?200:401);
-  return user?response({user},200):response({error:"unauthenticated"},401,{},[setCookie(SESSION,"",0)]);
+  const {user,clearCookie}=await verifySession(request,env);
+  return user?response({user},200):response({error:"unauthenticated"},401,{},clearCookie?[setCookie(SESSION,"",0)]:[]);
  }catch{
   const event=stage+"_exception";
   if(url.pathname==="/auth/google/callback")return fail(event);
   diagnostic(event,503);return response({error:"auth_unavailable"},503)
  }
+}
+
+export async function verifySession(request,env) {
+  const session=cookie(request,SESSION);
+  if(!session){diagnostic("session_cookie_missing_or_invalid",401);return {user:null,clearCookie:false}}
+  const user=await q(env,"SELECT users.id,users.email,users.display_name FROM sessions JOIN users ON users.id=sessions.user_id WHERE sessions.token_hash=? AND sessions.expires_at>?",await hash(session),now()).first();
+  diagnostic(user?"session_verified":"session_not_found_or_expired",user?200:401);
+  return {user,clearCookie:!user};
 }
