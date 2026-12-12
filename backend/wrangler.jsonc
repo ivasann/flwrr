@@ -8,5 +8,16 @@
       "database_name": "flwr-dev",
       "database_id": "30bac4a2-8074-4eac-8b5e-4e3daa2f5af2"
     }
-  ]
+  ],
+  "keep_vars": true,
+  "assets": {
+    "directory": "../frontend",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/auth",
+      "/auth/*",
+      "/health"
+    ],
+    "not_found_handling": "none"
+  }
 }
