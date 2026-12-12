@@ -144,3 +144,15 @@ test("API avoids assets and hides database errors", async t => {
   db.exec("PRAGMA query_only = ON");
   assert.deepEqual(await call(503, "POST", base, entry), { error: "unavailable" });
 });
+
+test("DELETE accepts empty body streams safely", async t => {
+  const { call } = setup(t);
+  await call(201, "POST", base, entry);
+
+  const path = base + "/" + entry.id;
+
+  await call(400, "DELETE", path, "unexpected");
+  await call(404, "DELETE", path, "", "b");
+  await call(200, "DELETE", path, "");
+  await call(404, "GET", path);
+});

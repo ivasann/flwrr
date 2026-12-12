@@ -70,7 +70,13 @@ async function execute(request, db, userId, id, url) {
     return row ? json({ entry: serialize(row) }) : missing();
   }
   if (request.method === "DELETE") {
-    if (request.body || Number(request.headers.get("content-length")) > 0) return invalid();
+    if (Number(request.headers.get("content-length")) > 0) return invalid();
+
+    if (request.body) {
+      for await (const chunk of request.body) {
+        if (chunk.byteLength > 0) return invalid();
+      }
+    }
     const row = await query("DELETE FROM entries WHERE user_id = ? AND id = ? RETURNING id", userId, id).first();
     return row ? json({ deleted: true }) : missing();
   }
