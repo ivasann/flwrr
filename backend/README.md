@@ -1,27 +1,23 @@
-# flwr backend — development only
+# flwr development Worker
 
-Proprietary flwr development backend. This initial foundation exposes only GET /health and a read-only SELECT 1 check. No accounts, journal APIs, PDF uploads, authentication, payments, or premium access are implemented yet.
+The Worker serves the frontend and handles Google OAuth, session verification, logout, account-scoped journal CRUD and database health. Journal updates use versions and deletion markers to protect offline changes. PDFs remain in browser storage.
 
-## Local development (Node 22+)
+## Local setup
 
-From the repository root:
+From backend with Node 22+ installed, run the following commands.
 
 ```sh
-cd backend
-npm install
+npm ci
 npm test
 npm run db:local
-npm run dev
+npm run dev -- --ip 127.0.0.1 --port 8787
 ```
 
-In a second terminal:
+For local Google login, register http://127.0.0.1:8787/auth/google/callback as a development redirect. Set GOOGLE_REDIRECT_URI to that URL alongside GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in the ignored .dev.vars file before starting Wrangler. Open http://127.0.0.1:8787/ using that exact origin. Missing OAuth configuration can produce a 503 from /auth/me even when /health succeeds.
 
-```sh
-curl -i http://127.0.0.1:8787/health
-```
+## Development release checks
 
-Expected HTTP 200 with {"service":"flwr-api","status":"ok","database":"connected"}. Local Wrangler data is separate from the dashboard database. Do not use --remote during local testing.
-
-The migration reproduces the six dashboard-created tables and three indexes. It is idempotent but does not verify or repair differences in existing schemas. Before any future remote migration, compare the actual database schema. No deployment command is provided; deployment requires separate authorization.
-
-Never commit Cloudflare tokens, .dev.vars, .env files, session secrets, or user data. The database ID in wrangler.jsonc identifies the development resource and does not grant access. Authentication will be handled by a managed identity system; never trust client-supplied user IDs. Every future private route must enforce authenticated ownership. PDF storage and server-side entitlement checks are future work. Keep existing frontend local data intact until cloud migration is verified.
+- Run the repository tests and use `npx wrangler deploy --dry-run` to validate the bundle.
+- Verify the flwr-api-dev Worker, flwr-dev D1 binding, registered callback and both Google secrets in the development account. Keep secrets out of source control.
+- Compare the remote schema and migration history with migrations/ before applying pending changes. Migration 0003 adds columns and must not be replayed on an already upgraded database.
+- After a development deployment, check /health, Google sign-in, account switching, offline reload and reconnection with test accounts. Avoid logging cookies, OAuth responses or entry contents.

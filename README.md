@@ -8,47 +8,24 @@
 
 *Illustrated interface preview, not a browser screenshot.*
 
-## Between the Lines — v0.2.0
+## Writing and storage
 
-- A quiet typography-led welcome screen with animated graphite underlining and optional local profiles.
-- Japanese Ink and Moonstone themes, custom entry appearances and subtle motion preferences.
-- Create, search, pin, favourite, rename, reorder, duplicate and export journal entries.
-- Coloured graphite annotations, custom carets, focus mode and an activity garden.
-- Local JSON backup and restore, Markdown export and an in-app release history.
+The journal supports search, pinning, favourites, reordering, focus mode, themes, PDF reading and annotations. Guest entries stay in this browser. On the development Worker, Google sign-in opens a separate journal for each account. Edits save locally first. Pending changes persist across restarts and retry on reconnection. Resolve conflicts before discarding any copies.
 
-## Your journal, on your device
+PDFs and annotations stay on the device. Passages you explicitly save as journal entries can sync with your account. Signing out can leave data on the device. Use separate browser profiles on shared computers and export a full backup before clearing site storage. Offline use requires a successful initial load. Some external assets may need connectivity on first use.
 
-Entries use browser localStorage. Local profiles are not authenticated accounts or password protection. There is no cloud sync, and the app is not guaranteed to work fully offline. Anyone with access to this browser may access its entries. Export a backup before clearing browser storage or moving devices. External fonts and styling resources may require an internet connection.
+## Development
 
-## Run locally
+The public Pages link serves static files. Use the [development Worker](backend/README.md) for same-origin authentication, journal APIs and D1. The Pages workflow deploys on qualifying main pushes or manual dispatch.
 
-Requires Python 3 for the simple development server; there is no application backend or build step.
+Run from the repository root with Node 22+, Python, Playwright and Chromium installed.
 
 ```sh
-git clone https://github.com/ivasann/flwrr.git
-cd flwrr
-python -m http.server 8000 --directory frontend
-````
+npm --prefix backend test
+node --test tests/*.test.mjs
+python -m unittest discover -s tests -v
+```
 
-Open http://localhost:8000, or forward port 8000 in GitHub Codespaces.
+Set CHROMIUM_PATH if using a system Chromium executable.
 
-## Structure
-
-```text
-frontend/
-  index.html              Journal and welcome screen
-  changelog.html          Public release history
-  manifest.webmanifest    Web app metadata
-  icons/                  App icons
-.github/workflows/        Cloudflare Pages deployment
-docs/flwr-preview.svg      Illustrated product preview
-CHANGELOG.md              Version history
-````
-
-## Development and deployment
-
-Develop on a non-production branch and verify journal persistence, keyboard navigation, mobile layout and backup/restore before merging. The main branch deploys the frontend to Cloudflare Pages via GitHub Actions. See [release history](CHANGELOG.md) for changes.
-
-Public beta. Browser-level regression testing remains ongoing.
-
-*Write. Observe. Understand.*
+flwr is proprietary software. All rights reserved.
