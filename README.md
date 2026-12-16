@@ -1,31 +1,91 @@
+<div align="center">
+
 # flwr.
 
-**A space for words.** A minimalist, local-first journal for writing, observing and understanding yourself at your own pace.
+**A little more room for thought.**
 
-[Open flwr](https://flwrr.pages.dev/) · [Update log](https://flwrr.pages.dev/changelog.html) · [Changelog](CHANGELOG.md)
+A quiet, local-first journal for writing, reflecting and finding clarity.
+
+[Open flwr](https://flwrr.pages.dev/) · [What's new](https://flwrr.pages.dev/changelog.html) · [Release history](CHANGELOG.md)
 
 ![Illustrated preview of the flwr journal interface](docs/flwr-preview.svg)
 
-*Illustrated interface preview, not a browser screenshot.*
+<sub>Illustrated product preview, not a browser screenshot.</sub>
 
-## Writing and storage
+</div>
 
-The journal supports search, pinning, favourites, reordering, focus mode, themes, PDF reading and annotations. Guest entries stay in this browser. On the development Worker, Google sign-in opens a separate journal for each account. Edits save locally first. Pending changes persist across restarts and retry on reconnection. Resolve conflicts before discarding any copies.
+## A space for words
 
-PDFs and annotations stay on the device. Passages you explicitly save as journal entries can sync with your account. Signing out can leave data on the device. Use separate browser profiles on shared computers and export a full backup before clearing site storage. Offline use requires a successful initial load. Some external assets may need connectivity on first use.
+flwr brings writing, reflection and focus into a single, understated workspace. The interface is designed to feel personal without getting in the way of the words.
 
-## Development
+### Available in the public beta
 
-The public Pages link serves static files. Use the [development Worker](backend/README.md) for same-origin authentication, journal APIs and D1. The Pages workflow deploys on qualifying main pushes or manual dispatch.
+- **Journal** — create, search, pin, favourite and reorder entries.
+- **Make it yours** — Japanese Ink and Moonstone palettes, typography, entry aesthetics and subtle motion.
+- **Living Ink** — expressive typing, custom carets and graphite-inspired annotations.
+- **Focus** — a dedicated writing experience with fewer distractions.
+- **Take your words with you** — JSON backup and restore, plus Markdown export.
 
-Run from the repository root with Node 22+, Python, Playwright and Chromium installed.
+## Local-first, by design
+
+The current public beta stores journal entries in your browser. Local profiles are not authenticated accounts or password protection. Export a backup before clearing browser data or moving devices. People with access to your browser may be able to access your entries.
+
+## Under the hood
+
+| Layer | Technology |
+| --- | --- |
+| Interface | HTML, CSS and JavaScript |
+| Local storage | Browser storage |
+| Public hosting | Cloudflare Pages |
+| Development backend | Cloudflare Workers and D1 |
+| Deployment | GitHub Actions |
+
+## In development
+
+The [integration preview](https://github.com/ivasann/flwrr/pull/4) brings together Google OAuth, account-scoped journal APIs, a durable offline synchronization queue, conflict recovery and an integrated PDF reader. PDF files and annotations remain on the device.
+
+These changes are not released to the public Pages site. Live authentication and cross-device acceptance testing are still required before release.
+
+## Development verification
+
+See [backend setup and release gates](backend/README.md). With Node 22+, Python, Playwright and Chromium installed, run:
 
 ```sh
+npm --prefix backend ci
 npm --prefix backend test
 node --test tests/*.test.mjs
 python -m unittest discover -s tests -v
 ```
 
-Set CHROMIUM_PATH if using a system Chromium executable.
+These automated tests do not replace real Google sign-in and cross-device acceptance checks.
+
+## Run locally
+
+```sh
+git clone https://github.com/ivasann/flwrr.git
+cd flwrr
+python -m http.server 8000 --directory frontend
+```
+
+Open [localhost:8000](http://localhost:8000). This serves the static frontend; authenticated features require the development Worker.
+
+## Project layout
+
+```text
+frontend/                 Journal, themes and release history
+.github/workflows/        Cloudflare Pages deployment
+docs/flwr-preview.svg     Illustrated product preview
+CHANGELOG.md              Version history
+```
+
+See the [changelog](CHANGELOG.md) for the public release history.
+
+---
+
+<div align="center">
+
+*Write. Observe. Understand.*
 
 flwr is proprietary software. All rights reserved.
+
+</div>
