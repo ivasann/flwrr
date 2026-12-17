@@ -30,6 +30,15 @@ flwr brings writing, reflection and focus into a single, understated workspace. 
 
 The current public beta stores journal entries in your browser. Local profiles are not authenticated accounts or password protection. Export a backup before clearing browser data or moving devices. People with access to your browser may be able to access your entries.
 
+### Keeping your journal safe
+
+- Use JSON backup and restore when moving your journal to another browser or device.
+- Keep a separate copy of your backup before clearing site data, resetting your browser or reinstalling it.
+- Use Markdown export when you want a portable, readable copy of your writing rather than a journal restore file.
+- Treat exported journals as private documents and store them somewhere you trust.
+
+The public beta does not synchronize entries between devices automatically. A backup is the recommended way to transfer your journal until account-based synchronization is released.
+
 ## Under the hood
 
 | Layer | Technology |
