@@ -58,6 +58,19 @@ The [integration preview](https://github.com/ivasann/flwrr/pull/4) brings togeth
 
 These changes are not released to the public Pages site. Live authentication and cross-device acceptance testing are still required before release.
 
+## Development verification
+
+See [backend setup and release gates](backend/README.md). With Node 22+, Python, Playwright and Chromium installed, run:
+
+```sh
+npm --prefix backend ci
+npm --prefix backend test
+node --test tests/*.test.mjs
+python -m unittest discover -s tests -v
+```
+
+These automated tests do not replace real Google sign-in and cross-device acceptance checks.
+
 ## Run locally
 
 ```sh

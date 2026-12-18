@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f6f6f6">
+<title>Pricing preview · flwr.</title>
+<style>
+:root{color-scheme:light;background:#f6f6f6;color:#17171b;font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+.pricing{max-width:1000px;margin:auto;padding:clamp(48px,9vh,84px) clamp(16px,4.8vw,48px) 64px;container-type:inline-size}
+.heading{text-align:center;margin:0 0 53px}
+h1{font:700 clamp(25px,4cqw,36px)/1.15 Arial,sans-serif;letter-spacing:-1.45px;margin:0 0 10px}
+.subtitle{font:14px/1.5 Arial,sans-serif;color:#626262;margin:0}
+.panel{background:#efefef;border-radius:17px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;box-shadow:inset 0 2px 3px #00000017}
+.column{display:flex;flex-direction:column;min-width:0;position:relative;border-radius:15px}
+.top{background:#fcfcfc;border-radius:13px;padding:13px 10px 11px;box-shadow:0 1px 2px #0002,inset 0 1px 0 #fff;min-width:0;display:flex;flex-direction:column;min-height:177px}
+.name{font:600 13px Arial,sans-serif;display:flex;align-items:center;gap:6px;white-space:nowrap;margin:0;min-height:18px}
+.name svg{width:12px;height:12px;flex-shrink:0}
+.desc{font:11px/1.45 Arial,sans-serif;color:#737373;margin:7px 0;min-height:27px}
+.amount{display:flex;align-items:baseline;gap:3px;white-space:nowrap;margin:19px 0 16px;letter-spacing:-1.8px}
+.number{font:700 clamp(28px,4.7cqw,42px)/1 Arial,sans-serif;letter-spacing:-2px;flex-shrink:0}
+.dollar{font:700 18px Arial,sans-serif;letter-spacing:-1px;flex-shrink:0}
+.unit{font:10px/1.3 Arial,sans-serif;color:#666;letter-spacing:-.2px;white-space:normal;min-width:0}
+.purchase{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;width:100%;border-radius:30px;background:#202020;color:#fff;border:0;font:600 12px Arial,sans-serif;min-height:32px;padding:8px 4px;cursor:pointer;box-shadow:0 2px 4px #0002;transition:transform .2s,background .2s;margin-top:auto}
+.purchase:hover{background:#3c3c3c;transform:translateY(-1px)}
+.purchase:active{transform:translateY(1px)}
+.purchase:focus-visible,a:focus-visible{outline:2px solid #767676;outline-offset:3px}
+.free .purchase{background:linear-gradient(#f9f9f9,#eaeaea);color:#242424;border:1px solid #e3e3e3}
+.features{padding:11px 10px 14px;min-height:245px}
+.chip{display:inline-block;padding:5px 8px;border-radius:20px;background:#e5e5e5;font:11px Arial,sans-serif;color:#444;white-space:normal;margin-bottom:9px}
+.features ul{list-style:none;padding:0;margin:0}
+.feature{display:flex;align-items:flex-start;gap:6px;font:11px/1.45 Arial,sans-serif;margin:8px 0;color:#333}
+.check{width:11px;height:11px;flex-shrink:0;margin-top:2px;border:1px solid #969696;border-radius:50%;font:8px/9px Arial;text-align:center;color:#666}
+.intro{font:11px/1.5 Arial,sans-serif;margin:5px 0 8px;color:inherit}
+.featured{background:#1d1d1c;color:#eee;box-shadow:0 7px 11px #0004;outline:1px solid #333;margin:-5px -1px -2px;padding:5px 4px 2px}
+.featured .top{background:#2c2c2b;box-shadow:inset 0 1px 1px #ffffff12;color:#ededed}
+.featured .unit{color:#d4d4d4}
+.featured .desc{color:#b0b0b0}
+.featured .purchase{background:linear-gradient(#fff,#e9e9e9);color:#181818}
+.featured .purchase:hover{background:#fff}
+.featured .chip{background:#343433;color:#ddd}
+.featured .feature{color:#d8d8d8}
+.featured .check{color:#ccc;border-color:#8c8c8c}
+.popular{font:10px Arial,sans-serif;letter-spacing:-.2px;background:linear-gradient(105deg,#8d5269,#626745);padding:4px 7px;color:#fff;border-radius:16px;margin-left:auto}
+.footer{font:11px/1.5 Arial,sans-serif;text-align:center;color:#666;margin-top:28px}
+.notice{min-height:18px;margin-top:12px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#555}
+.preview-note{text-align:center;margin:24px 0 0;font:11px/1.5 Arial,sans-serif;color:#777}
+.preview-note a{color:inherit;text-underline-offset:3px}
+@container(max-width:650px){.panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.featured{margin:0}.heading{margin-bottom:30px}.features{min-height:180px}.number{font-size:36px}}
+@container(max-width:340px){.panel{grid-template-columns:1fr}.features{min-height:0}.top{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="pricing">
+  <header class="heading">
+    <h1>Buy once. Write for a lifetime.</h1>
+    <p class="subtitle">A private space for your thoughts, your books and everything in between.</p>
+  </header>
+  <div class="panel" aria-label="Compare proposed flwr plans">
+<section class="column free" aria-labelledby="plan-free">
+  <div class="top">
+    <h2 class="name" id="plan-free"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21C10 18 2 13 2 7a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-8 11-10 14Z"/></svg>Free</h2>
+    <p class="desc">For anyone who wants to write</p>
+    <div class="amount" aria-label="$0, always free"><span class="dollar" aria-hidden="true">$</span><span class="number" aria-hidden="true">0</span><span class="unit" aria-hidden="true">/ always free</span></div>
+    <a class="purchase" href="./index.html">Start writing for free</a>
+  </div>
+  <div class="features">
+    <span class="chip">For everyday journaling</span>
+    
+    <ul><li class="feature"><span class="check" aria-hidden="true">✓</span>Unlimited journal entries</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Private, local-first storage</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Light and dark mode</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Backup and export</li></ul>
+  </div>
+</section>
+<section class="column " aria-labelledby="plan-personal">
+  <div class="top">
+    <h2 class="name" id="plan-personal"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="4"/><path d="M4 22v-4a8 8 0 0 1 16 0v4Z"/></svg>Personal</h2>
+    <p class="desc">For readers and journal lovers</p>
+    <div class="amount" aria-label="$9, one-time payment"><span class="dollar" aria-hidden="true">$</span><span class="number" aria-hidden="true">9</span><span class="unit" aria-hidden="true">/ one-time payment</span></div>
+    <button type="button" class="purchase" data-plan="Personal">Get Personal</button>
+  </div>
+  <div class="features">
+    <span class="chip">For personal use</span>
+    
+    <ul><li class="feature"><span class="check" aria-hidden="true">✓</span>Everything in Free</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Unlimited PDF imports</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Graphite pencil annotations</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Collect your favourite passages</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Read &amp; Write workspace</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Custom journal appearances</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Offline reading and writing</li></ul>
+  </div>
+</section>
+<section class="column featured" aria-labelledby="plan-pro">
+  <div class="top">
+    <h2 class="name" id="plan-pro"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 1 3.2 7.8 8.3 3.2-8.3 3.2L12 23l-3.2-7.8L.5 12l8.3-3.2Z"/></svg>Pro<span class="popular">Recommended</span></h2>
+    <p class="desc">For curious minds</p>
+    <div class="amount" aria-label="$19, one-time payment"><span class="dollar" aria-hidden="true">$</span><span class="number" aria-hidden="true">19</span><span class="unit" aria-hidden="true">/ one-time payment</span></div>
+    <button type="button" class="purchase" data-plan="Pro">Get Pro</button>
+  </div>
+  <div class="features">
+    <span class="chip">The complete workspace</span>
+    <p class="intro">Everything in Personal, plus</p>
+    <ul><li class="feature"><span class="check" aria-hidden="true">✓</span>Ghost Ink AI assistant</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Ask questions about your books</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>On-device AI explanations</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>All premium animations</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Distraction-free focus tools</li></ul>
+  </div>
+</section>
+<section class="column " aria-labelledby="plan-lifetime">
+  <div class="top">
+    <h2 class="name" id="plan-lifetime"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 10 8-10 12L2 10Z"/></svg>Lifetime</h2>
+    <p class="desc">For those who believe in flwr</p>
+    <div class="amount" aria-label="$39, one-time payment"><span class="dollar" aria-hidden="true">$</span><span class="number" aria-hidden="true">39</span><span class="unit" aria-hidden="true">/ one-time payment</span></div>
+    <button type="button" class="purchase" data-plan="Lifetime">Get Lifetime</button>
+  </div>
+  <div class="features">
+    <span class="chip">Yours, always</span>
+    <p class="intro">Everything in Pro, plus</p>
+    <ul><li class="feature"><span class="check" aria-hidden="true">✓</span>All future premium updates</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Exclusive seasonal themes</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Early access to new features</li>
+    <li class="feature"><span class="check" aria-hidden="true">✓</span>Support independent development</li></ul>
+  </div>
+</section>
+  </div>
+  <footer class="footer">Every price is paid once, with no subscription. Your thoughts belong to you.</footer>
+  <p class="notice" id="plan-notice" role="status" aria-live="polite"></p>
+  <p class="preview-note">Pricing preview only. Prices and features are provisional; paid plans are not available for purchase. <a href="./index.html">Return to flwr.</a></p>
+</main>
+<script>
+"use strict";
+const notice=document.getElementById("plan-notice");
+document.querySelectorAll("button[data-plan]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    notice.textContent=button.dataset.plan+" selected — checkout is not available yet.";
+  });
+});
+</script>
+</body>
+</html>
