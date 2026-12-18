@@ -24,7 +24,10 @@ flwr brings writing, reflection and focus into a single, understated workspace. 
 - **Make it yours** — Japanese Ink and Moonstone palettes, typography, entry aesthetics and subtle motion.
 - **Living Ink** — expressive typing, custom carets and graphite-inspired annotations.
 - **Focus** — a dedicated writing experience with fewer distractions.
+- **PDF library** — import and read PDFs, save passages, and resume your reading position. Files and reading data are stored in the browser's IndexedDB.
 - **Take your words with you** — JSON backup and restore, plus Markdown export.
+
+PDF imports currently support files up to 60 MB; password-protected PDFs are not supported. Keep the original PDF files as a separate backup.
 
 ## Local-first, by design
 
@@ -51,7 +54,7 @@ The public beta does not synchronize entries between devices automatically. A ba
 
 ## In development
 
-The [integration preview](https://github.com/ivasann/flwrr/pull/4) brings together Google OAuth, account-scoped journal APIs, a durable offline synchronization queue, conflict recovery and an integrated PDF reader. PDF files and annotations remain on the device.
+The [integration preview](https://github.com/ivasann/flwrr/pull/4) brings together Google OAuth, account-scoped journal APIs, a durable offline synchronization queue and conflict recovery alongside the existing PDF reader. PDF files and annotations remain on the device.
 
 These changes are not released to the public Pages site. Live authentication and cross-device acceptance testing are still required before release.
 
