@@ -1774,8 +1774,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const canvas=seam.querySelector('canvas'),ctx=canvas.getContext('2d');let a=0,ta=0,y=0,ty=0,dx=0,tdx=0,v=0,raf=0;
  function wake(){if(!raf)raf=requestAnimationFrame(draw)}
  function draw(){raf=0;a+=(ta-a)*(reduce.matches?1:.16);y+=(ty-y)*(reduce.matches?1:.2);if(reduce.matches){dx=tdx;v=0}else{v=(v+(tdx-dx)*.12)*.69;dx+=v}const h=seam.clientHeight;if(!ctx||!h)return;ctx.clearRect(0,0,84,h);ctx.beginPath();for(let t=0;t<=h;t+=2){const x=42+a*dx*.65*Math.exp(-3*((t-y)/100)**2);if(t===0)ctx.moveTo(x,t);else ctx.lineTo(x,t)}ctx.strokeStyle=root.classList.contains('fm-night')?'rgba(150,180,140,'+(.25+a*.6)+')':'rgba(115,145,105,'+(.25+a*.6)+')';ctx.lineWidth=1+a*.5;ctx.stroke();if(Math.abs(a-ta)>.002||Math.abs(y-ty)>.2||Math.abs(dx-tdx)>.01||Math.abs(v)>.01)wake()}
- function fit(){const d=devicePixelRatio||1;canvas.width=84*d;canvas.height=Math.max(1,seam.clientHeight*d);ctx?.setTransform(d,0,0,d,0,0);wake()}
- shell.addEventListener('pointermove',e=>{if(!desktop.matches||state.focusMode)return;const r=seam.getBoundingClientRect(),dist=e.clientX-r.left-r.width/2;ta=Math.max(0,1-Math.abs(dist)/65);tdx=Math.max(-18,Math.min(18,dist));ty=Math.max(0,Math.min(r.height,e.clientY-r.top));wake()});shell.addEventListener('pointerleave',()=>{ta=0;tdx=0;wake()});new ResizeObserver(fit).observe(seam);fit();
+ function fit(){if(!desktop.matches){if(raf)cancelAnimationFrame(raf);raf=0;return}const d=devicePixelRatio||1;canvas.width=84*d;canvas.height=Math.max(1,seam.clientHeight*d);ctx?.setTransform(d,0,0,d,0,0);wake()}
+ shell.addEventListener('pointermove',e=>{if(!desktop.matches||state.focusMode)return;const r=seam.getBoundingClientRect(),dist=e.clientX-r.left-r.width/2;ta=Math.max(0,1-Math.abs(dist)/65);tdx=Math.max(-18,Math.min(18,dist));ty=Math.max(0,Math.min(r.height,e.clientY-r.top));wake()});shell.addEventListener('pointerleave',()=>{ta=0;tdx=0;wake()});new ResizeObserver(fit).observe(seam);desktop.addEventListener('change',fit);fit();
  goal=prefs.collapsed?52:bound(prefs.width);paint(goal);apply();
 }
 
@@ -2707,9 +2707,17 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       bindEvents();
       installWritingDetails();
       const portalAIWorker=installGhostInk();
-      renderGarden();
-      renderEntriesList();
-      renderEditor();
+      // The mobile welcome dialog covers the journal. Its enter() already
+      // renders all three views; avoid building them twice on a cold visit.
+      let mobileWelcome=false;
+      if(matchMedia('(max-width:767px)').matches){
+        try{mobileWelcome=sessionStorage.getItem('flwr_local_session_v1')!=='open'}catch{}
+      }
+      if(!mobileWelcome){
+        renderGarden();
+        renderEntriesList();
+        renderEditor();
+      }
       // A reader initialization failure must not prevent the journal from loading.
       try{installPaperPortal(portalAIWorker)}catch(error){
         document.getElementById('paper-portal')?.remove();
