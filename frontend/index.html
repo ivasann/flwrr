@@ -3,49 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>flwr. — Minimalist Botanical Journal</title>
+  <title>flwr. — A quiet place to write and read</title>
+  <meta name="description" content="A free offline journal and PDF reader. Write, underline passages and keep notes side by side in your browser. No account required.">
+  <meta property="og:title" content="flwr. — A quiet place to write and read">
+  <meta property="og:description" content="A free journal and PDF reader. Keep your words in this browser and take a backup anywhere.">
+  <meta property="og:type" content="website">
   <meta name="theme-color" id="flwr-theme-color" content="#E7E6E1">
   <link rel="icon" id="flwr-favicon" type="image/svg+xml" href="icons/initial.svg">
   <link rel="manifest" href="manifest.webmanifest">
   
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Approved type system: Gilda Display / Crimson Pro / DM Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Crimson+Pro:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            serif: ['Gilda Display', 'Georgia', 'serif'],
-            sans: ['DM Mono', 'ui-monospace', 'monospace'],
-          },
-          colors: {
-            flwr: {
-              outer: '#181918',
-              sidebar: '#E7E6E1',
-              sidebarBorder: '#D8DBD4',
-              list: '#F0EFEA',
-              listBorder: '#D8DBD4',
-              editor: '#F9F8F4',
-              forest: '#5B7066',
-              forestHover: '#465B51',
-              sageCard: '#DEDFD7',
-              sageSelected: '#DEDFD7',
-              ink: '#282E2C',
-              body: '#282E2C',
-              muted: '#676E68',
-              divider: '#D8DBD4',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="preload" href="./fonts/gilda-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./base.css">
 
   <style>
     /* Custom subtle scrollbars for warm paper aesthetic */
@@ -184,8 +153,6 @@
 #entries-list[data-appearance="9"] .fm-card{background:var(--fm-card-bg)!important}
 #entries-list[data-appearance="10"],#entries-list[data-appearance="11"],#entries-list[data-appearance="12"],#entries-list[data-appearance="13"]{background-color:var(--fm-glass-surface);background-image:var(--fm-glass-light)}
 #entries-list[data-appearance="10"] .fm-card,#entries-list[data-appearance="11"] .fm-card,#entries-list[data-appearance="12"] .fm-card,#entries-list[data-appearance="13"] .fm-card{backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 var(--fm-glass-highlight)}
-#fm-text-overlay{position:absolute;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;z-index:1;user-select:none}
-#fm-text-overlay .fm-word{display:inline-block;white-space:pre;max-width:100%}
 @media(min-width:768px){
 #fm-panel-content{transform-origin:left center;transition:none!important}
 #fm-panel #left-sidebar,#fm-panel #entries-pane{transition:none!important}
@@ -291,18 +258,10 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 #fx-writing-menu{position:fixed;z-index:9999;max-width:calc(100vw - 20px);width:260px;background:var(--fx-paper);color:var(--fx-ink);border:1px solid var(--fx-line);border-radius:10px;padding:13px;box-shadow:0 12px 35px #0002;font:11px "DM Mono",monospace}
 #fx-writing-menu[hidden]{display:none}#fx-writing-menu .fx-pigments{display:flex;gap:10px;margin:12px 0}#fx-writing-menu button{cursor:pointer;color:inherit}#fx-writing-menu .fx-pigment{width:22px;height:22px;border-radius:50%;border:1px solid #8885}#fx-writing-menu .fx-pigment[aria-pressed="true"]{outline:1px solid var(--fx-ink);outline-offset:3px}#fx-writing-menu .fx-mark-action{display:block;text-align:left;width:100%;padding:8px;border-radius:5px}#fx-writing-menu .fx-mark-action:hover{background:var(--fx-list)}
 #fx-writing-menu input[type=range]{width:100%;accent-color:var(--fx-accent)}#fx-writing-menu label{display:block;margin-bottom:8px}
-.fx-glyph{position:fixed;pointer-events:none;white-space:pre;animation:fx-ink var(--speed,350ms) ease-out both;z-index:10}@keyframes fx-ink{from{opacity:.1;filter:blur(5px);text-shadow:0 0 12px currentColor;transform:translateX(-2px)}55%{opacity:.8;filter:blur(.5px);text-shadow:0 0 3px currentColor}to{opacity:0;filter:none;transform:none}}
-#fx-caret{position:fixed;width:1.5px;pointer-events:none;background:var(--fx-accent);z-index:10;display:none}#fx-caret[data-style="1"]:after{content:"";position:absolute;bottom:-2px;left:-2px;width:5.5px;height:5.5px;background:var(--fx-accent);border-radius:50%}#fx-caret[data-style="2"]{width:2px;transform:rotate(7deg);border-radius:60% 10%;background:linear-gradient(transparent,var(--fx-accent))}
-@media(prefers-reduced-motion:reduce){.fx-glyph{display:none!important}#fx-caret{display:none!important}}
+#fx-caret{position:fixed;width:5px;height:5px;pointer-events:none;background:var(--fx-accent);border-radius:50%;z-index:10;display:none}
+#fx-caret[data-style="2"]{width:7px;height:3px;transform:rotate(-28deg);border-radius:75% 15%}
+@media(prefers-reduced-motion:reduce){#fx-caret{display:none!important}}
 </style>
-<style id="fx-auth-css">
-#fx-auth{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--fx-paper);color:var(--fx-ink);font:12px "DM Mono",monospace;overflow:auto}#fx-auth::backdrop{background:var(--fx-paper)}
-.fx-auth-grid{display:grid;grid-template-columns:minmax(290px,42%) 1fr;min-height:100%;animation:fx-enter .65s ease-out}.fx-auth-left{padding:clamp(28px,5vw,80px);display:flex;flex-direction:column;justify-content:space-between;gap:45px}.fx-auth-brand{font:52px/1 Gilda Display,Georgia,serif;letter-spacing:-2px}.fx-auth-small{font-size:10px;color:var(--fx-muted);letter-spacing:1.5px;margin-top:14px}.fx-auth-form h1{font:clamp(35px,4vw,56px)/1.08 Gilda Display,Georgia,serif;letter-spacing:-1px;margin:0 0 14px}.fx-auth-form p{font:italic 21px Crimson Pro,Georgia,serif;color:var(--fx-muted);margin:0 0 24px}.fx-auth-form label{display:block;margin:16px 0;color:var(--fx-muted);font-size:11px}.fx-auth-form input{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid var(--fx-line);border-radius:6px;background:transparent;color:var(--fx-ink);outline:none}.fx-auth-form input:focus{border-color:var(--fx-accent);box-shadow:0 0 0 3px #91a58d25}.fx-auth-primary{display:flex;width:100%;justify-content:space-between;padding:15px;border-radius:7px;background:var(--fx-ink);color:var(--fx-paper);margin:22px 0 14px;cursor:pointer;transition:transform .35s cubic-bezier(.2,1.5,.3,1)}.fx-auth-primary:hover{transform:scale(1.015)}.fx-auth-primary:active{transform:scale(.97)}.fx-auth-secondary{width:100%;padding:12px;border:1px solid var(--fx-line);border-radius:7px;cursor:pointer}.fx-auth-link{display:block;margin:18px auto;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.fx-auth-info{font-size:10px;line-height:1.7;color:var(--fx-muted)}.fx-auth-right{position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(30px,6vw,96px);gap:26px;background:radial-gradient(ellipse at 80% 25%,var(--fx-paper),var(--fx-nav));border-left:1px solid var(--fx-line)}.fx-auth-right header,.fx-auth-right footer{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--fx-muted);font-size:10px;letter-spacing:1px}.fx-auth-right header{position:absolute;top:28px;left:30px;right:30px}.fx-auth-right footer{position:absolute;bottom:28px;left:30px;right:30px}.fx-auth-quote{font:clamp(30px,4.1vw,56px)/1.28 Gilda Display,Georgia,serif;letter-spacing:-.8px;user-select:none;animation:fx-enter .85s ease-out}.fx-auth-word{display:inline-block;position:relative;cursor:crosshair;transition:transform .4s cubic-bezier(.2,1.4,.3,1);white-space:nowrap}.fx-auth-word svg{position:absolute;left:0;bottom:-3px;width:100%;height:10px;overflow:visible;pointer-events:none}.fx-auth-word path{stroke-dasharray:270;stroke-dashoffset:270;transition:stroke-dashoffset .65s;stroke:var(--pigment);stroke-linecap:round;fill:none}.fx-auth-word.marked path{stroke-dashoffset:0}.fx-auth-author{font:italic 25px Crimson Pro,Georgia,serif}.fx-auth-source{display:block;font-size:10px;color:var(--fx-muted);margin-top:6px;text-decoration:underline}.fx-auth-colors{display:flex;gap:12px}.fx-auth-colors button{width:20px;height:20px;border-radius:50%;border:1px solid #8885;cursor:pointer}.fx-auth-colors button[aria-pressed=true]{outline:1px solid var(--fx-ink);outline-offset:4px}.fx-auth-nav{display:flex;gap:9px}.fx-auth-nav button{border:1px solid var(--fx-line);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:16px;color:var(--fx-ink)}.fx-auth-theme{cursor:pointer;border:1px solid var(--fx-line);padding:8px;border-radius:6px}.fx-auth-bloom{display:grid;place-content:center;text-align:center;min-height:100%;padding:30px;animation:fx-enter .8s ease-out}.fx-auth-bloom h1{font:clamp(38px,6vw,68px) Gilda Display,Georgia,serif;margin:18px 0}.fx-auth-bloom .fx-auth-primary{max-width:260px;margin:22px auto}.fx-auth-page{width:75px;height:100px;border:1px solid var(--fx-accent);margin:auto;border-radius:3px;box-shadow:6px 6px 0 var(--fx-line);display:grid;place-items:center;font:34px Gilda Display,Georgia,serif;animation:fx-page .75s cubic-bezier(.2,1.3,.3,1)}@keyframes fx-page{from{transform:perspective(500px) rotateY(-90deg);opacity:0}to{transform:none;opacity:1}}@keyframes fx-enter{from{opacity:0;filter:blur(7px);transform:translateX(-9px)}to{opacity:1;filter:none;transform:none}}
-#fx-auth [hidden]{display:none!important}.fx-signout{display:block;color:var(--fx-muted);font:11px "DM Mono",monospace;padding:9px;cursor:pointer;text-align:left}
-@media(max-width:700px){.fx-auth-grid{grid-template-columns:1fr}.fx-auth-left{min-height:540px;gap:28px;padding:25px}.fx-auth-right{min-height:450px;padding:75px 26px}.fx-auth-quote{font-size:35px}}
-@media(prefers-reduced-motion:reduce){#fx-auth *{animation:none!important;transition:none!important}}
-</style>
-
 <style id="fx-entry-stability">
 .fx-wrap{position:relative}
 .fx-wrap .fx-actions{position:relative;top:auto;bottom:auto;left:auto;right:auto;max-height:0;overflow:hidden;padding:0 4px;border-width:0;margin:0 3px;transition:max-height .25s ease,padding .25s ease,opacity .2s,transform .3s cubic-bezier(.2,1.4,.3,1),visibility .2s}
@@ -315,18 +274,6 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 @media(hover:none){.fx-wrap{padding-bottom:24px}.fx-wrap:not(.fx-open) .fx-actions{max-height:0!important;padding:0 4px!important;border-width:0!important;visibility:hidden!important;opacity:0!important}.fx-wrap.fx-open .fx-actions{margin-bottom:2px}}
 @media(prefers-reduced-motion:reduce){.fx-wrap .fx-actions{transition:none!important}}
 </style>
-<style id="fx-welcome-stability">
-#fx-auth{overscroll-behavior:contain}
-.fx-auth-grid{grid-template-columns:minmax(0,42%) minmax(0,1fr)}
-.fx-auth-left,.fx-auth-right{min-width:0}
-.fx-auth-word{max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.fx-auth-form h1{overflow-wrap:anywhere}
-.fx-auth-right footer,.fx-auth-right header{flex-wrap:wrap}
-#fx-auth :focus-visible{outline:2px solid var(--fx-accent);outline-offset:4px}
-@media(max-width:700px){.fx-auth-grid{grid-template-columns:minmax(0,1fr)}.fx-auth-left{min-height:0;padding:26px 24px;gap:32px}.fx-auth-right{min-height:450px;padding:84px 24px 96px}.fx-auth-quote{font-size:clamp(27px,7vw,36px)}.fx-auth-right header,.fx-auth-right footer{left:24px;right:24px}}
-@media(max-width:360px){.fx-auth-right{padding-inline:16px}.fx-auth-colors{gap:9px}}
-</style>
-<style id="fx-natural-pencil">.fx-auth-quote{position:relative;isolation:isolate}.fx-auth-pencil{position:absolute;left:0;top:0;pointer-events:none;z-index:2}.fx-auth-word.marked{transform:none!important}.fx-pencil-replay{text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:7px;color:var(--fx-muted)}</style>
 <style id="fx-release-style">
 .fx-release-link{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:8px;color:var(--fx-muted);font:11px "DM Mono",monospace;text-align:left;border-radius:6px;cursor:pointer}.fx-release-link:hover{background:var(--fx-list)}
 #fx-release-log{width:min(570px,calc(100vw - 28px));max-height:85vh;margin:auto;padding:clamp(22px,5vw,38px);border:1px solid var(--fx-line);border-radius:13px;background:var(--fx-paper);color:var(--fx-ink);overflow:auto;box-shadow:0 16px 60px #0002}#fx-release-log::backdrop{background:#15191677;backdrop-filter:blur(3px)}#fx-release-log h2{font:38px Gilda Display,Georgia,serif;margin:10px 0 4px}#fx-release-log h3{font:25px Crimson Pro,Georgia,serif;margin:14px 0 10px}#fx-release-log article{border-top:1px solid var(--fx-line);padding:20px 0}#fx-release-log ul{list-style:disc;padding-left:19px;line-height:1.8;font:16px/1.65 Crimson Pro,Georgia,serif}#fx-release-log small,#fx-release-log p{font:11px/1.65 "DM Mono",monospace;color:var(--fx-muted)}#fx-release-log a{text-decoration:underline;text-underline-offset:3px}#fx-release-log .fx-release-close{float:right;font:24px Georgia,serif;cursor:pointer;padding:2px 8px}#fx-release-log :focus-visible{outline:2px solid var(--fx-accent);outline-offset:3px}
@@ -334,7 +281,7 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 
 <style id="ghost-ink-style">
 /* Cinematic focus: visual-only, never modifies the journal text or its geometry. */
-.gi-cinema-chrome,.gi-cinema-page,#editor-body{transition:filter .5s ease,opacity .5s ease}
+.gi-cinema-chrome,.gi-cinema-page,#editor-body{transition:none}
 html.gi-cinematic .gi-cinema-chrome{filter:blur(6px);opacity:.23}
 html.gi-cinematic .gi-cinema-page,html.gi-cinematic #editor-body{filter:blur(4px);opacity:.25}
 html.gi-cinematic #fx-writing-layer{opacity:.25}
@@ -369,8 +316,10 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
 </style>
 
 
+  <link rel="stylesheet" href="./journal.css">
+  <link rel="stylesheet" href="./welcome.css">
 </head>
-<body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5 select-none sm:select-auto">
+<body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5">
 
   <!-- Main Rounded Application Shell -->
   <div id="app-shell" class="w-full h-full max-w-[1600px] bg-flwr-editor sm:rounded-[20px] overflow-hidden flex flex-col md:flex-row shadow-2xl border border-white/5 relative">
@@ -378,7 +327,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
     <!-- Mobile Top Header Bar (visible only on small screens) -->
     <div id="mobile-header" class="md:hidden flex items-center justify-between px-4 py-3 bg-flwr-sidebar border-b border-flwr-sidebarBorder shrink-0">
       <div class="flex items-center gap-3">
-        <button id="mobile-menu-btn" aria-label="Toggle navigation" class="p-2 rounded-lg text-flwr-ink hover:bg-black/5 transition">
+        <button id="mobile-menu-btn" aria-expanded="false" aria-controls="left-sidebar" aria-label="Toggle navigation" class="p-2 rounded-lg text-flwr-ink hover:bg-black/5 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
           </svg>
@@ -410,7 +359,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           <a href="#" id="brand-reset" aria-label="flwr" class="font-serif text-[32px] leading-none font-normal tracking-tight text-flwr-ink">
             flwr.
           </a>
-          <button id="close-sidebar-mobile" class="md:hidden p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink">
+          <button id="close-sidebar-mobile" aria-label="Close navigation" class="md:hidden p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -464,7 +413,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </div>
 
           <!-- 12 columns x 6 rows = 72 tiles -->
-          <div id="garden-grid" class="grid grid-cols-12 gap-[4px]" role="grid" aria-label="Writing consistency garden">
+          <div id="garden-grid" class="grid grid-cols-12 gap-[4px]" role="group" aria-label="Writing activity over 72 days">
             <!-- Populated dynamically via JS -->
           </div>
 
@@ -475,29 +424,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
         </div>
       </div>
 
-      <!-- Bottom Section: Motivational Sprout Card & Settings -->
-      <div class="mt-6 space-y-4">
-        <!-- Motivational Sprout Card -->
-        <div class="bg-flwr-sageCard rounded-2xl p-3.5 flex items-center gap-3 border border-[#D4E3D5]/70">
-          <!-- Custom Botanical Line-Art Sprout SVG -->
-          <div class="shrink-0 text-flwr-forest">
-            <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <!-- Central stem -->
-              <path d="M20 33V15" />
-              <!-- Left leaf -->
-              <path d="M20 21C14.5 21 10 17.5 10 12.5C14.5 12.5 18.5 15.5 20 21Z" />
-              <!-- Right leaf -->
-              <path d="M20 18C25.5 18 30 14.5 30 9.5C25.5 9.5 21.5 12.5 20 18Z" />
-              <!-- Subtle soil/base curve -->
-              <path d="M16 33H24" stroke-opacity="0.45" />
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <p class="font-serif text-[15px] font-medium text-flwr-ink leading-snug">Keep growing.</p>
-            <p class="text-[11.5px] text-flwr-muted leading-tight mt-0.5">At your own pace.</p>
-          </div>
-        </div>
-
+      <div class="sidebar-footer">
         <!-- Settings & Backup Trigger -->
         <button id="settings-btn" class="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-lg text-[13px] text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.03] transition text-left cursor-pointer">
           <svg class="w-4 h-4 text-[#8E8BB8]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -525,7 +452,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
         <!-- Search Input Box (slides/appears when Search journal is clicked or typed into) -->
         <div id="search-container" class="hidden mt-3 relative">
           <input
-            id="search-input"
+            id="search-input" aria-label="Search titles and text"
             type="text"
             placeholder="Search titles & thoughts..."
             class="w-full bg-white/90 border border-flwr-listBorder focus:border-flwr-forest rounded-xl pl-8 pr-7 py-1.5 text-[13px] text-flwr-body placeholder:text-flwr-muted/70 outline-none transition"
@@ -560,7 +487,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </button>
           <div class="flex items-center gap-2 text-[12.5px] text-flwr-muted">
             <span id="save-dot" class="w-1.5 h-1.5 rounded-full bg-flwr-forest transition-colors"></span>
-            <span id="save-status-text">Saved on this device</span>
+            <span id="save-status-text" role="status">Saved in this browser</span>
           </div>
         </div>
 
@@ -581,7 +508,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </button>
 
           <!-- More Options (...) Trigger -->
-          <button id="more-menu-btn" title="More entry options" aria-label="More entry options" class="p-2 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.04] transition cursor-pointer">
+          <button id="more-menu-btn" aria-expanded="false" aria-controls="more-dropdown" title="More entry options" aria-label="More entry options" class="p-2 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.04] transition cursor-pointer">
             <svg class="w-[16px] h-[16px]" fill="currentColor" viewBox="0 0 24 24">
               <circle cx="6" cy="12" r="1.5" />
               <circle cx="12" cy="12" r="1.5" />
@@ -625,16 +552,12 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </div>
 
           <!-- Editable Large Serif Title -->
-          <input
-            id="editor-title"
-            type="text"
-            placeholder="Untitled reflection..."
-            class="w-full bg-transparent font-serif text-[28px] sm:text-[35px] leading-[1.22] font-normal text-flwr-ink placeholder:text-flwr-muted/40 outline-none border-none p-0 mb-7 editor-caret"
-          />
+          <textarea id="editor-title" rows="1" aria-label="Entry title" placeholder="Untitled"
+            class="w-full bg-transparent font-serif font-normal text-flwr-ink outline-none border-none resize-none p-0 mb-7 editor-caret"></textarea>
 
           <!-- Editable Multi-Paragraph Serif Writing Body -->
           <textarea
-            id="editor-body"
+            id="editor-body" aria-label="Journal text"
             placeholder="Begin writing at your own pace..."
             class="w-full flex-1 bg-transparent font-serif text-[18px] sm:text-[19px] leading-[1.78] text-flwr-body placeholder:text-flwr-muted/40 outline-none border-none resize-none p-0 editor-caret min-h-[240px]"
           ></textarea>
@@ -645,10 +568,10 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
       <!-- Bottom Status Bar -->
       <footer class="px-6 sm:px-14 lg:px-20 pb-5 pt-0 shrink-0">
         <div class="max-w-[650px] mx-auto border-t border-flwr-divider pt-3.5 flex items-center justify-between text-[12.5px] text-flwr-muted">
-          <div id="word-read-stats">142 words · 1 min read</div>
+          <div id="word-read-stats"><span>0 words</span><span></span></div>
           <button id="focus-mode-btn" class="inline-flex items-center gap-1 text-flwr-muted hover:text-flwr-ink transition cursor-pointer">
             <span id="focus-mode-label">Focus mode</span>
-            <span id="focus-mode-arrow" class="text-[13px] leading-none">↗</span>
+            <svg id="focus-mode-arrow" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
           </button>
         </div>
       </footer>
@@ -659,14 +582,14 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
   <!-- =========================================================
        SETTINGS & BACKUP MODAL
   ========================================================= -->
-  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+  <div id="settings-modal" role="dialog" aria-modal="true" aria-label="Settings and backup" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-flwr-editor border border-flwr-listBorder rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="font-serif text-xl font-medium text-flwr-ink">Settings &amp; backup</h3>
-          <p class="text-xs text-flwr-muted mt-0.5">Your journal is stored privately in your browser.</p>
+          <p class="text-xs text-flwr-muted mt-0.5">Saved in this browser. Export a backup before clearing site data.</p>
         </div>
-        <button id="close-settings-btn" class="p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/5">
+        <button id="close-settings-btn" aria-label="Close settings" class="p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/5">
           ✕
         </button>
       </div>
@@ -702,15 +625,15 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </div>
           <label class="px-3.5 py-2 rounded-xl border border-flwr-forest/30 hover:bg-flwr-sageCard/50 text-flwr-ink text-xs font-medium shrink-0 cursor-pointer transition">
             Import JSON
-            <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+            <input id="import-json-input" type="file" accept=".json,application/json" class="sr-only" />
           </label>
         </div>
 
         <!-- Reset to Sample Entries -->
         <div class="pt-3 border-t border-flwr-divider flex items-center justify-between">
-          <span class="text-xs text-flwr-muted">Want to restore the original demo journal?</span>
+          <span class="text-xs text-flwr-muted">Add the four sample entries to this journal?</span>
           <button id="reset-demo-btn" class="text-xs font-medium text-flwr-forest hover:underline cursor-pointer">
-            Reset sample entries
+            Add samples
           </button>
         </div>
       </div>
@@ -725,6 +648,106 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
     Notification
   </div>
 
+  <template id="welcome-content">
+    <div class="folio">
+      <header class="cover-nav">
+        <div class="cover-logo" aria-label="flwr.">
+          <svg class="poppy-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <g fill="currentColor">
+              <ellipse cx="20" cy="10" rx="5" ry="10"/>
+              <ellipse cx="20" cy="10" rx="5" ry="10" transform="rotate(45 20 20)"/>
+              <ellipse cx="20" cy="10" rx="5" ry="10" transform="rotate(90 20 20)"/>
+              <ellipse cx="20" cy="10" rx="5" ry="10" transform="rotate(135 20 20)"/>
+              <ellipse cx="20" cy="10" rx="5" ry="10" transform="rotate(180 20 20)"/>
+              <ellipse cx="20" cy="10" rx="5" ry="10" transform="rotate(225 20 20)"/>
+              <ellipse cx="20" cy="10" rx="5" ry="10" transform="rotate(270 20 20)"/>
+              <ellipse cx="20" cy="10" rx="5" ry="10" transform="rotate(315 20 20)"/>
+            </g>
+            <circle cx="20" cy="20" r="4" fill="var(--paper)"/>
+          </svg>flwr.
+        </div>
+        <nav aria-label="About flwr">
+          <button id="cover-about">How it works</button>
+          <button id="cover-news">What’s new</button>
+          <button id="fx-theme" aria-label="Switch to dark mode" title="Switch theme">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.6 14.1A9.2 9.2 0 0 1 9.9 3.4a8.9 8.9 0 1 0 10.7 10.7Z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          </button>
+        </nav>
+      </header>
+      <section class="cover" aria-labelledby="fx-heading">
+        <div class="cover-copy">
+          <p id="greeting" hidden></p>
+          <h1 id="fx-heading">A quiet place<br>to <em>write.</em></h1>
+          <p class="lead">A free journal for everyday thoughts, reading notes and the lines you want to remember.</p>
+          <div class="start-row">
+            <button class="start" id="fx-enter">
+              <span>Start writing</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+            </button>
+            <button id="open-library">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4.5V19q6-1.5 10 1.5Q16 17.5 22 19V4.5Q16 3 12 6v14.5"/></svg>
+              Open library
+            </button>
+          </div>
+          <p class="local-note">No account needed. Saved in this browser.</p>
+        </div>
+        <figure class="cover-art" aria-hidden="true">
+          <img src="./poppies.webp" width="1254" height="1254" fetchpriority="high" alt="">
+          <figcaption>Fig. 01 &nbsp; <i>Papaver rhoeas</i></figcaption>
+        </figure>
+      </section>
+      <section class="features" id="features" aria-label="How flwr works" tabindex="-1">
+        <div>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m6 24 2-7L23 2q1-1 4 2t2 4L14 23l-8 1Zm2-7 6 6M20 5l6 6M6 24l3-3M3 29q6-2 13 0t13-1"/></svg>
+          <div><h2>Write offline</h2><p>Open your journal once online. Keep writing even when you lose connection.</p></div>
+        </div>
+        <div>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9Q10 4 2 6v20q8-2 14 3 6-5 14-3V6Q22 4 16 9v20M6 12q3-1 6 1M6 17q3-1 6 1M20 13q3-2 6-1M20 18q3-2 6-1"/></svg>
+          <div><h2>Read &amp; annotate</h2><p>Underline a passage in a PDF and bring it straight into your journal.</p></div>
+        </div>
+        <div>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3q-6 4-12 4v8q0 8 12 15 12-7 12-15V7q-6 0-12-4Zm-5 13 4 4 7-8"/></svg>
+          <div><h2>Keep your words</h2><p>Export a full backup or take your writing with you as Markdown.</p></div>
+        </div>
+      </section>
+      <section class="pencil-demo" aria-label="Try the pencil">
+        <div>
+          <p class="label">Try the pencil</p>
+          <h2>Make a mark.</h2>
+          <p>Choose a colour, then tap a word to underline it. Tap again to erase.</p>
+          <div class="fx-auth-colors" id="fx-colors" role="group" aria-label="Pencil colour"></div>
+          <button id="fx-replay-pencil">Replay stroke</button>
+        </div>
+        <div class="passage">
+          <div class="fx-auth-quote" id="fx-quote"></div>
+          <div class="passage-controls"><span id="fx-index"></span><button id="fx-prev" aria-label="Previous passage">←</button><button id="fx-next" aria-label="Next passage">→</button></div>
+        </div>
+      </section>
+      <section class="fine-print">
+        <details>
+          <summary>Where are my entries stored?</summary>
+          <p>Entries and PDFs stay in this browser. Anyone with access to this browser profile can read them. There’s no password or cloud sync. Download a backup in Settings before clearing site data or switching devices.</p>
+        </details>
+        <details>
+          <summary>How do I bring in my journal or PDFs?</summary>
+          <p>Open Settings &amp; backup and choose Import JSON to restore a flwr backup. Restoring replaces your current data, so export it first. For an unprotected PDF up to 60 MB, open Library and choose +.</p>
+          <button id="cover-settings">Open settings &amp; backup →</button>
+        </details>
+        <details>
+          <summary>Personalise this browser</summary>
+          <p>Set a name for your welcome message. Everyone using this browser profile shares the same journal. Leave the name blank to remove it.</p>
+          <form id="personalise">
+            <input id="fx-name" aria-label="Your name" maxlength="60" autocomplete="given-name" placeholder="Your name">
+            <button type="submit" class="start">Save</button>
+            <span id="name-feedback" role="status"></span>
+          </form>
+        </details>
+      </section>
+      <footer class="cover-footer"><span>flwr.</span><button id="bottom-start">Open your journal →</button></footer>
+    </div>
+  </template>
+
   <script>
     /**
      * flwr. Minimalist Journaling Application
@@ -734,7 +757,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
     (function () {
       const STORAGE_KEY = 'flwr_journal_entries_v1';
 
-      // Helper to construct a 142-word thoughtful entry matching the screenshot text
+      // Optional examples, never seeded into a new journal automatically.
       const DEFAULT_ENTRIES = [
         {
           id: 'entry-1',
@@ -856,11 +879,11 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // =========================================================
       function countWords(text) {
         if (!text || !text.trim()) return 0;
-        return text.trim().split(/\s+/).filter(Boolean).length;
+        return text.match(/\S+/g)?.length || 0;
       }
 
       function estimateReadTime(words) {
-        return Math.max(1, Math.round(words / 180));
+        return words ? Math.max(1, Math.ceil(words / 180)) : 0;
       }
 
       function localDateISO(date = new Date()) {
@@ -890,13 +913,13 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
       function getCleanCardTitle(title) {
         // Strip trailing period in list card to match screenshot ("The art of slowing down" in list vs "The art of slowing down." in editor)
-        const clean = (title || 'Untitled entry').trim();
+        const clean = title?.trim() || 'Untitled entry';
         return clean.endsWith('.') && clean.length > 1 ? clean.slice(0, -1) : clean;
       }
 
       function getPreviewSnippet(content) {
-        const firstLine = (content || '').split('\n').map(l => l.trim()).find(Boolean);
-        if (!firstLine) return 'No additional text...';
+        const firstLine = (content || '').trimStart().slice(0, 80).split('\n')[0].trim();
+        if (!firstLine) return 'Start writing…';
         return firstLine.length > 34 ? firstLine.slice(0, 34).trim() + '...' : firstLine;
       }
 
@@ -959,7 +982,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         return {entries:payload.entries,library};
       }
       function backupFeedback(message){el.modalFeedback.textContent=message;el.modalFeedback.classList.remove('hidden')}
-      function backupLock(value){backupRunning=value;el.exportJsonBtn.disabled=value;el.importJsonInput.disabled=value;el.resetDemoBtn.disabled=value;el.closeSettingsBtn.disabled=value;}
+      function backupLock(value){backupRunning=value;el.closeSettingsBtn.disabled=value;el.exportJsonBtn.disabled=value;el.importJsonInput.disabled=value;el.resetDemoBtn.disabled=value||state.storageReadFailed;el.closeSettingsBtn.disabled=value;}
       function blobBase64(blob){
         return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(reader.error||Error('Could not read PDF'));reader.readAsDataURL(blob)});
       }
@@ -970,9 +993,11 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.saveDot.classList.add('bg-red-500');
       }
 
+      let lastSaved = null, unsaved = false, storageConflict = false;
+      const newId = () => globalThis.crypto?.randomUUID?.() || 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2);
       function loadEntries() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = lastSaved = localStorage.getItem(STORAGE_KEY);
           if (raw !== null) {
             const parsed = JSON.parse(raw);
             if (!validEntries(parsed)) throw new Error('Invalid stored journal format');
@@ -986,10 +1011,37 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           markSaveError('Storage unavailable — export or restore a backup');
           return;
         }
-        state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
-        state.activeId = state.entries[0].id;
-        persistEntries(true);
+        state.entries = [];
+        state.activeId = null;
       }
+
+      function warnConflict(){
+        storageConflict = true;
+        markSaveError('Changed in another tab');
+        showToast('Another tab saved changes. Export your edits, then reload.');
+      }
+      window.addEventListener('storage', event => {
+        if (event.key !== STORAGE_KEY && event.key !== null) return;
+        if (localStorage.getItem(STORAGE_KEY) === lastSaved) return;
+        if (state.saveTimer !== null || unsaved || backupRunning || state.storageReadFailed || storageConflict) {
+          warnConflict();
+          return;
+        }
+        // Keep an actively edited draft on screen until it has been exported.
+        if ([el.editorBody, el.editorTitle].includes(document.activeElement)) {
+          warnConflict();
+          return;
+        }
+        const active = state.activeId;
+        loadEntries();
+        if (state.storageReadFailed) return;
+        if (state.entries.some(e => e.id === active)) state.activeId = active;
+        renderEntriesList(); renderEditor(); renderGarden();
+      });
+      window.addEventListener('beforeunload', ev => {
+        flushPendingSave();
+        if (unsaved) { ev.preventDefault(); ev.returnValue = ''; }
+      });
 
       function commitEntries() {
         clearTimeout(state.saveTimer);
@@ -999,13 +1051,18 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           return false;
         }
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.entries));
+          if (localStorage.getItem(STORAGE_KEY) !== lastSaved) { warnConflict(); return false; }
+          const snapshot = JSON.stringify(state.entries);
+          if (snapshot !== lastSaved) localStorage.setItem(STORAGE_KEY, snapshot);
+          lastSaved = snapshot;
+          storageConflict = false;
+          unsaved = false;
         } catch (err) {
           console.error('Could not save journal:', err);
           markSaveError('Not saved — export a backup');
           return false;
         }
-        el.saveStatusText.textContent = 'Saved on this device';
+        el.saveStatusText.textContent = 'Saved in this browser';
         el.saveDot.classList.remove('bg-amber-500', 'bg-red-500');
         el.saveDot.classList.add('bg-flwr-forest');
         return true;
@@ -1016,7 +1073,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           markSaveError('Storage unavailable — export or restore a backup');
           return false;
         }
-        el.saveStatusText.textContent = 'Saving...';
+        unsaved = true;
+        if (storageConflict) { warnConflict(); return false; }
+        if (state.saveTimer === null) el.saveStatusText.textContent = 'Saving…';
         el.saveDot.classList.remove('bg-flwr-forest', 'bg-red-500');
         el.saveDot.classList.add('bg-amber-500');
         clearTimeout(state.saveTimer);
@@ -1025,15 +1084,15 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
 
       function flushPendingSave() {
-        if (state.saveTimer !== null) commitEntries();
+        if (state.saveTimer !== null || unsaved) commitEntries();
       }
 
       // =========================================================
       // GARDEN HEATMAP RENDERER (12 cols x 6 rows = 72 days)
       // =========================================================
       // Temporary showcase is visual only and never writes journal activity.
-      let gardenShowcase = true;
-      try { gardenShowcase = localStorage.getItem("flwr_garden_showcase_v1") !== "off"; } catch {}
+      let gardenShowcase = false;
+      try { gardenShowcase = localStorage.getItem("flwr_garden_showcase_v1") === "on"; } catch {}
       document.getElementById("garden-sample-label").addEventListener("click", () => {
         gardenShowcase = !gardenShowcase;
         try { localStorage.setItem("flwr_garden_showcase_v1", gardenShowcase ? "on" : "off"); } catch {}
@@ -1052,7 +1111,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const samplePattern = [0,1,0,2,1,0,1,3,1,0,2,1, 2,0,1,1,0,2,0,1,2,1,0,1, 0,2,1,0,2,1,3,0,1,2,1,0, 1,0,3,1,0,2,1,2,0,1,3,1, 0,1,0,2,1,0,1,2,1,0,2,1, 1,2,1,0,1,3,2,0,1,2,1,3];
 
         // Map entry word counts by dateISO
-        const wordsByDate = {};
+        const wordsByDate = Object.create(null);
         state.entries.forEach(entry => {
           const wc = countWords(entry.content);
           wordsByDate[entry.dateISO] = (wordsByDate[entry.dateISO] || 0) + wc;
@@ -1094,6 +1153,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           tile.title = shortLabel + (isSample ? ' (sample garden)' : '');
 
           tile.setAttribute('aria-label', shortLabel);
+          tile.dataset.date = iso;
+          tile.disabled = !(iso in wordsByDate);
+          tile.addEventListener('click', () => {
+            if (document.body.classList.contains('leaf-library')) el.navItems[1].click();
+            resetFilters(); state.selectedDate=iso; state.filterMode='date';
+            closeMobileDrawer(); renderEntriesList();
+            el.entriesList.querySelector('.fm-card')?.click();
+          });
           tile.addEventListener('mouseenter', () => {
             el.gardenTooltip.textContent = shortLabel;
             el.gardenTooltip.classList.remove('opacity-0');
@@ -1112,6 +1179,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function getFilteredEntries() {
         let list = [...state.entries];
 
+        if (state.filterMode === 'date') list = list.filter(e => e.dateISO === state.selectedDate);
         if (state.filterMode === 'favourites') {
           list = list.filter(e => e.starred);
         } else if (state.filterMode === 'on-this-day') {
@@ -1134,9 +1202,15 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function renderEntriesList() {
         const filtered = getFilteredEntries();
         el.mobileEntryCount.textContent = state.entries.length;
+        el.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+        el.resetDemoBtn.disabled = state.storageReadFailed || backupRunning;
 
         // Update header & subheader context
-        if (state.filterMode === 'favourites') {
+        if (state.filterMode === 'date') {
+          el.listHeading.textContent = formatShortDate(state.selectedDate);
+          el.listSubheading.textContent = filtered.length + (filtered.length===1 ? ' entry' : ' entries');
+          el.clearFilterBtn.classList.remove('hidden');
+        } else if (state.filterMode === 'favourites') {
           el.listHeading.textContent = 'Favourites';
           el.listSubheading.textContent = `${filtered.length} starred ${filtered.length === 1 ? 'entry' : 'entries'}`;
           el.clearFilterBtn.classList.remove('hidden');
@@ -1159,10 +1233,16 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         if (filtered.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'px-3 py-10 text-center';
-          empty.innerHTML = `
-            <p class="font-serif text-base text-flwr-ink">No entries found</p>
-            <p class="text-xs text-flwr-muted mt-1">Try a different search term or plant a new reflection.</p>
-          `;
+          const noEntries = !state.entries.length;
+          const title = state.storageReadFailed ? 'Storage unavailable' : noEntries ? 'Your first page' :
+            state.filterMode === 'favourites' ? 'No favourites yet' : 'No matching entries';
+          const help = state.storageReadFailed ? 'Open Settings to restore a backup.' : noEntries ? 'Start with a line about today.' :
+            state.filterMode === 'favourites' ? 'Use the star to save entries here.' : 'Reset the filter to see all entries.';
+          empty.innerHTML = '<p class="font-serif text-base text-flwr-ink">'+title+'</p><p class="text-xs text-flwr-muted mt-1">'+help+'</p>';
+          if(noEntries && !state.storageReadFailed){
+            const start=document.createElement('button');
+            start.className='empty-start'; start.textContent='New entry'; start.onclick=createNewEntry; empty.append(start);
+          }
           el.entriesList.appendChild(empty);
           return;
         }
@@ -1199,6 +1279,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
           card.addEventListener('click', (event) => {
             state.activeId = entry.id;
+            try{sessionStorage.setItem('flwr_active_page_v1',entry.id)}catch{}
             renderEntriesList();
             renderEditor();
             if (event.detail === 0 && window.innerWidth >= 768) [...el.entriesList.querySelectorAll('.fm-card')].find(n=>n.dataset.entryId===entry.id)?.focus({preventScroll:true});
@@ -1243,9 +1324,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.editorTitle.disabled = !entry;
         el.editorBody.disabled = !entry;
         el.starToggleBtn.disabled = !entry;
-        el.editorTitle.placeholder = entry ? 'Untitled reflection...' : 'Create a new entry to begin';
-        el.editorBody.placeholder = entry ? 'Begin writing at your own pace...' : 'Use + New entry to start writing.';
+        el.starToggleBtn.setAttribute('aria-pressed',String(!!entry?.starred));
+        for (const action of [el.deleteEntryBtn,el.duplicateEntryBtn,el.exportMdBtn]) action.disabled=!entry;
+        document.getElementById('mark-passage')?.toggleAttribute('disabled',!entry);
+        el.editorTitle.placeholder = entry ? 'Untitled' : 'Create a new entry to begin';
+        el.editorBody.placeholder = entry ? 'What’s on your mind?' : 'Use + New entry to start writing.';
         if (!entry) {
+          if (state.focusMode)toggleFocusMode();
+          if (innerWidth<768 && !document.body.classList.contains('leaf-library')) el.mobileListBtn.click();
           el.starIcon.setAttribute('fill','none');
           el.starIcon.setAttribute('stroke','currentColor');
           el.starToggleBtn.classList.remove('text-flwr-forest');
@@ -1257,6 +1343,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
 
         state.activeId = entry.id;
+        if(innerWidth >= 768 || !el.editorPane.classList.contains('hidden')) {
+          try{sessionStorage.setItem('flwr_active_page_v1',entry.id)}catch{}
+        }
         el.editorDateHeader.textContent = formatFullEditorialDate(entry.dateISO);
         if (el.editorTitle.value !== entry.title) el.editorTitle.value = entry.title;
         if (el.editorBody.value !== entry.content) el.editorBody.value = entry.content;
@@ -1278,12 +1367,20 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function updateStats(text) {
         const words = countWords(text);
         const mins = estimateReadTime(words);
-        el.wordReadStats.textContent = `${words} ${words === 1 ? 'word' : 'words'} · ${mins} min read`;
+        const label = words + (words === 1 ? ' word' : ' words');
+        el.wordReadStats.firstChild.firstChild.data = label;
+        const duration=mins ? ' · ' + mins + ' min read' : '';
+        if (el.wordReadStats.lastChild.textContent!==duration) el.wordReadStats.lastChild.textContent=duration;
       }
 
       // =========================================================
       // ACTIONS: Create, Edit, Star, Delete, Duplicate, Focus Mode
       // =========================================================
+      function resetFilters() {
+        state.filterMode='all'; state.searchQuery=''; el.searchInput.value='';
+        el.searchContainer.classList.add('hidden'); el.clearSearchBtn.classList.add('hidden');
+        updateNavHighlight('all');
+      }
       function createNewEntry() {
         if (state.storageReadFailed) { showToast('Storage unavailable — restore a backup first'); return; }
         const previousEntries = state.entries, previousActive = state.activeId;
@@ -1315,21 +1412,26 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           el.editorPane.classList.add('flex');
         }
 
+        try{sessionStorage.setItem('flwr_active_page_v1',newEntry.id)}catch{}
+        el.entriesList.scrollTop = 0;
         el.editorTitle.focus();
       }
 
       function toggleFocusMode() {
+        if (document.body.classList.contains('leaf-library')) return;
         state.focusMode = !state.focusMode;
+        document.body.classList.toggle('is-focused',state.focusMode);
+        el.toolbarExpandBtn.setAttribute('aria-pressed',String(state.focusMode));
         if (state.focusMode) {
           el.leftSidebar.classList.add('md:hidden');
           el.entriesPane.classList.add('md:hidden');
           el.focusModeLabel.textContent = 'Exit focus mode';
-          el.focusModeArrow.textContent = '↙';
+          el.focusModeArrow.style.transform = 'rotate(180deg)';
         } else {
           el.leftSidebar.classList.remove('md:hidden');
           el.entriesPane.classList.remove('md:hidden');
           el.focusModeLabel.textContent = 'Focus mode';
-          el.focusModeArrow.textContent = '↗';
+          el.focusModeArrow.style.transform = '';
         }
       }
 
@@ -1347,11 +1449,16 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
 
       function openMobileDrawer() {
+        el.leftSidebar.inert=false;
+        el.mobileMenuBtn.setAttribute('aria-expanded','true');
         el.leftSidebar.classList.remove('-translate-x-full');
         el.mobileBackdrop.classList.remove('hidden');
+        el.closeSidebarMobile.focus({preventScroll:true});
       }
 
       function closeMobileDrawer() {
+        el.leftSidebar.inert=innerWidth<768;
+        el.mobileMenuBtn.setAttribute('aria-expanded','false');
         el.leftSidebar.classList.add('-translate-x-full');
         el.mobileBackdrop.classList.add('hidden');
       }
@@ -1375,6 +1482,35 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         window.addEventListener('pagehide', flushPendingSave);
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'hidden') flushPendingSave();
+        });
+        closeMobileDrawer();
+        matchMedia('(min-width:768px)').addEventListener('change', () => {
+          closeMobileDrawer();
+          el.entriesPane.classList.remove('hidden');
+          el.editorPane.classList.add('hidden');el.editorPane.classList.remove('flex');
+          if(state.focusMode)toggleFocusMode();
+        });
+        document.getElementById('brand-reset').onclick = e => {
+          e.preventDefault(); el.navItems[1].click();
+        };
+        if (!CSS.supports('field-sizing:content')) {
+          const resizeTitle=()=>{
+            if(!el.editorTitle.clientWidth)return;
+            el.editorTitle.style.height='auto';
+            el.editorTitle.style.height=el.editorTitle.scrollHeight+'px';
+          };
+          const previousRender=renderEditor;
+          renderEditor=function(){previousRender();requestAnimationFrame(resizeTitle)};
+          el.editorTitle.addEventListener('input',resizeTitle);
+          new ResizeObserver(resizeTitle).observe(el.editorPane);
+        }
+        el.editorTitle.addEventListener('beforeinput', e => {
+          if (!e.isComposing && e.inputType==='insertLineBreak') { e.preventDefault(); el.editorBody.focus(); }
+        });
+        el.editorTitle.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.isComposing && e.keyCode!==229) {
+            e.preventDefault(); el.editorBody.focus();
+          }
         });
         // New entry buttons
         el.newEntryBtn.addEventListener('click', createNewEntry);
@@ -1433,23 +1569,42 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           renderEntriesList();
         });
 
-        // Editor live title & body input
-        el.editorTitle.addEventListener('input', (e) => {
+        // The textarea is the only source of visible text. Update one card after
+        // the input burst, with a full refresh only for a live search result.
+        let previewTimer, gardenTimer;
+        function preview(entry, bodyChanged) {
+          clearTimeout(previewTimer);
+          previewTimer = setTimeout(() => {
+            if (getActiveEntry() !== entry) return;
+            if (state.searchQuery.trim()) { renderEntriesList(); return; }
+            const card = el.entriesList.querySelector('.fm-card[data-selected="true"]');
+            if (!card || card.dataset.entryId !== entry.id) return;
+            const words = countWords(entry.content);
+            card.querySelector('h3').textContent = getCleanCardTitle(entry.title);
+            card.parentElement.querySelector('.fx-touch')?.setAttribute('aria-label','Actions for '+getCleanCardTitle(entry.title));
+            card.children[1].textContent = formatShortDate(entry.dateISO)+' · '+words+(words===1?' word':' words');
+            card.querySelector('p').textContent = getPreviewSnippet(entry.content);
+            const pick = document.querySelector('#leaf-writing-bar select');
+            if(pick?.value===entry.id && pick.selectedOptions.length) pick.selectedOptions[0].textContent = entry.title || 'Untitled';
+          }, 140);
+          if (bodyChanged) {
+            clearTimeout(gardenTimer);
+            gardenTimer = setTimeout(renderGarden, 550);
+          }
+        }
+        el.editorTitle.addEventListener('input', e => {
           const entry = getActiveEntry();
           if (!entry) return;
+          if (!e.isComposing && /[\r\n]/.test(e.target.value)) e.target.value=e.target.value.replace(/[\r\n]+/g,' ');
           entry.title = e.target.value;
-          persistEntries(false);
-          renderEntriesList();
+          persistEntries(); preview(entry, false);
         });
-
-        el.editorBody.addEventListener('input', (e) => {
+        el.editorBody.addEventListener('input', e => {
           const entry = getActiveEntry();
           if (!entry) return;
           entry.content = e.target.value;
           updateStats(entry.content);
-          persistEntries(false);
-          renderEntriesList();
-          renderGarden();
+          persistEntries(); preview(entry, true);
         });
 
         // Star / Favourite toggle
@@ -1457,7 +1612,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const entry = getActiveEntry();
           if (!entry) return;
           entry.starred = !entry.starred;
-          persistEntries(true);
+          if (!commitEntries()) { entry.starred = !entry.starred; showToast('Favourite not saved'); return; }
           renderEditor();
           renderEntriesList();
           showToast(entry.starred ? 'Added to favourites' : 'Removed from favourites');
@@ -1490,50 +1645,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           showToast('Exported entry as Markdown');
         });
 
-        // Duplicate current entry
-        el.duplicateEntryBtn.addEventListener('click', () => {
-          el.moreDropdown.classList.add('hidden');
-          const entry = getActiveEntry();
-          if (!entry) return;
-          const copy = {
-            ...entry,
-            id: 'entry-' + Date.now(),
-            title: `${getCleanCardTitle(entry.title)} (Copy)`
-          };
-          state.entries.unshift(copy);
-          state.activeId = copy.id;
-          persistEntries(true);
-          renderEntriesList();
-          renderEditor();
-          renderGarden();
-          showToast('Entry duplicated');
-        });
-
-        // Delete current entry
-        el.deleteEntryBtn.addEventListener('click', () => {
-          el.moreDropdown.classList.add('hidden');
-          const entry = getActiveEntry();
-          if (!entry) return;
-          state.entries = state.entries.filter(e => e.id !== entry.id);
-          if (state.entries.length === 0) {
-            createNewEntry();
-            showToast('Entry deleted');
-            return;
-          }
-          state.activeId = state.entries[0].id;
-          persistEntries(true);
-          renderEntriesList();
-          renderEditor();
-          renderGarden();
-          showToast('Entry deleted');
-        });
-
         // Mobile Drawer & Navigation Controls
         el.mobileMenuBtn.addEventListener('click', openMobileDrawer);
         el.closeSidebarMobile.addEventListener('click', closeMobileDrawer);
         el.mobileBackdrop.addEventListener('click', closeMobileDrawer);
 
         el.mobileListBtn.addEventListener('click', () => {
+          try{sessionStorage.removeItem('flwr_active_page_v1')}catch{}
+          if(state.focusMode)toggleFocusMode();
           el.editorPane.classList.add('hidden');
           el.editorPane.classList.remove('flex');
           el.entriesPane.classList.remove('hidden');
@@ -1545,21 +1664,32 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           el.entriesPane.classList.remove('hidden');
         });
 
-        // Settings & Backup Modal
-        el.settingsBtn.addEventListener('click', () => {
-          closeMobileDrawer();
+        function closeSettings() {
+          if (backupRunning) return;
+          el.settingsModal.classList.add('hidden');
+          document.getElementById('app-shell').inert=false;
+          (innerWidth<768 ? el.mobileMenuBtn : el.settingsBtn).focus({preventScroll:true});
+        }
+        el.settingsBtn.onclick = () => {
+          closeMobileDrawer(); flushPendingSave();
           el.modalFeedback.classList.add('hidden');
           el.settingsModal.classList.remove('hidden');
-        });
-
-        el.closeSettingsBtn.addEventListener('click', () => {
-          el.settingsModal.classList.add('hidden');
-        });
-
-        el.settingsModal.addEventListener('click', (e) => {
-          if (e.target === el.settingsModal) {
-            el.settingsModal.classList.add('hidden');
-          }
+          document.getElementById('app-shell').inert=true;
+          el.settingsModal.firstElementChild.scrollTop=0;
+          el.closeSettingsBtn.focus();
+        };
+        el.closeSettingsBtn.onclick=closeSettings;
+        el.settingsModal.onclick=e=>{ if (e.target === el.settingsModal) closeSettings(); };
+        const menuOpen=()=>!el.moreDropdown.classList.contains('hidden');
+        new MutationObserver(()=>el.moreMenuBtn.setAttribute('aria-expanded',String(menuOpen())))
+          .observe(el.moreDropdown,{attributes:true,attributeFilter:['class']});
+        document.addEventListener('keydown',e=>{
+          if (e.key!=='Escape' || e.defaultPrevented || document.querySelector('dialog[open]') || e.isComposing) return;
+          if (!el.settingsModal.classList.contains('hidden')) closeSettings();
+          else if (menuOpen()) { el.moreDropdown.classList.add('hidden'); el.moreMenuBtn.focus(); }
+          else if (!el.mobileBackdrop.classList.contains('hidden')) { closeMobileDrawer(); el.mobileMenuBtn.focus(); }
+          else if (document.activeElement===el.searchInput) { el.clearFilterBtn.click(); }
+          else if (state.focusMode && !document.querySelector('#fx-writing-menu:not([hidden])')) toggleFocusMode();
         });
 
         // Export All JSON
@@ -1601,43 +1731,43 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             const oldEntries=state.entries,oldActive=state.activeId,oldFailure=state.storageReadFailed;
             // Preserve original stored bytes, including malformed data, for rollback.
             const oldRaw=localStorage.getItem(STORAGE_KEY);
+            if (oldRaw !== lastSaved) throw Error('Another tab changed the journal. Reload before restoring.');
+            const wasUnsaved=unsaved;
             clearTimeout(state.saveTimer);state.saveTimer=null;
             state.entries=imported.entries;state.activeId=imported.entries[0]?.id||null;state.storageReadFailed=false;
             if(!commitEntries()){state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;throw Error('Journal could not be saved; existing library unchanged')}
             try{if(imported.library!==null)await libraryBackup.restoreAll(imported.library)}
             catch(err){
               state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;
-              try{if(oldRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,oldRaw)}
+              try{if(oldRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,oldRaw);lastSaved=oldRaw;unsaved=wasUnsaved}
               catch{state.storageReadFailed=true;markSaveError('Restore interrupted — keep your backup file');throw Error('Library restore failed and journal rollback could not be saved; keep the backup file')}
               markSaveError('Restore failed — previous data retained');throw err;
             }
+            resetFilters();
+            document.dispatchEvent(new Event('flwr:restored'));
             renderEntriesList();renderEditor();renderGarden();
             backupFeedback('Restored '+imported.entries.length+' entries'+(imported.library===null?' (library unchanged)':' and '+imported.library.length+' PDFs')+'.');
           }catch(err){backupFeedback('Restore not completed: '+String(err.message||err))}
           finally{e.target.value='';backupLock(false)}
         });
 
-        // Reset Demo Sample Entries
         el.resetDemoBtn.addEventListener('click', () => {
-          if (backupRunning || !window.confirm('Replace your journal with the sample entries? Export a backup first if needed.')) return;
-          state.storageReadFailed = false;
-          state.entries = JSON.parse(JSON.stringify(DEFAULT_ENTRIES));
-          state.activeId = state.entries[0].id;
-          state.filterMode = 'all';
-          state.searchQuery = '';
-          el.searchInput.value = '';
-          el.searchContainer.classList.add('hidden');
-          updateNavHighlight('all');
-          const saved = persistEntries(true);
-          renderEntriesList();
-          renderEditor();
-          renderGarden();
-          el.modalFeedback.textContent = saved ? 'Sample journal entries restored.' : 'Samples loaded, but not saved on this device.';
-          el.modalFeedback.classList.remove('hidden');
+          if (backupRunning || state.storageReadFailed) return;
+          const old = state.entries;
+          const fresh = DEFAULT_ENTRIES.filter(example => !old.some(e =>
+            e.id === example.id || e.example === example.id || e.content === example.content
+          )).map(e => ({...e, example:e.id, id:newId()}));
+          if (!fresh.length) return backupFeedback('These examples are already in your journal.');
+          state.entries = [...old,...fresh];
+          if (!commitEntries()) { state.entries=old; return backupFeedback('Could not save examples.'); }
+          if (!state.activeId) state.activeId=fresh[0].id;
+          resetFilters(); renderEntriesList(); renderEditor(); renderGarden();
+          backupFeedback('Examples added. Your entries are unchanged.');
         });
 
         // Keyboard shortcut: Cmd/Ctrl + \ for Focus Mode
         document.addEventListener('keydown', (e) => {
+          if (document.querySelector('dialog[open]') || !el.settingsModal.classList.contains('hidden') || !el.editorPane.getClientRects().length) return;
           if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
             e.preventDefault();
             toggleFocusMode();
@@ -1649,7 +1779,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const $=id=>document.getElementById(id),root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),desktop=matchMedia('(min-width:768px)');
  const defaults={appearance:0,text:0,panel:0,button:0,toggle:0,mode:'system',width:512,collapsed:false,logo:0,appIcon:0};
  let prefs={...defaults};try{const raw=JSON.parse(localStorage.getItem('flwr_appearance_motion_v1')||'{}');for(const k of Object.keys(defaults))if(typeof raw[k]===typeof defaults[k])prefs[k]=raw[k]}catch{}
- const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Smoked Glass','Opal Glass','Sage Glass'],text:['Magnetic','Glass Refraction','Elastic Snap','Aurora','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight'],logo:['Wordmark','Floral','Mushroom','Leaf','Initial mark','Monogram'],appIcon:['Initial mark','Flower','Mushroom','Monogram']};
+ const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Smoked Glass','Opal Glass','Sage Glass'],text:['Lift','Soften','Slide','Tint','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight'],logo:['Wordmark','Floral','Mushroom','Leaf','Initial mark','Monogram'],appIcon:['Initial mark','Flower','Mushroom','Monogram']};
  for(const k of Object.keys(names))if(!Number.isInteger(prefs[k])||!names[k][prefs[k]])prefs[k]=defaults[k];
  if(!['light','dark','system'].includes(prefs.mode))prefs.mode='system';
  function store(){try{localStorage.setItem('flwr_appearance_motion_v1',JSON.stringify(prefs))}catch{}}
@@ -1664,7 +1794,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  '<svg viewBox="0 0 40 48"><rect x="13" y="24" width="14" height="22" rx="2" fill="#a9bd9e"/><path d="M20 25V19" stroke="currentColor"/><g class="fm-flame"><path d="M20 22C8 18 19 8 21 2C23 12 31 18 20 22Z" fill="#d8af67"/><path d="M20 21C16 18 21 13 21 12C25 19 22 20 20 21Z" fill="#f4e3b9"/></g><path class="fm-smoke" d="M20 18C4 9 32 9 20 1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
  ];
  const settings=document.createElement('section');settings.id='fm-settings';settings.innerHTML='<h4 style="font:500 18px Gilda Display,Georgia,serif">Appearance &amp; motion</h4>';
- const labels={appearance:'Entry appearance',text:'Text reveal',panel:'Panel transition',button:'New entry style',toggle:'Dark mode toggle',logo:'Brand logo',appIcon:'Browser icon'};
+ const labels={appearance:'Entry appearance',text:'Open entry',panel:'Panel transition',button:'New entry style',toggle:'Dark mode toggle',logo:'Brand logo',appIcon:'Browser icon'};
  const selects={};
  function selectField(key,label,options,strings=false){const row=document.createElement('label');row.textContent=label;const s=document.createElement('select');s.setAttribute('aria-label',label);options.forEach((n,i)=>{const o=document.createElement('option');o.textContent=n;o.value=strings?n.toLowerCase():String(i);s.append(o)});s.value=String(prefs[key]);s.onchange=()=>{prefs[key]=strings?s.value:Number(s.value);apply();store()};row.append(s);settings.append(row);selects[key]=s}
  Object.keys(names).forEach(k=>selectField(k,labels[k],names[k]));selectField('mode','Color mode',['Light','Dark','System'],true);
@@ -1702,32 +1832,40 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const brandParts={"initial":"<path d=\"M17 46C23 45 26 38 28 28L32 12C34 5 39 4 43 8C46 12 42 15 39 12C36 10 38 7 35 8L30 28H40L39 31H29L25 45C23 52 18 56 13 52C10 49 13 45 17 46Z\" fill=\"currentColor\"/><circle cx=\"44\" cy=\"45\" r=\"3.3\" fill=\"currentColor\"/>","flower":"<g fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\".6\"><path d=\"M32 31C14 25 10 10 21 10C28 9 31 17 32 24C32 9 43 4 49 13C53 21 44 28 37 31C51 26 60 36 54 43C48 51 37 44 34 37C39 52 28 59 21 51C16 45 23 37 28 34C12 42 3 32 10 25C16 20 25 26 32 31Z\"/></g><g fill=\"none\" stroke=\"var(--icon-paper,#8e9d85)\" stroke-width=\".75\"><path d=\"M32 32L18 28M32 32L23 16M32 32L45 17M32 32L49 40M32 32L26 49\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/></g>","mushroom":"<path d=\"M31 29C34 34 34 45 31 53L42 53C39 43 41 34 42 29Z\" fill=\"currentColor\"/><path d=\"M12 29Q13 22 24 13Q36 3 47 13Q58 21 59 29Q35 35 12 29Z\" fill=\"currentColor\"/><path d=\"M17 43L22 43L24 55H15Z\" fill=\"currentColor\"/><path d=\"M5 43Q10 28 20 32Q27 36 29 43Q16 47 5 43Z\" fill=\"currentColor\"/><g fill=\"none\" stroke=\"var(--icon-paper,#323638)\" stroke-width=\"1\" opacity=\".7\"><path d=\"M18 29L35 22L52 29M35 22V31M16 44L19 36L25 44\"/></g>","monogram":"<path d=\"M32 8C42 1 50 10 49 19C61 19 65 32 56 39C60 51 49 60 39 54C31 65 19 59 18 49C6 48 1 36 9 27C3 15 17 7 25 14Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><g transform=\"translate(10 9) scale(.7)\"><path d=\"M17 46C23 45 26 38 28 28L32 12C34 5 39 4 43 8C46 12 42 15 39 12C36 10 38 7 35 8L30 28H40L39 31H29L25 45C23 52 18 56 13 52C10 49 13 45 17 46Z\" fill=\"currentColor\"/><circle cx=\"44\" cy=\"45\" r=\"3.3\" fill=\"currentColor\"/></g>","leaf":"<path d=\"M5 43Q29 11 59 26M24 27Q18 12 8 12M38 22Q35 10 39 6M47 23Q57 13 61 16M20 33Q27 37 32 43M39 24Q42 34 48 38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g fill=\"currentColor\" opacity=\".8\"><path d=\"M8 12Q21 8 24 25Q8 25 8 12Z\"/><path d=\"M39 6Q49 16 38 22Q32 11 39 6Z\"/><path d=\"M61 16Q61 27 47 23Q49 13 61 16Z\"/><path d=\"M20 33Q34 30 32 43Q20 45 20 33Z\"/><path d=\"M39 24Q53 26 48 38Q36 36 39 24Z\"/></g>","floral":"<path d=\"M35 34Q51 39 45 62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g transform=\"translate(3 0) scale(.85)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M32 31C14 25 10 10 21 10C28 9 31 17 32 24C32 9 43 4 49 13C53 21 44 28 37 31C51 26 60 36 54 43C48 51 37 44 34 37C39 52 28 59 21 51C16 45 23 37 28 34C12 42 3 32 10 25C16 20 25 26 32 31Z\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/><path d=\"M32 27L32 23M36 32L41 30M31 37L29 42M27 31L23 29\"/></g><path d=\"M43 44Q56 33 58 43Q52 50 43 44Z\" fill=\"currentColor\" opacity=\".75\"/>"};
  const iconKeys=['initial','flower','mushroom','monogram'];
  function brandSvg(key,cls){return '<svg class="'+cls+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false" color="currentColor">'+brandParts[key]+'</svg>'}
- function applyBrand(dark){const mode=prefs.logo,word='<span class="fm-brand-word">flwr.</span>',decor=['','floral','mushroom','leaf','initial','monogram'][mode];const markup=mode===0?word:mode<=3?word+brandSvg(decor,'fm-brand-decoration'):brandSvg(decor,'fm-brand-mark');$('brand-reset').innerHTML=markup;$('fm-mobile-brand').innerHTML=mode<=3?word:brandSvg(decor,'fm-brand-mark');$('flwr-favicon').href='icons/'+iconKeys[prefs.appIcon]+'.svg';$('flwr-theme-color').content=dark?'#292B2D':'#E7E6E1'}
+ function applyBrand(dark){const mode=prefs.logo,word='<span class="fm-brand-word">flwr.</span>',decor=['','floral','mushroom','leaf','initial','monogram'][mode];const emblem=document.getElementById('welcome-content').content.querySelector('.poppy-mark').outerHTML;
+ const markup=mode===0?emblem+word:mode<=3?word+brandSvg(decor,'fm-brand-decoration'):brandSvg(decor,'fm-brand-mark');$('brand-reset').innerHTML=markup;$('fm-mobile-brand').innerHTML=mode===0?emblem+word:mode<=3?word:brandSvg(decor,'fm-brand-mark');$('flwr-favicon').href='icons/'+iconKeys[prefs.appIcon]+'.svg';$('flwr-theme-color').content=dark?'#292B2D':'#E7E6E1'}
  function apply(){const dark=prefs.mode==='dark'||prefs.mode==='system'&&system.matches;root.classList.toggle('fm-night',dark);el.newEntryBtn.dataset.style=prefs.button;night.innerHTML=icons[prefs.toggle]+'<span>'+(dark?'Dark mode':'Light mode')+'</span>';night.setAttribute('aria-pressed',String(dark));selects.mode.value=prefs.mode;applyBrand(dark);decorate()}
  night.onclick=()=>{prefs.mode=root.classList.contains('fm-night')?'light':'dark';apply();store()};system.addEventListener('change',apply);
- // Same x-coordinate wave as the approved preview; all rows start together.
- let lastEntry=null,revealToken=0,revealAnimations=[],revealTimer=0,revealFrame=0;
- const body=el.editorBody,writing=body.parentElement;
- writing.style.position='relative';
- const overlay=document.createElement('div');overlay.id='fm-text-overlay';overlay.hidden=true;overlay.setAttribute('aria-hidden','true');writing.append(overlay);
- function finishReveal(){revealToken++;clearTimeout(revealTimer);cancelAnimationFrame(revealFrame);revealAnimations.forEach(a=>a.cancel());revealAnimations=[];overlay.hidden=true;overlay.replaceChildren();body.style.opacity=''}
+ const body=el.editorBody;
+ let lastEntry=null, transition;
  const textModes=[
- {travel:680,time:780,frames:[{opacity:0,filter:'blur(10px)',transform:'translateX(-26px) scaleX(.94)'},{opacity:1,filter:'blur(.4px)',transform:'translateX(4px) scaleX(1.02)',offset:.68},{opacity:1,filter:'blur(0px)',transform:'none'}]},
- {travel:1050,time:650,frames:[{opacity:0,filter:'blur(15px)',transform:'translateX(-12px) scaleX(1.28)',textShadow:'-5px 0 #94b4a6,5px 0 #beaacb'},{opacity:.8,filter:'blur(2px)',transform:'translateX(2px) scaleX(.97)',textShadow:'-2px 0 #94b4a655,2px 0 #beaacb55',offset:.57},{opacity:1,filter:'blur(0px)',transform:'none',textShadow:'none'}]},
- {travel:750,time:750,frames:[{opacity:0,filter:'blur(8px)',transform:'translateX(-28px) scaleX(.7)'},{opacity:1,filter:'blur(0px)',transform:'translateX(5px) scaleX(1.07)',offset:.48},{opacity:1,filter:'blur(0px)',transform:'translateX(-2px) scaleX(.98)',offset:.75},{opacity:1,filter:'blur(0px)',transform:'none'}]},
- {travel:1100,time:650,frames:[{opacity:0,filter:'blur(9px)',transform:'translateX(-8px)',color:'#95b58d'},{opacity:1,filter:'blur(1px)',transform:'none',color:'#a49372',textShadow:'0 0 9px #c3b5d8',offset:.45},{opacity:1,filter:'blur(0px)',transform:'none',color:'currentColor',textShadow:'none'}]}];
- function reveal(entry){finishReveal();if(!entry.content||reduce.matches||prefs.text===4)return;const token=revealToken,cfg=textModes[prefs.text],speed=.82;
- revealFrame=requestAnimationFrame(()=>{if(token!==revealToken||!body.clientWidth||document.activeElement===body)return;const style=getComputedStyle(body),r=body.getBoundingClientRect(),p=writing.getBoundingClientRect();Object.assign(overlay.style,{left:r.left-p.left+'px',top:r.top-p.top+'px',width:body.clientWidth+'px',height:body.clientHeight+'px',font:style.font,lineHeight:style.lineHeight,letterSpacing:style.letterSpacing,color:style.color,padding:style.padding,boxSizing:'border-box',textAlign:style.textAlign});
- const words=entry.content.split(/(\s+)/);if(words.length>1600){const a=body.animate([{clipPath:'inset(0 100% 0 0)',filter:'blur(8px)'},{clipPath:'inset(0 0 0 0)',filter:'blur(0)'}],{duration:(cfg.travel+cfg.time)/speed,easing:'ease-in-out'});revealAnimations.push(a);return}
- for(const word of words){if(!word)continue;if(/^\s+$/.test(word))overlay.append(document.createTextNode(word));else{const span=document.createElement('span');span.className='fm-word';span.textContent=word;overlay.append(span)}}
- overlay.hidden=false;overlay.scrollTop=body.scrollTop;body.style.opacity='0';const box=overlay.getBoundingClientRect();let maxDelay=0;
- for(const word of overlay.querySelectorAll('.fm-word')){const rect=word.getBoundingClientRect();if(rect.bottom<box.top||rect.top>box.bottom)continue;const x=Math.max(0,Math.min(1,(rect.left-box.left)/Math.max(1,box.width))),delay=x*cfg.travel/speed;maxDelay=Math.max(maxDelay,delay);const frames=cfg.frames.map(f=>f.color==='currentColor'?{...f,color:style.color}:f);revealAnimations.push(word.animate(frames,{duration:cfg.time/speed,delay,easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'}))}
- revealTimer=setTimeout(()=>{if(token===revealToken)finishReveal()},maxDelay+cfg.time/speed+45)
- })}
+   {transform:'translateY(3px)'}, {filter:'blur(.6px)'},
+   {transform:'translateX(4px)'}, {color:'var(--fm-accent)'}
+ ];
+ function finishReveal(){transition?.cancel();transition=null}
+ function reveal(entry){
+   if(!entry?.content || reduce.matches || prefs.text===4 || document.activeElement===body || !body.animate) return;
+   transition=body.animate([{opacity:.78,...textModes[prefs.text]}, {opacity:1,transform:'none',filter:'none'}],
+     {duration:175,easing:'ease-out'});
+ }
  const oldEditor=renderEditor;
- renderEditor=function(){const previous=lastEntry;oldEditor();const entry=getActiveEntry();lastEntry=entry?.id??null;if(previous!==lastEntry){finishReveal();if(previous!==null&&entry)reveal(entry)}};
- ['pointerdown','focus','input','scroll','flwr:layoutchange'].forEach(ev=>body.addEventListener(ev,finishReveal));window.addEventListener('resize',finishReveal);
- if(typeof ResizeObserver==='function'){let previousSize=body.clientWidth+':'+body.clientHeight;new ResizeObserver(()=>{const size=body.clientWidth+':'+body.clientHeight;if(size!==previousSize){previousSize=size;finishReveal()}}).observe(body)}
+ renderEditor=function(){
+   const previous=lastEntry;
+   oldEditor();
+   const entry=getActiveEntry();
+   lastEntry=entry?.id??null;
+   if(previous!==lastEntry){
+     finishReveal();
+     body.scrollTop=0;
+     body.parentElement.parentElement.scrollTop=0;
+     if(previous!==null)reveal(entry);
+   }
+ };
+ for(const field of [body,el.editorTitle]){
+   for(const event of ['pointerdown','focus','keydown','beforeinput','compositionstart','input','scroll','flwr:layoutchange']) field.addEventListener(event,finishReveal);
+ }
+ window.addEventListener('resize',finishReveal);
+ reduce.addEventListener('change',finishReveal);
 
  // Reorder only in unfiltered view; mutate the existing entry array and save using original safeguards.
  const oldList=renderEntriesList;
@@ -1744,12 +1882,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const panel=document.createElement('div');panel.id='fm-panel';const content=document.createElement('div');content.id='fm-panel-content';el.leftSidebar.before(panel);panel.append(content);content.append(el.leftSidebar,el.entriesPane);
  const rail=document.createElement('div');rail.id='fm-panel-rail';panel.append(rail);
  const seam=document.createElement('div');seam.id='fm-seam';seam.tabIndex=0;seam.setAttribute('role','separator');seam.setAttribute('aria-label','Resize unified panel');seam.setAttribute('aria-orientation','vertical');seam.innerHTML='<canvas aria-hidden="true"></canvas>';panel.append(seam);
- const control=document.createElement('button');control.id='fm-panel-button';control.type='button';control.textContent='◫';control.title='Collapse or restore panel';control.setAttribute('aria-label',control.title);el.toolbarExpandBtn.before(control);
+ const control=document.createElement('button');control.id='fm-panel-button';control.type='button';control.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/></svg>';control.title='Collapse or restore panel';control.setAttribute('aria-label',control.title);el.toolbarExpandBtn.before(control);
  const shell=$('app-shell');let width=512,frame=0,goal=512,resizeDrag=null;
- const max=()=>Math.max(320,Math.min(660,shell.clientWidth-300)),bound=n=>Math.max(52,Math.min(max(),n)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const max=()=>Math.max(320,Math.min(660,shell.clientWidth-372)),bound=n=>Math.max(52,Math.min(max(),n)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const panelModes=[{time:360,spring:true},{time:420,spring:true,scale:true},{time:400,blur:true},{time:460,fold:true},{time:520,curtain:true},{time:340,spring:true,elastic:true},{time:0}];
  function stop(){if(frame)cancelAnimationFrame(frame);frame=0}
- function paint(n){width=bound(n);panel.style.width=width+'px';
+ function paint(n){width=bound(n);panel.style.width=width+'px';panel.classList.toggle('is-narrow',width<442);
  if(!desktop.matches){content.style.cssText='';rail.style.cssText='';content.inert=false;rail.inert=false;panel.classList.remove('fm-folded');return}
  const expanded=clamp(prefs.width,320,max()),fullWidth=Math.max(expanded,width),p=clamp((width-52)/Math.max(1,expanded-52),0,1),m=panelModes[prefs.panel],o=clamp((p-.08)/.63,0,1),ro=1-clamp(p/.28,0,1);
  content.style.width=fullWidth+'px';content.style.clipPath='inset(0 '+Math.max(0,fullWidth-width)+'px 0 0)';content.style.opacity=m.curtain?1:o;content.style.visibility=p<.025?'hidden':'visible';content.inert=p<.65;
@@ -1762,7 +1900,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
  control.onclick=togglePanel;
  function railBtn(text,label,fn){let b=document.createElement('button');b.type='button';b.textContent=text;b.title=label;b.setAttribute('aria-label',label);b.onclick=fn;rail.append(b)}
- railBtn('f.','Expand panel',()=>{prefs.collapsed=false;move(prefs.width);store()});railBtn('+','New entry',createNewEntry);railBtn('⌕','Search journal',()=>{prefs.collapsed=false;move(prefs.width);store();el.navItems[0].click()});railBtn('▤','All entries',()=>{prefs.collapsed=false;move(prefs.width);store();[...el.navItems].find(b=>b.dataset.nav==='all')?.click()});railBtn('☆','Favourites',()=>{prefs.collapsed=false;move(prefs.width);store();[...el.navItems].find(b=>b.dataset.nav==='favourites')?.click()});
+ railBtn('f.','Expand panel',()=>{prefs.collapsed=false;move(prefs.width);store()});railBtn('+','New entry',()=>el.newEntryBtn.click());railBtn('⌕','Search journal',()=>{prefs.collapsed=false;move(prefs.width);store();el.navItems[0].click()});railBtn('▤','All entries',()=>{prefs.collapsed=false;move(prefs.width);store();[...el.navItems].find(b=>b.dataset.nav==='all')?.click()});railBtn('☆','Favourites',()=>{prefs.collapsed=false;move(prefs.width);store();[...el.navItems].find(b=>b.dataset.nav==='favourites')?.click()});
  seam.onpointerdown=e=>{if(e.button!==0)return;stop();finishReveal();resizeDrag={x:e.clientX,w:width,oldWidth:prefs.width,pid:e.pointerId};seam.setPointerCapture(e.pointerId)};
  seam.onpointermove=e=>{if(resizeDrag?.pid===e.pointerId){const n=bound(resizeDrag.w+e.clientX-resizeDrag.x);if(n>=320)prefs.width=n;paint(n)}};
  function endResize(e,cancel=false){if(resizeDrag?.pid!==e.pointerId)return;const d=resizeDrag;resizeDrag=null;if(seam.hasPointerCapture(e.pointerId))seam.releasePointerCapture(e.pointerId);if(cancel){prefs.width=d.oldWidth;move(d.w);return}if(Math.abs(width-d.w)<3){prefs.width=d.oldWidth;move(d.w);return}prefs.collapsed=width<235;if(prefs.collapsed)prefs.width=d.oldWidth;else prefs.width=Math.max(320,width);move(prefs.collapsed?52:prefs.width);store()}
@@ -1783,18 +1921,22 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function installEntryActions(){
         const reduced=matchMedia('(prefers-reduced-motion: reduce)'),prefs={actions:0,delete:0};
         try{const x=JSON.parse(localStorage.getItem('flwr_entry_actions_v1')||'{}');if(Number.isInteger(x.actions)&&x.actions>=0&&x.actions<6)prefs.actions=x.actions;if(Number.isInteger(x.delete)&&x.delete>=0&&x.delete<4)prefs.delete=x.delete}catch{}
-        for(const [key,label,options] of [['actions','Entry hover actions',['Floating Dock','Hidden Shelf','Paper Crease','Magnetic Constellation','Suspended Capsule','Silk Thread']],['delete','Delete animation',['Particle Drift','Page Curl','Ink Bleed','Off']]]){
+        for(const [key,label,options] of [['actions','Entry actions',['Floating Dock','Hidden Shelf','Paper Crease','Magnetic Constellation','Suspended Capsule','Silk Thread']],['delete','Delete animation',['Particle Drift','Page Curl','Ink Bleed','Off']]]){
           const row=document.createElement('label'),sel=document.createElement('select');row.textContent=label;options.forEach((n,i)=>sel.add(new Option(n,i)));sel.value=prefs[key];sel.onchange=()=>{prefs[key]=+sel.value;try{localStorage.setItem('flwr_entry_actions_v1',JSON.stringify(prefs))}catch{}renderEntriesList()};row.append(sel);document.getElementById('fm-settings').append(row)
         }
         let undoItems=[],timer=0,pending=new Set();const undo=document.createElement('div');undo.className='fx-undo';undo.hidden=true;undo.setAttribute('role','status');undo.innerHTML='<span>Entry deleted</span><button type="button">Undo</button>';document.body.append(undo);
+        document.addEventListener('flwr:restored',()=>{undoItems=[];undo.hidden=true;clearTimeout(timer)});
         function change(next,active=state.activeId){const old=state.entries,oldId=state.activeId;state.entries=next;state.activeId=active;if(!commitEntries()){state.entries=old;state.activeId=oldId;showToast('Changes not saved');return false}renderEntriesList();renderEditor();renderGarden();return true}
         const find=id=>state.entries.find(e=>e.id===id),cardFor=id=>[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===id);
         function edit(id,fn){if(state.storageReadFailed||pending.has(id)||!find(id))return false;return change(state.entries.map(e=>e.id===id?fn({...e}):e))}
-        function duplicate(id){let e=find(id);if(!e||state.storageReadFailed)return;let copy={...JSON.parse(JSON.stringify(e)),id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2),title:getCleanCardTitle(e.title)+' (Copy)',pinned:false};if(change([copy,...state.entries]))showToast('Entry duplicated')}
+        function duplicate(id){let e=find(id);if(!e||state.storageReadFailed)return;let copy={...JSON.parse(JSON.stringify(e)),id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2),title:getCleanCardTitle(e.title)+' (Copy)',pinned:false};if(change([copy,...state.entries],copy.id)){resetFilters();renderEntriesList();el.entriesList.scrollTop=0;showToast('Entry duplicated')}}
         function exportOne(id){let e=find(id);if(!e)return;let slug=e.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');downloadFile((slug||'entry')+'.md','# '+(e.title||'Untitled')+'\n*'+formatFullEditorialDate(e.dateISO)+'*\n\n'+e.content+'\n','text/markdown;charset=utf-8')}
-        async function remove(id){if(!find(id)||pending.has(id)||state.storageReadFailed)return;const original=find(id);pending.add(id);const wrap=cardFor(id)?.parentElement;
+        async function remove(id){if(!find(id)||pending.has(id)||state.storageReadFailed)return;const original=find(id);const oldContent=original.content,oldTitle=original.title;pending.add(id);const wrap=cardFor(id)?.parentElement;
           if(wrap&&!reduced.matches&&prefs.delete!==3){const r=wrap.getBoundingClientRect();if(prefs.delete===0)for(let i=0;i<55;i++){const d=document.createElement('i');Object.assign(d.style,{position:'fixed',zIndex:9997,left:r.left+(i*47.7)%r.width+'px',top:r.top+(i*29.3)%r.height+'px',width:2+i%3+'px',height:2+i%3+'px',borderRadius:'50%',background:['#879d8a','#5b7066','#b2bdb0'][i%3],pointerEvents:'none'});document.body.append(d);d.animate([{opacity:0},{opacity:.7,offset:.2},{opacity:0,transform:'translate('+(15+i%8*5)+'px,'+(-8-i%9*4)+'px) scale(.2)'}],{duration:600+i%6*30,delay:i%12*12}).finished.then(()=>d.remove(),()=>d.remove())}
             const frames=prefs.delete===1?[{transform:'none'},{transform:'perspective(500px) rotateY(-85deg) rotateZ(-8deg)',opacity:0}]:prefs.delete===2?[{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(13px)',transform:'scale(.65)'}]:[{opacity:1},{opacity:0,filter:'blur(8px)',transform:'translateY(-7px)'}];try{await wrap.animate(frames,{duration:780,fill:'forwards'}).finished}catch{}}
+          if (original.content!==oldContent || original.title!==oldTitle) {
+            pending.delete(id);renderEntriesList();showToast('Kept entry because it changed');return;
+          }
           const at=state.entries.findIndex(e=>e===original);if(at>=0){const item=JSON.parse(JSON.stringify(state.entries[at])),next=state.entries.filter(e=>e.id!==id);if(change(next,state.activeId===id?([...next].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))[0]?.id||null):state.activeId)){undoItems.push({item,at});undo.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{undoItems=[];undo.hidden=true},15000)}else renderEntriesList()}pending.delete(id);if(wrap?.isConnected){wrap.getAnimations().forEach(a=>a.cancel());renderEntriesList()}
         }
         undo.querySelector('button').onclick=()=>{let x=undoItems.at(-1);if(!x)return;let next=[...state.entries];if(next.some(e=>e.id===x.item.id))return;next.splice(Math.min(x.at,next.length),0,x.item);if(change(next,state.activeId||x.item.id)){undoItems.pop();undo.hidden=!undoItems.length}};
@@ -1802,21 +1944,41 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const prior=renderEntriesList;renderEntriesList=function(){prior();let pinned=false,normal=false;for(const card of [...el.entriesList.querySelectorAll(':scope > .fm-card')]){const id=card.dataset.entryId,e=find(id);if(!e)continue;const wrap=document.createElement('div');wrap.className='fx-wrap';card.before(wrap);wrap.append(card);if(e.pinned&&!pinned||!e.pinned&&pinned&&!normal){const label=document.createElement('div');label.className='fx-pin-label';label.textContent=e.pinned?'PINNED':'ENTRIES';wrap.before(label);if(e.pinned)pinned=true;else normal=true}
           const bar=document.createElement('div');bar.className='fx-actions';bar.dataset.style=prefs.actions;bar.setAttribute('role','group');bar.setAttribute('aria-label','Entry actions');
           const actions=[[e.pinned?'↧':'↟',e.pinned?'Unpin':'Pin',()=>{const before=card.getBoundingClientRect();if(edit(id,n=>({...n,pinned:!n.pinned}))&&!reduced.matches){const after=cardFor(id);after?.animate([{transform:'translateY('+(before.top-after.getBoundingClientRect().top)+'px)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,1.3,.3,1)'})}}],[e.starred?'★':'☆',e.starred?'Unfavourite':'Favourite',()=>{if(edit(id,n=>({...n,starred:!n.starred}))&&!reduced.matches)cardFor(id)?.animate([{transform:'scale(.97)'},{transform:'scale(1.03)'},{transform:'none'}],{duration:530})}],['✎','Rename',()=>rename(id,wrap)],['▣','Duplicate',()=>duplicate(id)],['↓','Export Markdown',()=>exportOne(id)],['×','Delete',()=>remove(id)]];
-          actions.forEach(([symbol,label,fn],i)=>{const b=document.createElement('button');b.type='button';b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.style.setProperty('--i',i);b.onpointerdown=ev=>ev.stopPropagation();b.onclick=ev=>{ev.stopPropagation();fn()};bar.append(b)});wrap.append(bar);const touch=document.createElement('button');touch.type='button';touch.className='fx-touch';touch.textContent='Actions';touch.onclick=()=>wrap.classList.toggle('fx-open');wrap.append(touch)
+          actions.forEach(([symbol,label,fn],i)=>{const b=document.createElement('button');b.type='button';b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.style.setProperty('--i',i);b.onpointerdown=ev=>ev.stopPropagation();b.onclick=ev=>{ev.stopPropagation();fn()};bar.append(b)});wrap.append(bar);const touch=document.createElement('button');touch.type='button';touch.className='fx-touch';touch.textContent='•••';
+          touch.title='Entry actions';
+          touch.setAttribute('aria-label','Actions for '+getCleanCardTitle(e.title));
+          touch.setAttribute('aria-expanded','false');
+          touch.onclick=()=>{
+            const open=wrap.classList.toggle('fx-open');
+            touch.setAttribute('aria-expanded',String(open));
+          };
+          wrap.insertBefore(touch,bar)
         }};
+        function dismissActions(except,focus=false){
+          for(const wrap of el.entriesList.querySelectorAll('.fx-open')){
+            if(wrap.contains(except))continue;
+            wrap.classList.remove('fx-open');
+            const button=wrap.querySelector('.fx-touch');
+            button.setAttribute('aria-expanded','false');
+            if(focus)button.focus({preventScroll:true});
+          }
+        }
+        document.addEventListener('pointerdown',ev=>dismissActions(ev.target));
+        document.addEventListener('focusin',ev=>dismissActions(ev.target));
+        document.addEventListener('keydown',ev=>{if(ev.key==='Escape')dismissActions(null,true)});
         el.deleteEntryBtn.addEventListener('click',ev=>{ev.stopImmediatePropagation();el.moreDropdown.classList.add('hidden');const e=getActiveEntry();if(e)remove(e.id)},true);
         el.duplicateEntryBtn.addEventListener('click',ev=>{ev.stopImmediatePropagation();el.moreDropdown.classList.add('hidden');const e=getActiveEntry();if(e)duplicate(e.id)},true)
       }
 
 
       function installWritingDetails(){
-        const b=el.editorBody,reduce=matchMedia('(prefers-reduced-motion: reduce)'),prefs={typing:0,speed:350,caret:1,pigment:0,thickness:3};
+        const b=el.editorBody,reduce=matchMedia('(prefers-reduced-motion: reduce)'),prefs={typing:0,speed:350,caret:0,pigment:0,thickness:3};
         try{const p=JSON.parse(localStorage.getItem('flwr_writing_details_v1')||'{}');for(const k of Object.keys(prefs))if(Number.isFinite(p[k]))prefs[k]=p[k];prefs.typing=Math.max(0,Math.min(1,Math.round(prefs.typing)));prefs.caret=Math.max(0,Math.min(2,Math.round(prefs.caret)));prefs.speed=Math.max(120,Math.min(900,prefs.speed));prefs.pigment=Math.max(0,Math.min(5,Math.round(prefs.pigment)));prefs.thickness=Math.max(1,Math.min(6,prefs.thickness))}catch{}
         const persist=()=>{try{localStorage.setItem('flwr_writing_details_v1',JSON.stringify(prefs))}catch{}};
         const setting=document.getElementById('fm-settings');
-        for(const [key,label,options] of [['typing','Typing animation',['Living Ink','Off']],['caret','Caret',['Classic','Little Seed','Quill Tip']]]){const row=document.createElement('label'),s=document.createElement('select');row.textContent=label;options.forEach((n,i)=>s.add(new Option(n,i)));s.value=prefs[key];s.onchange=()=>{prefs[key]=+s.value;persist();schedule()};row.append(s);setting.append(row)}
+        for(const [key,label,options] of [['typing','Typing animation',['Living Ink','Off']],['caret','Caret',['Classic','Little Seed','Quill Tip']]]){const row=document.createElement('label'),s=document.createElement('select');row.textContent=label;options.forEach((n,i)=>s.add(new Option(n,i)));s.value=prefs[key];s.onchange=()=>{prefs[key]=+s.value;persist();stopInk();schedule()};row.append(s);setting.append(row)}
         const speed=document.createElement('label');speed.textContent='Living Ink speed';const slider=document.createElement('input');slider.type='range';slider.min=120;slider.max=900;slider.step=10;slider.value=prefs.speed;slider.setAttribute('aria-label','Living Ink duration in milliseconds');slider.oninput=()=>{prefs.speed=+slider.value;slider.title=prefs.speed+' ms';persist()};speed.append(slider);setting.append(speed);
-        const canvas=document.createElement('canvas');canvas.id='fx-writing-layer';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);const ctx=canvas.getContext('2d');
+        const canvas=document.createElement('canvas');canvas.id='fx-writing-layer';canvas.hidden=true;canvas.setAttribute('aria-hidden','true');document.body.append(canvas);const ctx=canvas.getContext('2d');
         const caret=document.createElement('div');caret.id='fx-caret';caret.setAttribute('aria-hidden','true');document.body.append(caret);
         const mirror=document.createElement('div');mirror.setAttribute('aria-hidden','true');Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',whiteSpace:'pre-wrap',overflowWrap:'break-word',overflow:'hidden',margin:'0',zIndex:-1});document.body.append(mirror);
         const colors=[['#444841','#987653','#718466','#617397','#886b98','#bc7e89'],['#d8dcd5','#d5af8d','#afc77f','#a4b9ed','#cba2df','#e7a1bc']],names=['Graphite','Sepia','Moss','Indigo','Plum','Dusty Rose'];
@@ -1826,8 +1988,37 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         function boxes(start,end){const r=document.createRange();r.setStart(node,Math.max(0,Math.min(b.value.length,start)));r.setEnd(node,Math.max(0,Math.min(b.value.length+1,end)));return [...r.getClientRects()]}
         function validMarks(e){return Array.isArray(e?.marks)?e.marks.filter(m=>m&&Number.isInteger(m.start)&&Number.isInteger(m.end)&&m.start>=0&&m.end>m.start&&m.end<=e.content.length&&e.content.slice(m.start,m.end)===m.text):[]}
         function stroke(r,m){const x0=r.left,x1=r.right,y=r.bottom-2,w=x1-x0;if(w<1)return;const thickness=Math.max(1,Math.min(6,Number(m.thickness)||3)),phase=m.start%13;ctx.fillStyle=color(m.color);ctx.beginPath();for(let x=0;x<=w;x+=1.5){const t=Math.min(1,x/6,(w-x)/6),mid=y+Math.sin(x*.13+phase)*.5+Math.sin(x*.045+phase)*.6,half=thickness*(.45+.45*Math.max(0,t))*(.8+.17*Math.sin(x*.09+phase))/2;ctx[x===0?'moveTo':'lineTo'](x0+x,mid-half)}for(let x=w;x>=0;x-=1.5){const t=Math.min(1,x/6,(w-x)/6),mid=y+Math.sin(x*.13+phase)*.5+Math.sin(x*.045+phase)*.6,half=thickness*(.45+.45*Math.max(0,t))*(.8+.17*Math.sin(x*.09+phase))/2;ctx.lineTo(x0+x,mid+half)}ctx.closePath();ctx.fill()}
-        function draw(){frame=0;if(!ctx)return;const d=devicePixelRatio||1;canvas.width=Math.ceil(innerWidth*d);canvas.height=Math.ceil(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);caret.style.display='none';b.style.caretColor='';if(!b.clientWidth||!b.clientHeight||getComputedStyle(b).opacity==='0'||document.getElementById('fx-auth')?.open)return;layout();const e=getActiveEntry();ctx.save();ctx.beginPath();ctx.rect(rect.left,rect.top,rect.width,rect.height);ctx.clip();for(const m of validMarks(e))for(const r of boxes(m.start,m.end))stroke(r,m);ctx.restore();
-          if(prefs.caret&&document.activeElement===b&&!composing&&!reduce.matches&&b.selectionStart===b.selectionEnd){const rr=boxes(b.selectionStart,b.selectionStart)[0];if(rr&&rr.top>=rect.top&&rr.bottom<=rect.bottom+1){b.style.caretColor='transparent';caret.dataset.style=prefs.caret;Object.assign(caret.style,{display:'block',left:rr.left+'px',top:rr.top+'px',height:rr.height+'px'})}}
+        // A custom cursor is only a small accent below the browser's native
+        // caret. Never hide it, repaint a glyph or replace the user's text.
+        function draw(){
+          frame=0;
+          caret.style.display='none';
+          const entry=getActiveEntry(),marks=validMarks(entry);
+          const accent=prefs.caret && document.activeElement===b && !composing &&
+            !reduce.matches && b.selectionStart===b.selectionEnd && b.value.length<30000;
+          canvas.hidden=true;
+          if ((!marks.length && !accent) || !b.clientWidth || !b.clientHeight ||
+              document.querySelector('dialog[open]') || !el.settingsModal.classList.contains('hidden')) return;
+          layout();
+          if(ctx && marks.length){
+            const d=Math.min(devicePixelRatio||1,2);
+            const width=Math.ceil(rect.width*d),height=Math.ceil(rect.height*d);
+            if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height}
+            Object.assign(canvas.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
+            canvas.hidden=false;
+            ctx.setTransform(d,0,0,d,-rect.left*d,-rect.top*d);
+            ctx.clearRect(rect.left,rect.top,rect.width,rect.height);
+            for(const m of marks)for(const r of boxes(m.start,m.end)){
+              if(r.bottom>=rect.top && r.top<=rect.bottom)stroke(r,m);
+            }
+          }
+          if (accent) {
+            const r=boxes(b.selectionStart,b.selectionStart)[0];
+            if(r && r.top>=rect.top && r.bottom<=rect.bottom && r.left>=rect.left && r.left<=rect.right){
+              caret.dataset.style=prefs.caret;
+              Object.assign(caret.style,{display:'block',left:(r.left-2)+'px',top:(r.bottom-1)+'px'});
+            }
+          }
         }
         function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
         const menu=document.createElement('div');menu.id='fx-writing-menu';menu.hidden=true;menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Mark passage');menu.innerHTML='<strong>Mark passage</strong><div class="fx-pigments"></div><label>Pencil thickness <input type="range" min="1" max="6" step=".5" aria-label="Pencil thickness"></label><button class="fx-mark-action" data-act="mark">Graphite pencil</button><button class="fx-mark-action" data-act="quote">Save as quote</button><button class="fx-mark-action" data-act="reflection">Add reflection</button><button class="fx-mark-action" data-act="copy">Copy passage</button><button class="fx-mark-action" data-act="remove">Remove markings</button><button class="fx-mark-action" data-act="cancel">Cancel</button>';document.body.append(menu);
@@ -1836,7 +2027,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         menu.querySelector('input').oninput=e=>{prefs.thickness=+e.target.value;persist()};
         b.addEventListener('contextmenu',e=>{if(open(e.clientX,e.clientY))e.preventDefault()});
         b.addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='F10'&&open(b.getBoundingClientRect().left+20,b.getBoundingClientRect().top+20))e.preventDefault()});
-        const markBtn=document.createElement('button');markBtn.type='button';markBtn.className='text-flwr-muted text-xs';markBtn.textContent='Mark passage';el.focusModeBtn.before(markBtn);markBtn.onpointerdown=e=>e.preventDefault();markBtn.onclick=()=>{if(!open(markBtn.getBoundingClientRect().left,markBtn.getBoundingClientRect().top-220))showToast('Select a passage first')};
+        const markBtn=document.createElement('button');markBtn.id='mark-passage';markBtn.type='button';markBtn.className='text-flwr-muted text-xs';markBtn.textContent='Mark passage';el.focusModeBtn.before(markBtn);markBtn.onpointerdown=e=>e.preventDefault();markBtn.onclick=()=>{if(!open(markBtn.getBoundingClientRect().left,markBtn.getBoundingClientRect().top-220))showToast('Select a passage first')};
         menu.addEventListener('click',async ev=>{const action=ev.target.dataset.act;if(!action)return;const s=selection,e=getActiveEntry();if(action==='cancel'||!s||!e||e.id!==s.id||e.content.slice(s.start,s.end)!==s.text){close();return}
           if(action==='copy'){try{await navigator.clipboard.writeText(s.text);showToast('Passage copied')}catch{showToast('Could not copy passage')};close();return}
           if(state.storageReadFailed){close();showToast('Storage unavailable');return}
@@ -1850,26 +2041,49 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           let old=before.value,now=b.value,p=0,q=0;while(p<old.length&&p<now.length&&old[p]===now[p])p++;while(q<old.length-p&&q<now.length-p&&old[old.length-1-q]===now[now.length-1-q])q++;const end=old.length-q,delta=now.length-old.length;
           e.marks=e.marks.flatMap(m=>{if(!m||!Number.isInteger(m.start)||!Number.isInteger(m.end))return[];let n=m.end<=p?m:m.start>=end?{...m,start:m.start+delta,end:m.end+delta}:null;return n&&now.slice(n.start,n.end)===n.text?[n]:[]})
         }else if(e&&Array.isArray(e.marks))e.marks=validMarks(e);before=null;close();schedule();
-        if(!composing&&!reduce.matches&&!prefs.typing&&ev.inputType==='insertText'&&ev.data&&ev.data.length<=4){layout();const rr=boxes(Math.max(0,b.selectionStart-ev.data.length),b.selectionStart)[0];if(rr&&rr.top>=rect.top&&rr.bottom<=rect.bottom+1){const g=document.createElement('span');g.className='fx-glyph';g.textContent=ev.data;Object.assign(g.style,{left:rr.left+'px',top:rr.top+'px',font:style.font,lineHeight:style.lineHeight,color:style.color,'--speed':prefs.speed+'ms'});document.body.append(g);g.addEventListener('animationend',()=>g.remove(),{once:true});setTimeout(()=>g.remove(),prefs.speed+100)}}});
-        ['scroll','focus','blur','click','keyup','select','flwr:layoutchange'].forEach(n=>b.addEventListener(n,schedule));document.addEventListener('selectionchange',schedule);window.addEventListener('resize',schedule);document.addEventListener('scroll',schedule,true);new ResizeObserver(schedule).observe(b);new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});new MutationObserver(()=>{if(b.style.opacity!=='0')schedule()}).observe(document.getElementById('fm-text-overlay'),{attributes:true,attributeFilter:['hidden']});
-        const old=renderEditor;renderEditor=function(){old();close();schedule()};schedule()
+        });
+        let ink;
+        const stopInk=()=>{ink?.cancel();ink=null};
+        b.addEventListener('input',ev=>{
+          if (composing || ev.isComposing || reduce.matches || prefs.typing ||
+              ev.inputType!=='insertText' || !ev.data || !el.saveDot.animate) return;
+          if(ink?.playState==='running')return;
+          ink=el.saveDot.animate([{boxShadow:'0 0 0 0 var(--fm-soft)'},{boxShadow:'0 0 0 6px transparent'}],
+            {duration:prefs.speed,easing:'ease-out'});
+        });
+        b.addEventListener('blur',stopInk);
+        reduce.addEventListener('change',()=>{stopInk();schedule()});
+        for(const name of ['scroll','focus','blur','click','select','flwr:layoutchange'])b.addEventListener(name,schedule);
+        document.addEventListener('selectionchange',()=>{if(prefs.caret)schedule()});
+        window.addEventListener('resize',schedule);
+        document.addEventListener('scroll',schedule,true);
+        document.fonts?.ready.then(schedule);
+        new ResizeObserver(schedule).observe(b);
+        const changed=new MutationObserver(schedule);
+        for(const element of [document.documentElement,el.settingsModal,document.body]) changed.observe(element,{attributes:true,attributeFilter:['class']});
+        document.addEventListener('close',schedule,true);
+        const old=renderEditor;renderEditor=function(){stopInk();old();close();schedule()};schedule()
       }
 
 
       function installLocalWelcome(){
-        const dialog=document.createElement('dialog');dialog.id='fx-auth';dialog.setAttribute('aria-label','Welcome to flwr');document.body.append(dialog);
-        // Public-facing quotation publication rights remain to be cleared. Short excerpts only, with source links.
+        const dialog=document.createElement('dialog');dialog.id='fx-auth';dialog.autofocus=true;dialog.setAttribute('aria-label','Welcome to flwr');document.body.append(dialog);
+        // Original practice passages. Marking a sample never changes journal data.
         const passages=[
-          {text:'that mirror which reflects your thoughts and feelings without any distortion.',author:'J. Krishnamurti',source:'Ojai · 11 June 1944',url:'https://kfoundation.org/transcript/public-talk-5-ojai-california-11-june-1944/',mark:[1,5,6,7]},
-          {text:'a blank page has much more in it than any written page can ever have.',author:'Osho',source:'The Search · Chapter 7',url:'https://oshoworld.com/the-search-07',mark:[1,2,10,11]}
+          {text:'The kettle clicked off. For once, I let the tea steep and watched the rain.',mark:[8,9,10,13,14]},
+          {text:'I took the long way home today. The jacaranda at the corner was in bloom.',mark:[2,3,4,5,13,14]}
         ];
         const palette=[['#444841','#987653','#718466','#617397','#886b98','#bc7e89'],['#d8dcd5','#d5af8d','#afc77f','#a4b9ed','#cba2df','#e7a1bc']],names=['Graphite','Sepia','Moss','Indigo','Plum','Dusty Rose'];
-        let index=0,pigment=2,profile='',creating=false,drag=false,seen=new Set(),marks=passages.map(()=>new Map()),sessionOpen=false;
+        let index=0,pigment=2,profile='',drag=false,seen=new Set(),marks=passages.map(()=>new Map()),sessionOpen=false;
         try{profile=localStorage.getItem('flwr_local_profile_v1')||'';sessionOpen=sessionStorage.getItem('flwr_local_session_v1')==='open'}catch{}
         const color=i=>palette[Number(document.documentElement.classList.contains('fm-night'))][i];
         const signout=document.createElement('button');signout.type='button';signout.className='fx-signout';signout.textContent='Close journal';el.settingsBtn.before(signout);
         const mobileExit=document.createElement('button');mobileExit.type='button';mobileExit.className='fx-signout';mobileExit.textContent='Close journal';mobileExit.title='Return to welcome screen';el.moreDropdown.append(mobileExit);
-        function closeJournal(){if(!commitEntries()){showToast('Journal is not saved. Export a backup before closing.');return}el.moreDropdown.classList.add('hidden');try{sessionStorage.removeItem('flwr_local_session_v1')}catch{}sessionOpen=false;show(true)}
+        function closeJournal(){if(!commitEntries()){showToast('Journal is not saved. Export a backup before closing.');return}el.moreDropdown.classList.add('hidden');try{sessionStorage.removeItem('flwr_local_session_v1')}catch{}sessionOpen=false;
+          document.dispatchEvent(new Event('flwr:close-journal'));
+          closeMobileDrawer();
+          if(state.focusMode)toggleFocusMode();
+          show()}
         signout.onclick=mobileExit.onclick=closeJournal;
         const $=id=>dialog.querySelector('#'+id);
 
@@ -1887,32 +2101,113 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           function next(n){if(token!==pencilEpoch||page!==index||!dialog.open||!$('fx-quote')||manual.has(page))return;if(n===seq.length){done.add(page);stroke=null;redraw();return}const ids=seq[n],pig=0,len=runs(ids,pig).reduce((s,r)=>s+r.end-r.x,0),duration=Math.max(520,Math.min(1500,len*5.5)),t0=performance.now();stroke={ids,pig,progress:0};function finish(){ids.forEach(i=>marks[page].set(i,pig));stroke=null;sync();redraw();pencilTimer=setTimeout(()=>next(n+1),440)}if(reduce.matches){finish();return}function step(t){if(token!==pencilEpoch||!dialog.open||!$('fx-quote'))return;const p=Math.min(1,(t-t0)/duration);stroke.progress=p+.028*Math.sin(p*2*Math.PI);redraw();if(p<1)pencilFrame=requestAnimationFrame(step);else finish()}pencilFrame=requestAnimationFrame(step)}
           next(0)
         }
-        function paint(){stopPencil();watch?.disconnect();const p=passages[index],q=$('fx-quote');if(!q)return;drag=false;seen.clear();$('fx-theme').textContent=document.documentElement.classList.contains('fm-night')?'☼ Japanese Ink':'☾ Moonstone';q.replaceChildren();q.style.animation='none';void q.offsetWidth;q.style.animation='';$('fx-author').textContent='— '+p.author;const source=$('fx-source');source.textContent=p.source+' ↗';source.href=p.url;$('fx-index').textContent='0'+(index+1)+' / 02';
+        function paint(){
+          stopPencil();watch?.disconnect();
+          const p=passages[index],q=$('fx-quote');if(!q)return;
+          drag=false;seen.clear();
+          $('fx-theme').setAttribute('aria-label',document.documentElement.classList.contains('fm-night')?'Switch to light mode':'Switch to dark mode');
+          q.replaceChildren();
+          $('fx-index').textContent='0'+(index+1)+' / 02';
           p.text.split(' ').forEach((t,i)=>{const w=document.createElement('span');w.className='fx-auth-word';w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-label','Underline '+t);w.textContent=t;q.append(w,document.createTextNode(' '));function mark(toggle){manual.add(index);stopPencil();words().forEach(v=>v.style.transform='none');const m=marks[index];if(toggle&&m.get(i)===pigment)m.delete(i);else m.set(i,pigment);sync();redraw()}w.onpointerdown=e=>{if(e.button!==0)return;drag=true;seen.clear();seen.add(i);mark(true)};w.onpointerenter=()=>{if(drag&&!seen.has(i)){seen.add(i);mark(false)}};w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mark(true)}}});
           const cv=document.createElement('canvas');cv.className='fx-auth-pencil';cv.setAttribute('aria-hidden','true');q.append(cv);sync();
-          q.onpointermove=e=>{if(drag||stroke||reduce.matches)return;words().forEach(w=>{if(w.classList.contains('marked'))return;const r=w.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,f=Math.max(0,1-Math.hypot(dx,dy)/90);w.style.transform='translate('+dx*f*.14+'px,'+dy*f*.14+'px) scale('+(1+f*.035)+')'})};q.onpointerleave=()=>words().forEach(w=>w.style.transform='none');
+
           const colors=$('fx-colors');colors.replaceChildren();names.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',String(i===pigment));b.style.background=color(i);b.onclick=()=>{pigment=i;[...colors.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)))};colors.append(b)});watch=new ResizeObserver(redraw);watch.observe(q);document.fonts?.ready.then(()=>{if(q.isConnected)redraw()});requestAnimationFrame(redraw);schedule()
         }
-        function enter(){stopPencil();watch?.disconnect();try{sessionStorage.setItem('flwr_local_session_v1','open')}catch{}sessionOpen=true;if(dialog.open)dialog.close();renderEntriesList();renderEditor();renderGarden();requestAnimationFrame(()=>{if(!el.editorTitle.disabled&&el.editorTitle.getClientRects().length)el.editorTitle.focus({preventScroll:true});else if(el.newEntryBtn.getClientRects().length)el.newEntryBtn.focus({preventScroll:true})})}
-        function welcome(){stopPencil();watch?.disconnect();dialog.innerHTML='<div class="fx-auth-bloom"><div class="fx-auth-page">f.</div><h1 id="fx-greeting"></h1><p class="fx-auth-info">Your words. Your space. Your own pace.</p><button class="fx-auth-primary" id="fx-open">Open journal <span>→</span></button></div>';$('fx-greeting').textContent=profile?'A page for you, '+profile+'.':'Your first page awaits.';$('fx-open').onclick=enter;dialog.scrollTop=0;$('fx-open').focus({preventScroll:true})}
-        function form(){dialog.innerHTML='<div class="fx-auth-grid"><section class="fx-auth-left"><div><div class="fx-auth-brand">flwr.</div><div class="fx-auth-small">A SPACE FOR WORDS</div></div><div class="fx-auth-form"><h1 id="fx-heading"></h1><p>A little more of yourself, on paper.</p><label id="fx-name-field" hidden>Your name<input id="fx-name" maxlength="60" autocomplete="given-name" placeholder="Your name"></label><button class="fx-auth-primary" id="fx-enter">Open your journal <span>→</span></button><button class="fx-auth-secondary" id="fx-guest">Continue as guest</button><button class="fx-auth-link" id="fx-create"></button><div class="fx-auth-info">Local journal only. No account authentication, password protection or cloud sync. Anyone with access to this browser may access these entries.</div></div><div class="fx-auth-info">Write. Observe. Understand.</div></section><section class="fx-auth-right"><header><span>BETWEEN THE LINES</span><button class="fx-auth-theme" id="fx-theme">Change theme</button></header><div class="fx-auth-quote" id="fx-quote"></div><div><div class="fx-auth-author" id="fx-author"></div><a id="fx-source" class="fx-auth-source" target="_blank" rel="noopener noreferrer"></a></div><div class="fx-auth-colors" id="fx-colors"></div><div class="fx-auth-info">Watch the pencil, or leave a mark of your own. <button type="button" id="fx-replay-pencil" class="fx-pencil-replay">Replay stroke</button></div><footer><span id="fx-index"></span><div class="fx-auth-nav"><button id="fx-prev" aria-label="Previous passage">←</button><button id="fx-next" aria-label="Next passage">→</button></div></footer></section></div>';
-          function mode(){ $('fx-heading').textContent=creating?'Begin anywhere.':profile?'Welcome back, '+profile+'.':'Welcome to flwr.';$('fx-name-field').hidden=!creating;$('fx-enter').firstChild.textContent=creating?'Create local profile ':'Open your journal ';$('fx-create').textContent=creating?'Return to welcome':'Personalize this device'}
-          $('fx-create').onclick=()=>{creating=!creating;mode();if(creating)$('fx-name').focus()};$('fx-enter').onclick=()=>{if(creating){let n=$('fx-name').value.trim();if(!n){$('fx-name').setCustomValidity('Please enter a name.');$('fx-name').reportValidity();$('fx-name').focus();return}try{localStorage.setItem('flwr_local_profile_v1',n)}catch{$('fx-name').setCustomValidity('This browser could not save your profile. You can still continue as a guest.');$('fx-name').reportValidity();return}profile=n;welcome()}else enter()};$('fx-name').addEventListener('input',()=> $('fx-name').setCustomValidity(''));$('fx-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('fx-enter').click()}});$('fx-guest').onclick=enter;$('fx-theme').onclick=()=>{document.getElementById('fm-dark').click();paint()};$('fx-prev').onclick=()=>{index=(index+passages.length-1)%passages.length;paint()};$('fx-next').onclick=()=>{index=(index+1)%passages.length;paint()};$('fx-replay-pencil').onclick=()=>{stopPencil();marks[index].clear();done.delete(index);manual.delete(index);sync();redraw();schedule(350)};mode();paint()
+        function enter(destination='journal'){
+          stopPencil(); watch?.disconnect();
+          try{sessionStorage.setItem('flwr_local_session_v1','open')}catch{}
+          sessionOpen=true;
+          if(dialog.open)dialog.close();
+          dialog.replaceChildren();
+          resetFilters();
+          if(destination==='resume'){
+            try{
+              const id=sessionStorage.getItem('flwr_active_page_v1');
+              if(state.entries.some(e=>e.id===id)) state.activeId=id;
+            }catch{}
+          }
+          renderEntriesList();renderEditor();renderGarden();
+          if(destination==='library'){
+            document.getElementById('paper-portal-launch')?.click();
+            return;
+          }
+          if(destination==='settings'){el.settingsBtn.click();return}
+          if(destination==='resume'){
+          if(state.entries.length && innerWidth<768 && !state.storageReadFailed){
+            try{
+              const id=sessionStorage.getItem('flwr_active_page_v1');
+              const card=[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===id);
+              if(card)card.click();
+            }catch{}
+          }
+          return;
         }
-        function show(farewell=false){stopPencil();watch?.disconnect();creating=false;if(!farewell){form();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;return}dialog.innerHTML='<div class="fx-auth-bloom"><div class="fx-auth-page">f.</div><h1>Until the next page.</h1><p class="fx-auth-info">Your journal remains on this device.</p><button class="fx-auth-primary" id="fx-return">Return to welcome <span>→</span></button></div>';$('fx-return').onclick=()=>{form();dialog.scrollTop=0;$('fx-enter').focus({preventScroll:true})};if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('fx-return').focus({preventScroll:true})}
-        dialog.addEventListener('cancel',e=>e.preventDefault());dialog.addEventListener('input',()=>{if(!stroke)schedule()});dialog.addEventListener('pointerdown',()=>{if(!stroke)schedule()});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPencil();redraw()}else if(dialog.open)schedule()});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointercancel',()=>drag=false);if(!sessionOpen)show()
+          if(!state.entries.length && !state.storageReadFailed){
+            createNewEntry();
+            return;
+          }
+          if(innerWidth<768){
+            el.mobileListBtn.click();
+            el.mobileNewBtn.focus({preventScroll:true});
+          }else if(!el.editorBody.disabled)el.editorBody.focus({preventScroll:true});
+        }
+
+        function greeting(){
+          $('greeting').hidden=!profile;
+          $('greeting').textContent=profile ? 'Welcome back, '+profile : '';
+        }
+        function show(){
+          stopPencil();watch?.disconnect();
+          dialog.replaceChildren(document.getElementById('welcome-content').content.cloneNode(true));
+          $('fx-enter').querySelector('span').textContent=state.storageReadFailed?'Recover journal':state.entries.length?'Open journal':'Start writing';
+          $('open-library').hidden=!document.getElementById('paper-portal-launch');
+          $('fx-enter').onclick=$('bottom-start').onclick=()=>enter(state.storageReadFailed?'settings':'journal');
+          $('open-library').onclick=()=>enter('library');
+          $('cover-settings').onclick=()=>enter('settings');
+          $('cover-about').onclick=()=>{
+            $('features').focus({preventScroll:true});
+            $('features').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
+          };
+          $('cover-news').onclick=()=>document.getElementById('fx-release-log').showModal();
+          $('fx-name').value=profile;
+          $('personalise').onsubmit=e=>{
+            e.preventDefault();
+            const value=$('fx-name').value.trim();
+            try{
+              if(value)localStorage.setItem('flwr_local_profile_v1',value);
+              else localStorage.removeItem('flwr_local_profile_v1');
+              profile=value;
+              greeting();
+              $('name-feedback').textContent=value?'Name saved.':'Name removed.';
+            }catch{$('name-feedback').textContent='Could not save on this device.'}
+          };
+          $('fx-theme').onclick=()=>{document.getElementById('fm-dark').click();paint()};
+          $('fx-prev').onclick=()=>{index=(index+passages.length-1)%passages.length;paint()};
+          $('fx-next').onclick=()=>{index=(index+1)%passages.length;paint()};
+          $('fx-replay-pencil').onclick=()=>{stopPencil();marks[index].clear();done.delete(index);manual.delete(index);sync();redraw();schedule(200)};
+          greeting();
+          if(!dialog.open)dialog.showModal();
+          dialog.scrollTop=0;
+          paint();
+        }
+        dialog.addEventListener('cancel',e=>e.preventDefault());
+        document.addEventListener('visibilitychange',()=>{
+          if(document.hidden){stopPencil();redraw()}else if(dialog.open)schedule()
+        });
+        window.addEventListener('pointerup',()=>drag=false);
+        window.addEventListener('pointercancel',()=>drag=false);
+        if(sessionOpen)enter('resume');else show();
       }
 
-
       function installReleaseLog(){
-        const releases=[{"version":"0.2.0","date":"2026-12-10","title":"Between the Lines","items":["Japanese Ink and Moonstone palettes, new typography and brand options.","Fourteen entry aesthetics, six panel transitions and four opening text reveals.","Pinned entries, hover actions, Markdown export and undoable deletion.","Coloured graphite annotations, Living Ink typing and custom carets.","Typography-only welcome experience with timed pencil strokes and local profiles.","Entry editor, reordering and responsive welcome-screen fixes."],"note":"Public beta. Journals are stored in this browser; local profiles are not authenticated accounts. Export a JSON backup before clearing browser data."},{"version":"0.1.0","date":"2026-12-08","title":"The beginning","items":["Original local-first journal with search, favourites, focus mode and backup/restore.","Initial Cloudflare Pages deployment."],"note":"Initial version label assigned retrospectively."}];
+        const releases=[{"version": "0.3.0", "date": "2026-12-19", "title": "A clearer page", "items": ["Write without overlapping letters. The save indicator carries the Living Ink animation.", "Begin with a blank page, or add examples from Settings without replacing your journal.", "Long titles wrap, Enter moves to the page, and mobile focus mode gives you more space.", "Open a PDF beside your journal and bring selected passages into your writing.", "Export your entries and PDF library together in a full backup."], "note": "Stored in this browser only. Download a backup before clearing site data."},{"version":"0.2.0","date":"2026-12-10","title":"Between the Lines","items":["Japanese Ink and Moonstone palettes, new typography and brand options.","Fourteen entry aesthetics, six panel transitions and four opening text reveals.","Pinned entries, hover actions, Markdown export and undoable deletion.","Coloured graphite annotations, Living Ink typing and custom carets.","Typography-only welcome experience with timed pencil strokes and local profiles.","Entry editor, reordering and responsive welcome-screen fixes."],"note":"Public beta. Journals are stored in this browser; local profiles are not authenticated accounts. Export a JSON backup before clearing browser data."},{"version":"0.1.0","date":"2026-12-08","title":"The beginning","items":["Original local-first journal with search, favourites, focus mode and backup/restore.","Initial Cloudflare Pages deployment."],"note":"Initial version label assigned retrospectively."}];
         const log=document.createElement('dialog');log.id='fx-release-log';log.setAttribute('aria-labelledby','fx-release-title');
         const close=document.createElement('button');close.type='button';close.className='fx-release-close';close.textContent='×';close.setAttribute('aria-label','Close update log');close.onclick=()=>log.close();log.append(close);
         const h=document.createElement('h2');h.id='fx-release-title';h.textContent='Little by little.';log.append(h);
         const sub=document.createElement('p');sub.textContent='FLWR / UPDATE LOG';log.append(sub);
         for(const release of releases){const article=document.createElement('article'),meta=document.createElement('small'),title=document.createElement('h3'),ul=document.createElement('ul'),note=document.createElement('p');meta.textContent='v'+release.version+' · '+release.date;title.textContent=release.title;for(const item of release.items){const li=document.createElement('li');li.textContent=item;ul.append(li)}note.textContent=release.note;article.append(meta,title,ul,note);log.append(article)}
         const link=document.createElement('a');link.href='changelog.html';link.target='_blank';link.rel='noopener';link.textContent='Full release history ↗';log.append(link);document.body.append(log);
-        const button=document.createElement('button');button.type='button';button.className='fx-release-link';button.innerHTML='<span>What’s new</span><span>v0.2.0</span>';button.onclick=()=>log.showModal();el.settingsBtn.before(button);
+        const button=document.createElement('button');button.type='button';button.className='fx-release-link';button.innerHTML='<span>What’s new</span><span>v0.3.0</span>';button.onclick=()=>log.showModal();el.settingsBtn.before(button);
         const settingsLink=button.cloneNode(true);settingsLink.onclick=()=>log.showModal();document.getElementById('fm-settings').append(settingsLink);
       }
 
@@ -2052,7 +2347,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const p=b.selectionStart;
           const direct=e.data==='?';
           const inferred=e.data==null&&previous&&previous.type==='insertText'&&p===previous.start+1&&b.value===previous.value.slice(0,previous.start)+'?'+previous.value.slice(previous.end);
-          if((direct||inferred)&&p>=2&&b.value.slice(p-2,p)==='??'&&b.value[p-3]!=='?')open();
+          if((direct||inferred)&&p>=2&&b.value.slice(p-2,p)==='??'&&(!b.value[p-3] || /\s/.test(b.value[p-3])))open();
         });
         // Worker loads the public model only after the user explicitly agrees.
         function edgeWorker(){
@@ -2198,14 +2493,15 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const spacer=document.createElement('span');spacer.className='spacer';rail.append(spacer);
         railButton('Switch theme','<svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>',()=>document.getElementById('fm-dark')?.click());
         workspace.append(rail,divider);el.editorPane.before(workspace);el.entriesPane.append(index);el.editorPane.prepend(writingBar);el.editorPane.append(host);document.head.append(style);
-        const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
+        const base=new URL('./pdfjs-6.5.438/',document.baseURI).href;
+        const extras='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
         root.innerHTML='<style>'+
           ':host{font:16px "Crimson Pro",Georgia,serif;color:var(--fm-ink);background:var(--fm-bg)}*{box-sizing:border-box}[hidden]{display:none!important}button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:7px 9px}button:hover{color:var(--fm-accent)}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:1px solid var(--fm-accent);outline-offset:3px}'+
-          '.portal{height:100%;display:flex;flex-direction:column;animation:enter .55s cubic-bezier(.2,.8,.2,1)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,4vw,48px);flex-shrink:0;font:11px "DM Mono",monospace}header{border-bottom:1px solid var(--fm-line)}footer{border-top:1px solid var(--fm-line)}.brand{font:28px "Gilda Display",Georgia,serif;letter-spacing:-1px}.group{display:flex;align-items:center;gap:8px;min-width:0}.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}.main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:26px 18px;position:relative}.shelf{max-width:620px;margin:24px auto}.shelf h1{font:40px "Gilda Display",Georgia,serif;margin:0 0 12px}.shelf p{font:19px/1.5 "Crimson Pro",Georgia,serif;opacity:.7}.book{display:flex;width:100%;align-items:center;gap:18px;border-bottom:1px solid var(--fm-line);padding:16px 0;text-align:left}.cover{width:48px;height:65px;background:var(--fm-soft);border-left:3px solid var(--fm-accent);display:grid;place-items:center;flex-shrink:0;font:22px "Gilda Display",Georgia,serif}.bookname{overflow-wrap:anywhere;font:20px "Crimson Pro",Georgia,serif}.meta{font:10px/1.5 "DM Mono",monospace;opacity:.7}.page{position:relative;margin:0 auto;background:#fff;color:#282e2c;box-shadow:0 8px 28px #0002;isolation:isolate}.page canvas{display:block;width:100%;height:100%}.pencil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.textLayer{position:absolute;text-align:initial;inset:0;overflow:hidden;opacity:1;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:2;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}.textLayer :is(span,br){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}.textLayer > :not(.markedContent),.textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;--scale-x:1;--rotate:0deg;font-size:calc(var(--text-scale-factor)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}.textLayer .markedContent{display:contents}.textLayer::selection,.textLayer ::selection{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;background:#718d7050}.textLayer br::selection{background:transparent}.tools{position:fixed;z-index:5;display:flex;gap:3px;align-items:center;padding:4px 7px;background:var(--fm-bg);color:var(--fm-ink);border:1px solid var(--fm-line);border-radius:18px;box-shadow:0 5px 20px #0002;font:12px "DM Mono",monospace}.status{font:11px/1.5 "DM Mono",monospace;max-width:620px;margin:10px auto;color:var(--fm-ink);overflow-wrap:anywhere}.passage{padding:14px 0;border-bottom:1px solid var(--fm-line);font:19px/1.6 "Crimson Pro",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}.passage button{font:11px "DM Mono",monospace}.ai{flex-shrink:0;width:min(650px,calc(100% - 24px));margin:0 auto;padding:6px 0 8px;color:var(--fm-accent);font:13px/1.5 "DM Mono",monospace;border-top:1px solid var(--fm-line)}.ai .field{display:flex;gap:10px;border-bottom:1px solid var(--fm-line)}.ai input{flex:1;min-width:0;background:none;border:0;padding:5px 0;outline:0}.ai input:focus-visible{outline:0}.ai .answer{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ai .answer:empty{display:none}.ai[data-expanded="true"] .answer{display:block;overflow:visible;-webkit-line-clamp:unset}.ai-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ai-actions .meta{flex:1 1 100px;min-width:0;overflow-wrap:anywhere}.ai button{font:11px "DM Mono",monospace;padding:5px 6px}.ai [data-context]{padding:0 0 3px}.ai [data-expand]{text-decoration:underline;text-underline-offset:3px}.portal.ai-expanded{overflow-y:auto;overscroll-behavior:contain}.portal.ai-expanded .main{flex:1 0 auto;min-height:min(42vh,220px)}.focus .page{filter:none;opacity:1}.focus header{opacity:1}.selection-ink{fill:#8da77b;fill-opacity:.28;pointer-events:none}@keyframes enter{from{opacity:0;transform:perspective(900px) rotateY(-5deg) translateX(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}@media(max-width:600px){header,footer{padding:10px;gap:4px}.brand{font-size:22px}.name{max-width:30vw}.main{padding:15px 8px}.shelf h1{font-size:32px}.ai{font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}'+
+          '.portal{height:100%;display:flex;flex-direction:column;animation:enter .55s cubic-bezier(.2,.8,.2,1)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,4vw,48px);flex-shrink:0;font:11px "DM Mono",monospace}header{border-bottom:1px solid var(--fm-line)}footer{border-top:1px solid var(--fm-line)}.brand{font:28px "Gilda Display",Georgia,serif;letter-spacing:-1px}.group{display:flex;align-items:center;gap:8px;min-width:0}.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}.main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:26px 18px;position:relative}.shelf{max-width:620px;margin:24px auto}.shelf h1{font:40px "Gilda Display",Georgia,serif;margin:0 0 12px}.shelf p{font:19px/1.5 "Crimson Pro",Georgia,serif;opacity:.7}.book{display:flex;width:100%;align-items:center;gap:18px;border-bottom:1px solid var(--fm-line);padding:16px 0;text-align:left}.cover{width:48px;height:65px;background:var(--fm-soft);border-left:3px solid var(--fm-accent);display:grid;place-items:center;flex-shrink:0;font:22px "Gilda Display",Georgia,serif}.bookname{overflow-wrap:anywhere;font:20px "Crimson Pro",Georgia,serif}.meta{font:10px/1.5 "DM Mono",monospace;opacity:.7}.page{position:relative;margin:0 auto;background:#fff;color:#282e2c;box-shadow:0 8px 28px #0002;isolation:isolate}.page canvas{display:block;width:100%;height:100%}.pencil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.textLayer,.textLayer span{-webkit-user-select:text;user-select:text}.textLayer{position:absolute;text-align:initial;inset:0;overflow:hidden;opacity:1;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:2;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}.textLayer :is(span,br){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}.textLayer > :not(.markedContent),.textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;--scale-x:1;--rotate:0deg;font-size:calc(var(--text-scale-factor)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}.textLayer .markedContent{display:contents}.textLayer::selection,.textLayer ::selection{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;background:#718d7050}.textLayer br::selection{background:transparent}.tools{position:fixed;z-index:5;display:flex;gap:3px;align-items:center;padding:4px 7px;background:var(--fm-bg);color:var(--fm-ink);border:1px solid var(--fm-line);border-radius:18px;box-shadow:0 5px 20px #0002;font:12px "DM Mono",monospace}.status{font:11px/1.5 "DM Mono",monospace;max-width:620px;margin:10px auto;color:var(--fm-ink);overflow-wrap:anywhere}.passage{padding:14px 0;border-bottom:1px solid var(--fm-line);font:19px/1.6 "Crimson Pro",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}.passage button{font:11px "DM Mono",monospace}.ai{flex-shrink:0;width:min(650px,calc(100% - 24px));margin:0 auto;padding:6px 0 8px;color:var(--fm-accent);font:13px/1.5 "DM Mono",monospace;border-top:1px solid var(--fm-line)}.ai .field{display:flex;gap:10px;border-bottom:1px solid var(--fm-line)}.ai input{flex:1;min-width:0;background:none;border:0;padding:5px 0;outline:0}.ai input:focus-visible{outline:0}.ai .answer{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ai .answer:empty{display:none}.ai[data-expanded="true"] .answer{display:block;overflow:visible;-webkit-line-clamp:unset}.ai-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ai-actions .meta{flex:1 1 100px;min-width:0;overflow-wrap:anywhere}.ai button{font:11px "DM Mono",monospace;padding:5px 6px}.ai [data-context]{padding:0 0 3px}.ai [data-expand]{text-decoration:underline;text-underline-offset:3px}.portal.ai-expanded{overflow-y:auto;overscroll-behavior:contain}.portal.ai-expanded .main{flex:1 0 auto;min-height:min(42vh,220px)}.focus .page{filter:none;opacity:1}.focus header{opacity:1}.selection-ink{fill:#8da77b;fill-opacity:.28;pointer-events:none}@keyframes enter{from{opacity:0;transform:perspective(900px) rotateY(-5deg) translateX(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}@media(max-width:600px){header,footer{padding:10px;gap:4px}.brand{font-size:22px}.name{max-width:30vw}.main{padding:15px 8px}.shelf h1{font-size:32px}.ai{font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}'+
           '.portal{animation:none}.name{max-width:100%;font-size:11px}.page{animation:enter .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 8px 22px #0002}.shelf{margin:clamp(20px,7vh,60px) auto;max-width:500px}.shelf button{font:12px "DM Mono",monospace;color:var(--fm-accent);padding:8px 0}.mobile-library{display:none}@media(max-width:767px){.mobile-library{display:inline-block}}@media(prefers-reduced-motion:reduce){.page{animation:none}}'+
           '.portal{flex:1;min-height:0;min-width:0;width:100%}.main{padding:0 12px;overflow:auto;overflow-anchor:none;scrollbar-gutter:stable;min-width:0}.page-stack{display:flex;flex-direction:column;align-items:center;gap:18px;width:max-content;min-width:100%;padding:18px 0;box-sizing:border-box}.page{flex:none;margin:0 auto;animation:none;overflow:hidden}.page:not(.ready){background:#f9f8f4;display:grid;place-items:center}.page:not(.ready):before{content:attr(data-page-label);font:11px "DM Mono",monospace;color:#777}.page:not(.ready)>*{visibility:hidden}.page .pencil{overflow:hidden}.reader-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid var(--fm-line);font:11px "DM Mono",monospace;flex-shrink:0}.reader-controls button{padding:7px 8px}.page-input{width:4.3em;text-align:center;background:none;border:1px solid var(--fm-line);border-radius:5px;padding:5px;color:var(--fm-ink);font:11px "DM Mono",monospace}.status{position:sticky;bottom:0;background:var(--fm-bg);padding:0 8px;margin:0;z-index:4}.status:empty{display:none}.status:not(:empty){padding:6px 8px}.tools{z-index:55}footer{padding:7px 12px;flex-wrap:wrap}.name{max-width:100%;min-width:0}header{padding:10px 12px;gap:5px;flex-wrap:wrap}header>.group:first-child{flex:1 1 110px;min-width:0;overflow:hidden}header>.group:last-child{flex-shrink:0}header button{white-space:nowrap}footer>.group{flex:0 0 auto}footer>.meta{white-space:nowrap}footer [data-remove]{white-space:nowrap}.reader-controls>.group{flex-wrap:wrap}.night-paper .page{background:#26282a}.night-paper .page:not(.ready):before{color:#dedbd2}.night-paper .pencil{filter:brightness(1.6)}.reader-controls button[aria-pressed="true"]{color:var(--fm-accent);text-decoration:underline}.shelf{padding:0 12px}'+
-          '</style><div class="portal"><header><div class="group"><button data-library class="mobile-library" aria-label="Back to Library">← Library</button><span class="name" data-name></span></div><div class="group"><button data-duet hidden>Read &amp; Write</button><button data-back aria-label="Return to journal">← Journal</button></div></header><div class="reader-controls" data-controls hidden><div class="group"><button data-minus aria-label="Zoom out">−</button><span data-zoom>100%</span><button data-plus aria-label="Zoom in">+</button><button data-fit title="Fit page to width">Fit</button><button data-night aria-label="Toggle night reading" title="Night reading" aria-pressed="false">☾</button></div></div><main class="main" data-main><section class="shelf" data-shelf><h1>Things we read.</h1><p>A little space for the words that stay with you.</p><button data-empty-import>＋ Import a PDF</button></section><section class="shelf" data-collected hidden><h1>Between the lines.</h1><div data-items></div></section><div class="page-stack" data-stack hidden></div><div class="status" role="status" data-status></div></main><div class="tools" data-tools hidden><button data-pencil>✎ Pencil</button><button data-save>Save ↗</button><button data-journal>Journal ↗</button><button data-ask>??</button></div><section class="ai" data-ai hidden><div class="meta" data-context></div><div class="field"><input data-question aria-label="Ask about selected passage" placeholder="A little curiosity"><button data-send aria-label="Ask">↗</button><button data-dismiss aria-label="Close Ghost Ink">×</button></div><div class="answer" id="leaf-ai-answer" data-answer aria-live="polite"></div><div class="ai-actions"><div class="meta" data-ai-status role="status"></div><button type="button" data-expand aria-controls="leaf-ai-answer" aria-expanded="false" hidden>Expand answer</button><button data-consent hidden>Enable local AI</button><button data-keep hidden>Keep with passage ↗</button></div></section><footer><span class="meta">Local reading</span><div class="group"><button data-prev aria-label="Previous page">←</button><input class="page-input" data-jump aria-label="Page number" type="number" min="1" value="1"><span data-number>—</span><button data-next aria-label="Next page">→</button></div><button data-remove hidden>Remove PDF</button></footer><input data-file type="file" accept=".pdf,application/pdf" hidden></div>';
-        indexRoot.innerHTML='<style>:host{font:16px "Crimson Pro",Georgia,serif;color:var(--fm-ink);display:block}*{box-sizing:border-box}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible{outline:1px solid var(--fm-accent);outline-offset:2px}button:disabled{opacity:.4;cursor:default}.index{height:100%;min-height:0;display:flex;flex-direction:column}.head{padding:24px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.head h2{font:22px "Gilda Display",Georgia,serif;margin:0;color:var(--fm-ink)}.head button{font:20px "DM Mono",monospace;color:var(--fm-accent);padding:4px 7px}.meta{font:10px/1.5 "DM Mono",monospace;color:var(--fm-ink);opacity:.65}.sub{padding:0 20px 12px}.books{padding:2px 13px 20px;overflow:auto;flex:1;min-height:0}.book{width:100%;display:flex;align-items:center;gap:13px;text-align:left;border:1px solid transparent;border-radius:8px;padding:13px 9px;margin:3px 0;transition:background .25s,transform .3s}.book:hover{background:var(--fm-soft);transform:translateY(-1px)}.book.active{background:var(--fm-soft);border-color:var(--fm-line)}.cover{position:relative;width:32px;height:43px;background:#e3e3d6;box-shadow:2px 2px 0 #84917e;transform:rotate(-4deg);flex-shrink:0;padding:10px 6px}.cover:after{content:"";position:absolute;top:0;right:0;border-top:7px solid transparent;border-left:7px solid #b6c0af}.cover i{display:block;height:1px;background:#8c9985;margin:4px 0}.bookname{font:18px/1.2 "Crimson Pro",Georgia,serif;color:var(--fm-ink);overflow-wrap:anywhere;display:block}.desc{min-width:0;flex:1}.desc .meta{margin-top:6px;display:block}.empty{font:16px/1.5 "Crimson Pro",Georgia,serif;opacity:.7;margin:12px 8px}.bottom{border-top:1px solid var(--fm-line);padding:12px 20px}.bottom button{font:11px "DM Mono",monospace;color:var(--fm-accent);padding:5px 0}@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style><div class="index"><div class="head"><h2>Library</h2><button data-import aria-label="Import PDF" title="Import PDF">＋</button></div><div class="sub meta">YOUR COLLECTION</div><div class="books" data-books></div><div class="bottom"><button data-passages>Passages · 0</button></div></div>';
+          'header .group{min-width:0}header .group button{white-space:nowrap}.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}footer .group{min-width:0}button:disabled{cursor:default}.portal{container-type:inline-size}@container(max-width:480px){header,footer{padding:8px!important;gap:5px!important;flex-wrap:wrap}header .group{gap:4px!important}footer>.meta,header .name{display:none}.group button,footer button{padding:6px!important;min-height:35px}.tools{max-width:96%;flex-wrap:wrap}.main{padding:12px!important}}@media(max-width:767px){[data-library]{display:inline-flex!important}}</style><div class="portal"><header><div class="group"><button data-library class="mobile-library" aria-label="Back to Library">← Library</button><span class="name" data-name></span></div><div class="group"><button data-duet hidden>Read &amp; Write</button><button data-back aria-label="Return to journal">← Journal</button></div></header><div class="reader-controls" data-controls hidden><div class="group"><button data-minus aria-label="Zoom out">−</button><span data-zoom>100%</span><button data-plus aria-label="Zoom in">+</button><button data-fit title="Fit page to width">Fit</button><button data-night aria-label="Toggle night reading" title="Night reading" aria-pressed="false">☾</button></div></div><main class="main" data-main><section class="shelf" data-shelf><h1>Things we read.</h1><p>A little space for the words that stay with you.</p><button data-empty-import>＋ Import a PDF</button></section><section class="shelf" data-collected hidden><h1>Between the lines.</h1><div data-items></div></section><div class="page-stack" data-stack hidden></div><div class="status" role="status" data-status></div></main><div class="tools" data-tools hidden><button data-pencil>✎ Pencil</button><button data-save>Save ↗</button><button data-journal>Journal ↗</button><button data-ask>??</button></div><section class="ai" data-ai hidden><div class="meta" data-context></div><div class="field"><input data-question aria-label="Ask about selected passage" placeholder="A little curiosity"><button data-send aria-label="Ask">↗</button><button data-dismiss aria-label="Close Ghost Ink">×</button></div><div class="answer" id="leaf-ai-answer" data-answer aria-live="polite"></div><div class="ai-actions"><div class="meta" data-ai-status role="status"></div><button type="button" data-expand aria-controls="leaf-ai-answer" aria-expanded="false" hidden>Expand answer</button><button data-consent hidden>Enable local AI</button><button data-keep hidden>Keep with passage ↗</button></div></section><footer><span class="meta">Local reading</span><div class="group"><button data-prev aria-label="Previous page">←</button><input class="page-input" data-jump aria-label="Page number" type="number" min="1" value="1"><span data-number>—</span><button data-next aria-label="Next page">→</button></div><button data-remove hidden>Remove PDF</button></footer><input data-file type="file" accept=".pdf,application/pdf" hidden></div>';
+        indexRoot.innerHTML='<style>:host{font:16px "Crimson Pro",Georgia,serif;color:var(--fm-ink);display:block}*{box-sizing:border-box}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible{outline:1px solid var(--fm-accent);outline-offset:2px}button:disabled{opacity:.4;cursor:default}.index{height:100%;min-height:0;display:flex;flex-direction:column}.head{padding:24px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.head h2{font:22px "Gilda Display",Georgia,serif;margin:0;color:var(--fm-ink)}.head button{font:20px "DM Mono",monospace;color:var(--fm-accent);padding:4px 7px}.meta{font:10px/1.5 "DM Mono",monospace;color:var(--fm-ink);opacity:.65}.sub{padding:0 20px 12px}.books{padding:2px 13px 20px;overflow:auto;flex:1;min-height:0}.book{width:100%;display:flex;align-items:center;gap:13px;text-align:left;border:1px solid transparent;border-radius:8px;padding:13px 9px;margin:3px 0;transition:background .25s,transform .3s}.book:hover{background:var(--fm-soft);transform:translateY(-1px)}.book.active{background:var(--fm-soft);border-color:var(--fm-line)}.cover{position:relative;width:32px;height:43px;background:#e3e3d6;box-shadow:2px 2px 0 #84917e;transform:rotate(-4deg);flex-shrink:0;padding:10px 6px}.cover:after{content:"";position:absolute;top:0;right:0;border-top:7px solid transparent;border-left:7px solid #b6c0af}.cover i{display:block;height:1px;background:#8c9985;margin:4px 0}.bookname{font:18px/1.2 "Crimson Pro",Georgia,serif;color:var(--fm-ink);overflow-wrap:anywhere;display:block}.desc{min-width:0;flex:1}.desc .meta{margin-top:6px;display:block}.empty{font:16px/1.5 "Crimson Pro",Georgia,serif;opacity:.7;margin:12px 8px}.bottom{border-top:1px solid var(--fm-line);padding:12px 20px}.bottom button{font:11px "DM Mono",monospace;color:var(--fm-accent);padding:5px 0}@media(prefers-reduced-motion:reduce){*{transition:none!important}}[data-index-status]{display:none;padding:8px 20px;overflow-wrap:anywhere}@media(max-width:767px){[data-index-status]:not(:empty){display:block}.head button,.bottom button{min-width:44px;min-height:44px}}.head button{flex-shrink:0}.head h2{margin:0}.index .books .empty{line-height:1.5}.index .bookname{overflow-wrap:anywhere}</style><div class="index"><div class="head"><h2>Library</h2><button data-import aria-label="Import PDF" title="Import PDF">＋</button></div><div class="sub meta">YOUR COLLECTION</div><div class="meta" data-index-status role="status"></div><div class="books" data-books></div><div class="bottom"><button data-passages>Passages · 0</button></div></div>';
         const q=x=>root.querySelector(x)||indexRoot.querySelector(x),main=q('[data-main]'),stack=q('[data-stack]'),tools=q('[data-tools]'),ai=q('[data-ai]');
         const entryPicker=writingBar.querySelector('select');
         const nav=document.querySelector('#left-sidebar nav'),launch=document.createElement('button');launch.type='button';launch.id='paper-portal-launch';launch.className='w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[13.5px] font-normal text-flwr-body hover:bg-black/[0.04] transition text-left';
@@ -2213,7 +2509,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         let dbPromise=null,pdfModule=null,pdf=null,task=null,renderTask=null,textTask=null,book=null,view='shelf',busy=false,generation=0,selected=null,resizeTimer=0,active=false,started=false;
         let duet=false,mobileWrite=false,split=60,zoom=100,slots=[],renderQueue=Promise.resolve(),scrollTimer=0,progressTimer=0,scrollLock=false,scaleWidth=0,scrollEpoch=0,bookWrites=Promise.resolve();
         let modelWorker=null,modelEpoch=0,modelBusy=false,consented=false,modelTimer=0,aiSelection=null,aiResult='',pendingPrompt='';
-        const status=t=>q('[data-status]').textContent=t;
+        const status=t=>{
+          q('[data-status]').textContent=t;
+          q('[data-index-status]').textContent=t;
+        };
         const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
         function database(){
           if(dbPromise)return dbPromise;
@@ -2295,6 +2594,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const jump=q('[data-jump]');jump.disabled=busy||!reading;jump.max=reading?pdf.numPages:1;if(root.activeElement!==jump)jump.value=reading?book.page:1;
           q('[data-controls]').hidden=!reading;q('[data-duet]').hidden=!reading;q('[data-duet]').textContent=duet?(innerWidth<768?'Write ↗':'Read only'):'Read & Write';q('[data-plus]').disabled=busy||!reading||zoom>=200;q('[data-minus]').disabled=busy||!reading||zoom<=50;q('[data-fit]').disabled=busy||!reading;q('[data-night]').disabled=busy||!reading;q('[data-zoom]').textContent=zoom+'%';
           q('[data-remove]').hidden=!reading;
+          q('[data-jump]').parentElement.hidden=!reading;
           q('[data-name]').textContent=reading?book.name:(view==='passages'?'Between the lines.':'Library');
           indexRoot.querySelectorAll('.book').forEach(b=>b.classList.toggle('active',reading&&b.dataset.bookId===book.id));
         }
@@ -2320,10 +2620,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         function toggleDuet(){
           if(!active||view!=='reader'||busy)return;
           if(duet&&innerWidth<768){mobileWrite=true;syncLayout();refreshEntriesPicker();return}
-          duet=!duet;mobileWrite=false;syncLayout();if(duet){refreshEntriesPicker();renderEditor()}scheduleResize();updateNav();
+          duet=!duet;mobileWrite=duet&&innerWidth<768;syncLayout();if(duet){if(!getActiveEntry())createNewEntry();refreshEntriesPicker();renderEditor();updateNavHighlight('library')}scheduleResize();updateNav();
         }
         q('[data-duet]').onclick=toggleDuet;
-        function boundedSplit(value){return Math.min(75,Math.max(25,Number.isFinite(value)?value:60))}
+        function boundedSplit(value){
+          const w = Math.max(1,document.getElementById('app-shell').clientWidth - 52);
+          const min = Math.min(50,Math.max(25,33000/w));
+          return Math.min(100-min,Math.max(min,Number.isFinite(value)?value:60));
+        }
         function splitWidth(value){const fraction=boundedSplit(value)/100;return 'calc('+(fraction*100)+'% + '+(52*(1-fraction))+'px)'}
         function setSplit(value){split=boundedSplit(value);document.body.style.setProperty('--leaf-width',splitWidth(split));divider.setAttribute('aria-valuenow',String(Math.round(split)))}
         divider.setAttribute('aria-valuemin','25');divider.setAttribute('aria-valuemax','75');setSplit(split);
@@ -2344,13 +2648,13 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           await clearStack();try{await bookWrites}catch{}if(task){const t=task;task=null;pdf=null;try{await t.destroy()}catch{}}}
         async function loadPDF(blob){
           const lib=await getPDF(),data=new Uint8Array(await blob.arrayBuffer());
-          task=lib.getDocument({data,isEvalSupported:false,enableXfa:false,cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/',wasmUrl:base+'wasm/'});
+          task=lib.getDocument({data,isEvalSupported:false,enableXfa:false,cMapUrl:extras+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/',wasmUrl:extras+'wasm/'});
           task.onPassword=()=>{status('Password-protected PDFs are not supported in this version.');task?.destroy().catch(()=>{})};
           return task.promise;
         }
         async function refreshBooks(){
           const books=await allBooks(),list=q('[data-books]');list.replaceChildren();
-          if(!books.length){const p=document.createElement('p');p.className='empty';p.textContent='Import a PDF to begin.';list.append(p)}
+          if(!books.length){const p=document.createElement('p');p.className='empty';p.textContent='Use + to open a PDF up to 60 MB. It stays in this browser.';list.append(p)}
           let count=0;
           for(const item of books.sort((a,b)=>b.updated-a.updated)){
             count+=(item.marks||[]).filter(m=>m.saved).length;
@@ -2370,7 +2674,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           catch(e){await releasePDF();book=null;setView('shelf');reportError(e)}finally{setBusy(false)}
         }
         async function importFile(file){
-          if(!file||busy)return;if(file.size>60*1024*1024){status('Please choose a PDF smaller than 60 MB.');return}
+          if(!file||busy)return;if(file.size>60*1024*1024){status('Choose a PDF up to 60 MB.');return}
           setBusy(true);clearSelection();closeAI();status('Opening PDF…');
           try{const signature=new TextDecoder().decode(await file.slice(0,1024).arrayBuffer());if(!signature.includes('%PDF-'))throw new Error('This file is not a valid PDF');
             await flushPosition();await releasePDF();pdf=await loadPDF(file);
@@ -2471,7 +2775,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
               const slot=slots[number-1];if(!slot||token!==generation)continue;
               try{await renderSlot(slot,token)}catch(e){if(token!==generation)return;slot.failed=true;slot.node.dataset.pageLabel='Page '+slot.n+' · unable to render';slot.node.replaceChildren();slot.node.classList.remove('ready');slot.ready=false;if(number===target)reportError(e);else console.warn('PDF page:',e)}
             }
-            if(token===generation&&book?.page===target){const slot=slots[target-1];if(slot?.ready&&!slot.hasText)status('This page has no selectable text. Scanned PDFs need OCR.');}
+            if(token===generation&&book?.page===target){const slot=slots[target-1];if(slot?.ready){
+                if(!slot.hasText)status('This page has no selectable text. Scanned PDFs need OCR.');
+                else if(/^(Opening |This page has no)/.test(q('[data-status]').textContent))status('');
+              }}
           };
           renderQueue=renderQueue.catch(()=>{}).then(run);return renderQueue;
         }
@@ -2654,7 +2961,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(state.storageReadFailed){status('Journal storage is unavailable. The passage is still collected in Library.');return}
           if(!getActiveEntry())createNewEntry();
           const entry=getActiveEntry();if(!entry){status('Create a journal entry first.');return}
-          const note='\n\n'+selection.text+'\n— '+source+' · Page '+selection.page+'\n';
+          const note=(entry.content.trim()?'\n\n':'')+selection.text+'\n— '+source+' · Page '+selection.page+'\n';
           el.editorBody.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,inputType:'insertText',data:note}));
           el.editorBody.value=entry.content+note;el.editorBody.setSelectionRange(el.editorBody.value.length,el.editorBody.value.length);
           el.editorBody.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:note}));
@@ -2675,7 +2982,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           // A pending import may finish safely out of sight; it never changes journal entries.
         }
         q('[data-back]').onclick=exit;
-        for(const button of [...el.navItems,el.newEntryBtn,el.mobileNewBtn,document.getElementById('brand-reset')])button?.addEventListener('click',exit,true);
+        for(const button of [...el.navItems,el.newEntryBtn,el.mobileNewBtn,el.mobileListBtn,document.getElementById('fm-seed'),document.getElementById('brand-reset')])button?.addEventListener('click',exit,true);
         function scheduleResize(){
           clearTimeout(resizeTimer);resizeTimer=setTimeout(async()=>{
             if(!active||view!=='reader'||!pdf||main.clientWidth<100)return;
@@ -2684,6 +2991,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             setBusy(true);try{await renderPage()}catch(e){reportError(e)}finally{setBusy(false)}
           },180)
         }
+        document.addEventListener('flwr:close-journal',exit);
         launch.onclick=()=>{
           closeMobileDrawer();
           if(active){if(view!=='shelf'&&!busy)showShelf();return}
@@ -2696,7 +3004,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         main.addEventListener('scroll',scrollChanged,{passive:true});
         window.addEventListener('pagehide',()=>{if(book&&pdf)flushPosition().catch(console.warn)});
         if(typeof ResizeObserver==='function'){let previousWidth=0;new ResizeObserver(()=>{const w=main.clientWidth;if(w>0&&Math.abs(w-previousWidth)>10){previousWidth=w;if(active&&view==='reader')scheduleResize()}}).observe(main)}
-        window.addEventListener('resize',scheduleResize);
+        window.addEventListener('resize',()=>{ if(active){syncLayout();updateNav()}scheduleResize() });
         updateNav();
       }
 
@@ -2707,9 +3015,6 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       bindEvents();
       installWritingDetails();
       const portalAIWorker=installGhostInk();
-      renderGarden();
-      renderEntriesList();
-      renderEditor();
       // A reader initialization failure must not prevent the journal from loading.
       try{installPaperPortal(portalAIWorker)}catch(error){
         document.getElementById('paper-portal')?.remove();

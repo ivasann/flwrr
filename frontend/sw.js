@@ -1,50 +1,69 @@
-/* flwr offline shell. Only public static resources are cached. */
+/* Only cache the public UI and reader code. No journal, PDF, auth, API, or
+   arbitrary query-string response is written to Cache Storage. */
 "use strict";
-const CACHE="flwr-shell-v1";
-const BASE=new URL(self.registration.scope);
-const LOCAL=["index.html","manifest.webmanifest","icons/initial.svg"].map(path=>new URL(path,BASE).href);
-const TAILWIND="https://cdn.tailwindcss.com/";
-const FONTS="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Crimson+Pro:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap";
-const externalAllowed=url=>url.origin==="https://cdn.tailwindcss.com"&&url.pathname==="/" ||
-  url.origin==="https://fonts.googleapis.com"&&url.pathname==="/css2" ||
-  url.origin==="https://fonts.gstatic.com"&&url.pathname.startsWith("/s/") ||
-  url.origin==="https://cdn.jsdelivr.net"&&url.pathname.startsWith("/npm/pdfjs-dist@6.5.438/");
-function cacheable(response){return response.ok||response.type==="opaque"}
-self.addEventListener("install",event=>{
-  event.waitUntil((async()=>{
-    const cache=await caches.open(CACHE);
-    await cache.addAll(LOCAL.map(url=>new Request(url,{cache:"reload"})));
-    const tw=await fetch(new Request(TAILWIND,{mode:"no-cors",cache:"reload"}));
-    if(!cacheable(tw))throw Error("Could not cache layout");
-    await cache.put(TAILWIND,tw);
-    try{const fonts=await fetch(new Request(FONTS,{mode:"no-cors",cache:"reload"}));if(cacheable(fonts))await cache.put(FONTS,fonts)}catch{}
-  })());
-});
-self.addEventListener("activate",event=>event.waitUntil((async()=>{
-  for(const key of await caches.keys())if(key.startsWith("flwr-shell-")&&key!==CACHE)await caches.delete(key);
+const CACHE = "flwr-shell-v3.0.0";
+const BASE = new URL(self.registration.scope);
+const SHELL = [
+  "./", "manifest.webmanifest", "base.css", "fonts.css", "journal.css", "welcome.css",
+  "poppies.webp", "icons/initial.svg", "icons/flower.svg", "icons/monogram.svg", "icons/mushroom.svg",
+  "fonts/gilda-display.woff2", "fonts/crimson-pro.woff2", "fonts/crimson-pro-italic.woff2",
+  "fonts/dm-sans.woff2", "fonts/dm-mono.woff2"
+].map(file => new URL(file, BASE).href);
+const optional = new URL("pdfjs-6.5.438/",BASE).href;
+const historyPage = new URL("changelog", BASE).href;
+
+self.addEventListener("install", event => event.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  // Pages redirects /index.html and /changelog.html to their clean URLs.
+  await cache.addAll(SHELL.map(url => new Request(url,{cache:"reload"})));
+  try {
+    const response = await fetch(new URL("changelog.html",BASE), {cache:"reload"});
+    if(response.ok) await cache.put(historyPage,response);
+  } catch { /* Missing history must never block offline writing. */ }
+})()));
+
+self.addEventListener("activate", event => event.waitUntil((async () => {
+  for(const key of await caches.keys()) {
+    if(key.startsWith("flwr-shell-") && key!==CACHE) await caches.delete(key);
+  }
   await self.clients.claim();
 })()));
-self.addEventListener("fetch",event=>{
-  const req=event.request,url=new URL(req.url);
-  if(req.method!=="GET"||req.headers.has("range"))return;
-  if(url.origin===BASE.origin&&url.pathname.startsWith(BASE.pathname)){
-    const relative=url.pathname.slice(BASE.pathname.length);
-    const page=relative===""||relative==="index.html"?"index.html":null;
-    if(req.mode==="navigate"&&page){
-      const key=new URL(page,BASE).href;
+
+self.addEventListener("fetch", event => {
+  const req=event.request;
+  if(req.method!=="GET" || req.headers.has("range") || req.headers.has("authorization")) return;
+  const url = new URL(req.url);
+  if(url.origin===BASE.origin && url.pathname.startsWith(BASE.pathname)){
+    const path=url.pathname.slice(BASE.pathname.length);
+    if(req.mode==="navigate" && ["","index.html","changelog","changelog.html"].includes(path)){
+      const key=path.startsWith("changelog")?historyPage:BASE.href;
       event.respondWith((async()=>{
         const cache=await caches.open(CACHE);
-        try{const response=await fetch(req);if(response.ok&&!response.redirected)try{await cache.put(key,response.clone())}catch{}return response}
-        catch{const cached=await cache.match(key);return cached||new Response("flwr is not cached yet. Reconnect and open it once.",{status:503,headers:{"Content-Type":"text/plain"}})}
-      })());return;
+        try {
+          const response=await fetch(req);
+          if(response.ok) {
+            if(!url.search && !response.redirected) {
+              try { await cache.put(key,response.clone()); } catch {}
+            }
+            return response;
+          }
+          return await cache.match(key) || response;
+        } catch {
+          return await cache.match(key) || new Response("Reconnect to open this page.",{status:503});
+        }
+      })());
+      return;
     }
-    if(!LOCAL.includes(url.href))return;
-  }else if(!externalAllowed(url))return;
+    if(url.search || !(SHELL.includes(url.href) || url.href.startsWith(optional)))return;
+  } else if(url.search || !url.href.startsWith("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"))return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    const cached=await cache.match(req);if(cached)return cached;
+    const hit=await cache.match(req);
+    if(hit)return hit;
     const response=await fetch(req);
-    if(cacheable(response)&&!response.redirected)try{await cache.put(req,response.clone())}catch{}
+    if(response.ok && !response.redirected) {
+      try { await cache.put(req,response.clone()); } catch {}
+    }
     return response;
   })());
 });
