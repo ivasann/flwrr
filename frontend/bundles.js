@@ -70,34 +70,34 @@ const Bundles=(()=>{
       <div class="plan-top"><span>flwr. <i> / </i> Pricing</span><button class="plans-close" aria-label="Close pricing">×</button></div>
       <div class="plan-body">
         <section class="plan-gallery">
-          <h2 id="plans-heading">Find your <em>style.</em></h2>
-          <p>Choose a bundle and try writing in it.</p>
+          <h2 id="plans-heading">Your little <em>world.</em></h2>
+          <p>Six writing bundles. One lifetime purchase.</p>
           <div class="bundle-tiles" role="group" aria-label="Explore writing bundles">${tiles()}</div>
           <div class="bundle-review">
             <div class="bundle-sample">
               <div class="sample-bar">
-                <span>Try typing · Unsaved<i class="sample-ink" aria-hidden="true"></i></span>
+                <span>SUNDAY  ·  20 DEC<i class="sample-ink" aria-hidden="true"></i></span>
                 <button type="button" class="sample-toggle"></button>
               </div>
               <div class="sample-line">
-                <input aria-label="Try typing in this bundle" placeholder="Today I noticed…" maxlength="120" autocomplete="off" spellcheck="false">
+                <input aria-label="Try typing in this bundle" placeholder="The little things I love…" maxlength="120" autocomplete="off" spellcheck="false">
                 <span class="sample-pal" aria-hidden="true"></span>
               </div>
-            </div>
+            <button class="try-live">Try in my journal →</button></div>
             <div aria-live="polite"><h3></h3><p></p></div>
-            <details><summary>View all settings</summary><dl></dl></details>
+            <details><summary>Explore bundle details</summary><dl></dl></details>
           </div>
         </section>
         <section class="plan-cards" aria-label="Plans">
           <div class="plan-free"><h3>Free <span>$0</span></h3>
             <p>Unlimited writing, offline access, PDF notes and backups.</p>
-            <button class="use-free">Keep writing for free →</button>
+            <button class="use-free">Continue for free →</button>
           </div>
           <div class="plan-paid">
-            <h3>Premium <span>ONE TIME</span></h3>
-            <p>All six bundles in one purchase.</p>
-            <ul><li>Switch bundles whenever you like</li><li>Fine-tune every setting</li><li>Animated pixel garden and desk pals</li></ul>
-            <a class="plan-buy" hidden target="_blank" rel="noopener noreferrer">Buy with Polar →</a>
+            <div class="lake"><div class="pal-float" aria-hidden="true"></div></div><h3>Premium <span>$9 USD</span></h3>
+            <p>One payment. No subscription.</p>
+            <ul><li>Six themes, yours to mix and match</li><li>Custom paper, motion and typing</li><li>Animated pixel garden and desk pals</li></ul>
+            <a class="plan-buy" hidden target="_blank" rel="noopener noreferrer">Unlock all six · $9</a>
             <button class="plan-try" hidden></button>
             <button class="plan-apply" hidden></button>
             <small class="plan-note"></small>
@@ -126,7 +126,7 @@ const Bundles=(()=>{
       mode.setAttribute('aria-label',night?'Preview light palette':'Preview dark palette');
       sample.dataset.mode=night?'dark':'light';
       $('.sample-pal').innerHTML=Stationery.drawing(Stationery.defaultPal(p.theme));
-      cancelStroke();
+      $('.pal-float').innerHTML=$('.sample-pal').innerHTML;cancelStroke();
       if(dialog.open)play();
     }
     mode.onclick=()=>{night=!night;paintSample()};
@@ -149,7 +149,7 @@ const Bundles=(()=>{
         list.append(term,desc);
       }
       $('.plan-apply').textContent='Apply '+p.name+' bundle';
-      $('.plan-try').textContent='Preview Polar checkout →';
+      $('.plan-try').textContent='Unlock all six · $9';
     }
     for(const button of dialog.querySelectorAll('[data-bundle]'))button.onclick=()=>showBundle(button.dataset.bundle);
     function sync(url){
@@ -161,8 +161,8 @@ const Bundles=(()=>{
       $('.plan-try').hidden=!isPreview||paid;
       $('.plan-apply').hidden=!paid;
       $('.plan-note').textContent=paid?(isPreview?'Preview access · No payment taken':'Premium active in this browser'):
-        isPreview?'Preview only · No charge':checkout?'Pay once through Polar. No subscription.':'Polar checkout is not connected yet.';
-      $('.use-free').textContent=paid?'Back to journal →':'Keep writing for free →';
+        isPreview?'Checkout preview · No charge':checkout?'Pay once through Polar. No subscription.':'Premium coming soon. Try every bundle here.';
+      $('.use-free').textContent=paid?'Back to journal →':'Continue for free →';
       refresh();
     }
     function open(){
@@ -170,12 +170,27 @@ const Bundles=(()=>{
       showBundle(match()||chosen);
       sync(checkout);
       dialog.showModal();
+      if(location.protocol.startsWith('http')&&!location.hash)history.replaceState(null,'','#pricing');
       dialog.scrollTop=0;
       play();
     }
+    dialog.addEventListener('close',()=>{
+      if(location.hash==='#pricing')history.replaceState(null,'',location.pathname+location.search);
+    });
     const browse=document.createElement('button');
-    browse.type='button';browse.className='view-pricing';browse.textContent='Pricing & bundles →';browse.onclick=open;
-    settings.querySelector('.studio-block h4').after(browse);
+    const gear=document.getElementById('settings-btn');
+    browse.type='button';
+    browse.className=gear.className+' view-pricing';
+    browse.id='pricing-btn';
+    browse.setAttribute('aria-label','Pricing');
+    browse.title='Pricing';
+    browse.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 1V9M15 5H23"/></svg><span>Pricing</span><span class="badge">Premium</span>';
+    gear.before(browse);
+    browse.onclick=()=>{
+      if(document.getElementById('mobile-menu-btn').getAttribute('aria-expanded')==='true')
+        document.getElementById('close-sidebar-mobile').click();
+      open();
+    };
     const exit=()=>{
       dialog.close();
       if(document.querySelector('#fx-auth[open]'))document.getElementById('fx-enter').click();
@@ -195,11 +210,12 @@ const Bundles=(()=>{
       preview.setAttribute('aria-labelledby','checkout-heading');
       preview.innerHTML=`<small>POLAR · CHECKOUT PREVIEW</small>
         <h2 id="checkout-heading">FLWR Premium</h2>
-        <p>One-time purchase · All six writing bundles</p>
+        <p>$9 USD · One payment · All six bundles</p>
         <div class="receipt"><span>Starting bundle</span><strong></strong></div>
         <p class="demo-message">This is a demo. No payment details are collected and no charge will be made.</p>
         <button class="confirm-demo"></button><button class="go-back">Back to pricing</button>`;
       document.body.append(preview);
+      $('.try-live').onclick=()=>{unlock();use(chosen);exit()};
       $('.plan-try').onclick=()=>{
         preview.querySelector('strong').textContent=presets[chosen].name;
         preview.querySelector('.confirm-demo').textContent='Try '+presets[chosen].name+' in my journal';

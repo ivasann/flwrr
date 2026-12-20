@@ -310,7 +310,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
   <link rel="stylesheet" href="./welcome.css">
   <link rel="stylesheet" href="./studio.css">
   <link rel="stylesheet" href="./stationery.css">
-</head>
+<meta name="robots" content="noindex,nofollow"></head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5">
 
   <!-- Main Rounded Application Shell -->
@@ -490,7 +490,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           <div class="flex items-center gap-2 text-[12.5px] text-flwr-muted">
             <span id="save-dot" class="w-1.5 h-1.5 rounded-full bg-flwr-forest transition-colors"></span>
             <span id="ink-trace" aria-hidden="true"></span>
-            <span id="save-status-text" role="status">Saved in this browser</span>
+            <span id="save-status-text" role="status">Saved in preview</span>
           </div>
         </div>
 
@@ -590,7 +590,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="font-serif text-xl font-medium text-flwr-ink">Settings &amp; backup</h3>
-          <p class="text-xs text-flwr-muted mt-0.5">Saved in this browser. Export a backup before clearing site data.</p>
+          <p class="text-xs text-flwr-muted mt-0.5">Saved in preview. Export a backup before clearing site data.</p>
         </div>
         <button id="close-settings-btn" aria-label="Close settings" class="p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/5">
           ✕
@@ -1063,7 +1063,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           markSaveError('Not saved — export a backup');
           return false;
         }
-        el.saveStatusText.textContent = 'Saved in this browser';
+        el.saveStatusText.textContent = 'Saved in preview';
         el.saveDot.classList.remove('bg-amber-500', 'bg-red-500');
         el.saveDot.classList.add('bg-flwr-forest');
         return true;
@@ -2227,6 +2227,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         function positionSettings(){
           if(smallPhone.matches)document.getElementById('close-sidebar-mobile').before(el.settingsBtn);
           else document.getElementById('meadow-slot').after(el.settingsBtn);
+          const pricingButton=document.getElementById('pricing-btn');
+          if(pricingButton)el.settingsBtn.before(pricingButton);
         }
         el.settingsBtn.setAttribute('aria-label','Settings & backup');
         smallPhone.addEventListener('change',positionSettings);
@@ -2319,7 +2321,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           unmountScenes?.();
           unmountScenes=mountScenes(dialog.querySelector('.scenery'));
           if(Studio.isPreview){
-            $('google').hidden=false;
+            $('google').hidden=true;
             $('google').onclick=()=>{$('guest-note').textContent='Google sign-in is unavailable in this preview. Write as a guest to try the journal.'};
           }
           $('fx-enter').querySelector('span').textContent=state.storageReadFailed?'Recover journal':state.entries.length?'Open journal':'Write as a guest';
@@ -2328,6 +2330,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           $('open-library').onclick=()=>enter('library');
           $('cover-settings').onclick=()=>enter('settings');
           $('cover-pricing').onclick=Studio.openPricing;
+          window.addEventListener('hashchange',()=>{if(location.hash==='#pricing')Studio.openPricing()});
+          if(location.hash==='#pricing')setTimeout(Studio.openPricing,0);
           $('cover-about').onclick=()=>{
             $('features').focus({preventScroll:true});
             $('features').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
@@ -3174,6 +3178,15 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
 
       // Initialize App
+      if(!localStorage.getItem(STORAGE_KEY)){
+        localStorage.setItem(STORAGE_KEY,JSON.stringify([
+          {id:'morning',title:'The long way home',dateISO:'2026-12-19',starred:false,content:'I missed my usual bus and took the path behind the flower market. Someone had tied a red ribbon around the last bunch of daisies.\n\nI brought them home in the pocket of my coat.'},
+          {id:'blank',title:'',dateISO:'2026-12-19',starred:false,content:''},
+          {id:'things',title:'Three little things',dateISO:'2026-12-18',starred:true,content:'Warm toast, a sleepy cat and the sound of the first train in the morning.'},
+          {id:'letters',title:'A note to December',dateISO:'2026-12-16',starred:false,content:'I want to remember the smell of oranges on my hands.'}
+        ]));
+        localStorage.setItem('flwr_appearance_motion_v1',JSON.stringify({appearance:13,button:2}));
+      }
       installAppearanceMotion();
       installEntryActions();
       loadEntries();
@@ -3194,10 +3207,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       installReleaseLog();
       Studio.install();
       installLocalWelcome();
-      if('serviceWorker' in navigator&&window.isSecureContext){
+      if(false){
         navigator.serviceWorker.register('./sw.js').catch(()=>{console.warn('flwr offline cache could not initialize')});
       }
     })();
   </script>
-</body>
+<script>document.getElementById('cover-pricing')?.click()</script></body>
 </html>

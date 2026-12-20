@@ -54,7 +54,7 @@ button:disabled {cursor:default}
 #garden-tooltip {max-width:100%; font-size:12px}
 #garden-grid+div {flex-wrap:wrap; gap:4px}
 .sidebar-footer {border-top:1px solid var(--rule); padding-top:12px; display:flex; flex-direction:column; gap:2px}
-.sidebar-footer>button,#left-sidebar #fm-dark,#left-sidebar #settings-btn,.fx-signout {
+.sidebar-footer>button,#left-sidebar #fm-dark,#left-sidebar :is(#settings-btn,#pricing-btn),.fx-signout {
   display:flex; color:var(--muted); align-items:center; text-align:left; letter-spacing:0;
   border-radius:8px; font:480 13px/1.3 var(--ui); padding:8px 10px; min-height:37px; margin:0;
 }
@@ -62,7 +62,7 @@ button:disabled {cursor:default}
 .sidebar-footer .fx-release-link span:last-child {font:11px "DM Mono",monospace}
 #left-sidebar #fm-dark {gap:10px}
 #left-sidebar #fm-dark svg {width:21px; height:21px}
-#settings-btn svg {color:var(--muted)}
+:is(#settings-btn,#pricing-btn) svg {color:var(--muted)}
 #entries-pane>div:first-child {padding:26px 20px 9px}
 #list-heading {font:400 28px/1.2 var(--display); letter-spacing:-.045em}
 #list-subheading {font:12px/1.6 var(--ui)}

@@ -128,7 +128,7 @@
 }
 :root[data-theme] {--fx-accent:var(--poppy)}
 #left-sidebar .sidebar-footer {flex-shrink:0}
-#left-sidebar #settings-btn {color:var(--ink)!important}
+#left-sidebar :is(#settings-btn,#pricing-btn) {color:var(--ink)!important}
 @media(max-height:820px),(max-width:767px) {
  #left-sidebar {gap:14px;padding-block:16px 12px}
  #left-sidebar nav {margin-top:14px}
@@ -139,7 +139,7 @@
  #app-shell #left-sidebar {padding-inline:18px}
  #left-sidebar nav>button {margin-top:0}
  #left-sidebar .sidebar-footer {display:grid;grid-template-columns:1fr 1fr;column-gap:2px}
- #meadow-slot,#settings-btn {grid-column:1/-1}
+ #meadow-slot,:is(#settings-btn,#pricing-btn) {grid-column:1/-1}
  #left-sidebar .sidebar-footer #fm-dark,#left-sidebar .sidebar-footer .fx-signout {min-height:42px;font-size:13px}
  #left-sidebar .sidebar-footer .fx-signout {justify-content:end}
  #left-sidebar .sidebar-footer #fm-dark {gap:7px}
@@ -160,16 +160,15 @@
 }
 #fx-auth:focus {outline:none}
 @media(max-width:767px) and (max-height:730px){
- #left-sidebar #settings-btn {width:40px;height:40px;padding:9px;margin-left:auto;justify-content:center}
- #left-sidebar #settings-btn svg {width:20px;height:20px}
- #left-sidebar #settings-btn span {display:none}
+ #left-sidebar :is(#settings-btn,#pricing-btn) {width:40px;height:40px;padding:9px;margin-left:auto;justify-content:center}
+ #left-sidebar :is(#settings-btn,#pricing-btn) svg {width:20px;height:20px}
+ #left-sidebar :is(#settings-btn,#pricing-btn) span {display:none}
  .scenery :is(img,canvas) {object-position:50% 65%}
 }
 
 /* Pricing and presets */
 #cover-pricing {margin-left:auto;margin-right:20px;min-height:42px;font:500 14px var(--ui);color:var(--type)}
-#cover-pricing:hover,.view-pricing:hover,.use-free:hover {text-decoration:underline;text-underline-offset:4px}
-.view-pricing {justify-self:start;color:var(--poppy);font:550 14px var(--ui);padding:3px 0}
+#cover-pricing:hover,.use-free:hover {text-decoration:underline;text-underline-offset:4px}
 #pricing,#polar-preview {margin:auto;border:1px solid var(--rule);border-radius:24px;color:var(--ink);background:var(--paper);font:400 15px/1.5 var(--ui);padding:0;max-height:93dvh;overscroll-behavior:contain;max-width:calc(100vw - 24px)}
 #pricing {width:920px}
 #pricing::backdrop,#polar-preview::backdrop {background:rgba(16,22,22,.45);backdrop-filter:blur(9px)}
@@ -296,3 +295,36 @@
 
 .sample-toggle {display:flex;gap:5px;align-items:center}
 .sample-toggle svg {width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.plan-paid h3 span{font-size:14px;letter-spacing:0}
+#pricing-btn .badge{margin-left:auto;font:500 10px var(--ui);padding:3px 8px;color:var(--fm-ink);border-radius:20px;background:var(--picked)}
+#pricing .plan-cards{display:flex;flex-direction:column;gap:14px}
+#pricing .plan-paid{order:-1;overflow:hidden;border-radius:21px;background:#13392f;padding:22px 24px}
+.lake{margin:-22px -24px 8px;height:115px;background:linear-gradient(transparent 48%,#13392f),url("./scenes/dock-night.webp") center 43%/cover;position:relative}
+.pal-float{position:absolute;width:55px;bottom:0;right:22px}
+.pal-float svg{width:100%;height:54px}
+@media(prefers-reduced-motion:no-preference){.pal-float{animation:palbob 3s ease-in-out infinite}@keyframes palbob{50%{transform:translateY(-5px) rotate(3deg)}}}
+#pricing .plan-paid h3{font-size:35px}
+#pricing .plan-paid h3 span{border:none;font:italic 24px 'Crimson Pro';padding:0}
+#pricing .plan-paid ul{margin:14px 0 20px;font-size:13px}
+#pricing .plan-paid p{font-size:14px;margin-top:2px}
+#pricing .plan-free{padding:14px 20px}
+#pricing .plan-free p{margin:4px 0}
+#pricing .plan-top{padding-block:8px}
+#pricing .plan-body{padding-block:22px}
+#pricing .plan-gallery>p{margin:6px 0 18px}
+#pricing .plan-note{margin-top:9px}
+@media(max-width:700px){#pricing .plan-cards{width:100%}#pricing .plan-body{display: flex}#pricing .plan-gallery{width:100%}#pricing .plan-gallery>p{font-size:14px}#pricing .plan-body{padding:16px}}
+#pricing .bundle-sample{position:relative;background:repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--ink) 7%,transparent) 31px 32px),var(--paper);padding:8px 18px 14px;border:1px solid var(--rule)}
+#pricing .sample-line{border:none;background:transparent;padding:0}
+#pricing .sample-line input{font:italic 25px 'Crimson Pro'}
+#pricing .sample-bar span{font:11px 'DM Mono';letter-spacing:1px}
+#pricing .try-live{color:var(--ink);font:550 13px var(--ui);padding:5px 0;border-bottom:1px solid currentColor}
+#pricing .bundle-review{border:0;margin-top:15px;padding:0}
+#pricing .bundle-review h3{margin-top:9px}
+#pricing .bundle-tiles svg{height:60px;padding:7px}
+#pricing .plan-gallery h2{font-size:clamp(35px,5vw,52px)}
+#pricing .plan-paid .lake{height:147px}
+#pricing .plan-paid ul{line-height:1.45}
+#pricing .plan-free{padding:18px 20px}
+#pricing .sample-pal{width:54px}
+#pricing .sample-pal svg{height:53px}

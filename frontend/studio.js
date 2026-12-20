@@ -1,7 +1,7 @@
 'use strict';
 const Studio=(()=>{
   // Replaced only when exporting the review copy. No URL or stored flag can grant access.
-  const isPreview=false;
+  const isPreview=true;
   const root=document.documentElement;
   const names=['paper','ink','muted','rule','nav','list','picked','poppy'];
   const themes={
@@ -84,16 +84,13 @@ const Studio=(()=>{
     panel.className='studio-block';
     panel.innerHTML=`
       <h4>Appearance &amp; motion <span>PREMIUM</span></h4>
-      <div class="studio-samples" aria-hidden="true">${['pine','midnight','tokyo'].map(swatch).join('')}</div>
-      <p class="offer">Choose a writing bundle, decorate your pages and give a tiny desk pal a home.</p>
       <div class="studio-actions">
         <button type="button" hidden class="studio-cta" id="try-premium">Try Premium</button>
-        <a hidden class="studio-cta" rel="noopener noreferrer" target="_blank">Buy with Polar →</a>
         <button type="button" hidden class="restore-key">Enter license key</button>
       </div>
-      <button type="button" class="restore-key forget" hidden>Remove Premium from this browser</button>
+      <button type="button" class="restore-key forget" hidden>Remove Premium</button>
       <form hidden class="access-form">
-        <p>Use the license key from your Polar purchase.</p>
+        <p>Enter your Polar key. In tab mode, closing this tab clears access.</p>
         <input type="password" aria-label="Polar license key" autocomplete="off" required maxlength="256" spellcheck="false" placeholder="License key">
         <button type="submit" class="studio-cta">Activate Premium</button>
       </form>
@@ -102,7 +99,7 @@ const Studio=(()=>{
         <div class="theme-grid" role="group" aria-label="Journal theme"></div>
       </fieldset>`;
     const $=q=>panel.querySelector(q);
-    const options=$('fieldset'),trial=$('#try-premium'),status=$('.studio-info'),buy=$('a'),restore=$('.restore-key'),form=$('form');
+    const options=$('fieldset'),trial=$('#try-premium'),status=$('.studio-info'),restore=$('.restore-key'),form=$('form');
     const motion=document.createElement('label');
     motion.innerHTML='Writing animations <input type="checkbox" aria-label="Writing animations">';
     motion.firstElementChild.checked=!quiet;
@@ -150,18 +147,17 @@ const Studio=(()=>{
       const changed=entitled!==value;
       entitled=value;
       options.hidden=options.disabled=!entitled;
-      $('.studio-samples').hidden=$('.offer').hidden=entitled;
       $('.studio-actions').hidden=entitled&&!isPreview;
       $('h4 span').textContent=entitled?(isPreview?'PREVIEW':'ACTIVE'):'PREMIUM';
       form.reset();form.hidden=true;
       $('.forget').hidden=!entitled||isPreview;
       trial.hidden=!isPreview;
       trial.textContent=entitled?'Return to free':'Try Premium';
-      buy.hidden=restore.hidden=!checkout||entitled||isPreview;
-      if(!buy.hidden)buy.href=checkout;
+      restore.hidden=!checkout||entitled||isPreview;
+      panel.hidden=!entitled&&!isPreview&&!checkout;
       status.textContent=isPreview?
         (entitled?'Preview only. Premium resets on reload.':'One-time purchase through Polar. No payment in this preview.'):
-        (entitled?'Premium is active on this browser.':checkout?'One-time purchase. After checkout, enter your license key here.':'Purchases are unavailable. Writing stays free.');
+        (entitled?(client?'Premium is active in this tab.':'Premium is active on this browser.'):checkout?'Enter your license key to restore Premium.':'Purchases are unavailable. Writing stays free.');
       if(changed)document.dispatchEvent(new Event('flwr:premium'));
       bundles.sync(checkout);
       palette();
@@ -173,13 +169,44 @@ const Studio=(()=>{
       else form.reset();
     };
     $('.forget').onclick=()=>access(null,true);
-    let pending=false;
+    let pending=false,client=null;
+    const sessionKey='flwr.polar.session';
+    async function validateClient(key,forget){
+      if(forget){
+        try{sessionStorage.removeItem(sessionKey)}catch{}
+        apply(false);
+        return;
+      }
+      let candidate=key;
+      if(!candidate)try{candidate=sessionStorage.getItem(sessionKey)}catch{}
+      if(!candidate)return;
+      const response=await fetch('https://api.polar.sh/v1/customer-portal/license-keys/validate',{
+        method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(12000),
+        body:JSON.stringify({key:candidate,organization_id:client.organization_id,benefit_id:client.benefit_id})
+      });
+      if(!response.ok&&![400,403,404,422].includes(response.status))throw new Error();
+      const license=response.ok?await response.json():null;
+      if(license?.status!=='granted'||license.organization_id!==client.organization_id||
+        license.benefit_id!==client.benefit_id||
+        !(license.expires_at===null||Date.parse(license.expires_at)>Date.now())){
+        try{sessionStorage.removeItem(sessionKey)}catch{}
+        apply(false);
+        if(key){form.hidden=false;form.querySelector('input').focus()}
+        status.textContent='That license is invalid or expired.';
+        return;
+      }
+      try{sessionStorage.setItem(sessionKey,candidate)}catch{}
+      apply(true);
+      if(key)bundles.restorePurchase();
+    }
     async function access(key,forget=false){
       if(pending||isPreview||location.protocol==='file:')return;
       pending=true;
       const submit=form.querySelector('button');
       submit.disabled=true;
       try{
+        if(client)return await validateClient(key,forget);
         const response=await fetch('./api/premium.json',{
           method:forget?'DELETE':key?'POST':'GET',credentials:'same-origin',cache:'no-store',
           ...(key?{headers:{'Content-Type':'application/json'},body:JSON.stringify({key})}:{}),
@@ -191,6 +218,11 @@ const Studio=(()=>{
         }
         const result=await response.json();
         checkout=result.checkout||'';
+        if(result.client?.organization_id&&result.client.benefit_id){
+          client=result.client;
+          apply(false);
+          return await validateClient(key,forget);
+        }
         apply(result.premium===true);
         if(key&&entitled)bundles.restorePurchase();
       }catch{status.textContent='Reconnect to verify Premium. You can keep writing offline.'}
