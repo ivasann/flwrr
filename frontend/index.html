@@ -120,8 +120,8 @@
 #entries-list[data-appearance="6"] .fm-card h3{font-family:monospace;font-weight:500}
 #entries-list[data-appearance="6"] .fm-card:before{content:"";position:absolute;right:7px;bottom:7px;width:4px;height:4px;background:#c84840;border-radius:50%}
 #entries-list[data-appearance="9"] .fm-card{border-left:3px solid var(--fm-card-border)!important}
-#entries-list[data-appearance="10"],#entries-list[data-appearance="11"],#entries-list[data-appearance="12"],#entries-list[data-appearance="13"]{background:radial-gradient(ellipse at 15% 20%,#b3c8b360,transparent 60%),radial-gradient(ellipse at 85% 75%,#cfb9d255,transparent 75%)}
-#entries-list[data-appearance="10"] .fm-card,#entries-list[data-appearance="11"] .fm-card,#entries-list[data-appearance="12"] .fm-card,#entries-list[data-appearance="13"] .fm-card{backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff65}
+#entries-list[data-appearance="10"]{background:radial-gradient(ellipse at 15% 20%,#b3c8b360,transparent 60%),radial-gradient(ellipse at 85% 75%,#cfb9d255,transparent 75%)}
+#entries-list[data-appearance="10"] .fm-card{backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff65}
 .fm-card.fm-lift{z-index:4;box-shadow:0 8px 20px #1b322430;pointer-events:none;transition:none!important}
 #fm-panel{display:contents}
 #fm-panel-rail,#fm-seam,#fm-panel-button{display:none}
@@ -151,8 +151,8 @@
 #entries-list[data-appearance]:not([data-appearance="0"]) .fm-card[data-selected="true"]{box-shadow:inset 0 0 0 1.5px var(--fm-selected-rim,var(--fm-card-border)),0 2px 8px #172d1712;filter:none}
 #entries-list[data-appearance="2"] .fm-card p{padding-right:29px}
 #entries-list[data-appearance="9"] .fm-card{background:var(--fm-card-bg)!important}
-#entries-list[data-appearance="10"],#entries-list[data-appearance="11"],#entries-list[data-appearance="12"],#entries-list[data-appearance="13"]{background-color:var(--fm-glass-surface);background-image:var(--fm-glass-light)}
-#entries-list[data-appearance="10"] .fm-card,#entries-list[data-appearance="11"] .fm-card,#entries-list[data-appearance="12"] .fm-card,#entries-list[data-appearance="13"] .fm-card{backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 var(--fm-glass-highlight)}
+#entries-list[data-appearance="10"]{background-color:var(--fm-glass-surface);background-image:var(--fm-glass-light)}
+#entries-list[data-appearance="10"] .fm-card{backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 var(--fm-glass-highlight)}
 @media(min-width:768px){
 #fm-panel-content{transform-origin:left center;transition:none!important}
 #fm-panel #left-sidebar,#fm-panel #entries-pane{transition:none!important}
@@ -245,12 +245,7 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 <style id="fx-entry-css">
 :root{--fx-paper:#f9f8f4;--fx-ink:#282e2c;--fx-line:#d8dbd4;--fx-list:#f0efea;--fx-accent:#5b7066;--fx-muted:#676e68;--fx-nav:#e7e6e1}
 :root.fm-night{--fx-paper:#373a3e;--fx-ink:#e5e5df;--fx-line:#484c51;--fx-list:#303336;--fx-accent:#a4a9b1;--fx-muted:#a8adb0;--fx-nav:#292b2d}
-.fx-wrap{position:relative;isolation:isolate}.fx-wrap:hover,.fx-wrap:focus-within{z-index:8}.fx-actions{position:absolute;left:4px;right:4px;top:3px;z-index:4;display:flex;gap:2px;padding:4px;border:1px solid var(--fx-line);border-radius:8px;background:var(--fx-paper);color:var(--fx-ink);box-shadow:0 5px 15px #0001;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px) scale(.92);transition:transform .3s cubic-bezier(.2,1.4,.3,1),opacity .2s,visibility .2s}.fx-actions button{flex:1;min-width:0;height:29px;border:0;background:none;color:inherit;font:16px Georgia,serif;border-radius:5px;cursor:pointer}.fx-actions button:hover{background:var(--fx-list);transform:scale(1.1)}
-.fx-wrap:hover .fx-actions,.fx-wrap:focus-within .fx-actions,.fx-wrap.fx-open .fx-actions{opacity:1;visibility:visible;pointer-events:auto;transform:none}
-.fx-actions[data-style="1"]{position:relative;top:auto;left:auto;right:auto;max-height:0;overflow:hidden;padding:0 4px;border-width:0;transition:max-height .3s,padding .3s,opacity .2s}.fx-wrap:hover .fx-actions[data-style="1"],.fx-wrap:focus-within .fx-actions[data-style="1"],.fx-wrap.fx-open .fx-actions[data-style="1"]{max-height:40px;padding:4px;border-width:1px}
-.fx-actions[data-style="2"]{top:auto;bottom:3px;transform-origin:top;transform:perspective(300px) rotateX(-90deg)}.fx-wrap:hover .fx-actions[data-style="2"],.fx-wrap:focus-within .fx-actions[data-style="2"]{transform:none}.fx-actions[data-style="3"]{top:auto;bottom:3px;background:none;border:0;box-shadow:none}.fx-actions[data-style="3"] button{border:1px solid var(--fx-line);border-radius:50%;background:var(--fx-paper);transform:scale(.3) translateY(-12px);transition:transform .4s cubic-bezier(.2,1.5,.3,1);transition-delay:calc(var(--i)*25ms)}.fx-wrap:hover .fx-actions[data-style="3"] button,.fx-wrap:focus-within .fx-actions[data-style="3"] button,.fx-wrap.fx-open .fx-actions[data-style="3"] button{transform:none}
-.fx-actions[data-style="4"]{border-radius:24px;transform:translateX(16px)}.fx-actions[data-style="5"]{top:auto;bottom:3px;border-radius:22px;border-top:1px solid var(--fx-accent);box-shadow:none}.fx-pin-label{font:10px "DM Mono",monospace;color:var(--fx-muted);padding:8px;letter-spacing:.08em}.fx-rename{width:100%;padding:8px;border:1px solid var(--fx-accent);border-radius:6px;background:var(--fx-paper);color:var(--fx-ink)}
-.fx-touch{display:none}@media(hover:none){.fx-touch{display:block;position:absolute;right:4px;bottom:0;z-index:3;padding:3px 6px;background:var(--fx-paper);color:var(--fx-ink);border:1px solid var(--fx-line);border-radius:5px}.fx-wrap:not(.fx-open) .fx-actions{opacity:0;visibility:hidden;pointer-events:none}}
+.fx-pin-label{font:10px "DM Mono",monospace;color:var(--fx-muted);padding:8px;letter-spacing:.08em}.fx-rename{width:100%;padding:8px;border:1px solid var(--fx-accent);border-radius:6px;background:var(--fx-paper);color:var(--fx-ink)}
 .fx-undo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:9998;display:flex;gap:15px;padding:12px 16px;border-radius:8px;background:var(--fx-ink);color:var(--fx-paper);font:12px "DM Mono",monospace}.fx-undo[hidden]{display:none}.fx-undo button{color:inherit;text-decoration:underline;cursor:pointer}@media(prefers-reduced-motion:reduce){.fx-actions,.fx-actions *{transition:none!important}}
 </style>
 <style id="fx-writing-css">
@@ -264,15 +259,10 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 </style>
 <style id="fx-entry-stability">
 .fx-wrap{position:relative}
-.fx-wrap .fx-actions{position:relative;top:auto;bottom:auto;left:auto;right:auto;max-height:0;overflow:hidden;padding:0 4px;border-width:0;margin:0 3px;transition:max-height .25s ease,padding .25s ease,opacity .2s,transform .3s cubic-bezier(.2,1.4,.3,1),visibility .2s}
-.fx-wrap:is(:hover,:focus-within,.fx-open) .fx-actions{max-height:42px;padding:4px;border-width:1px;transform:none}
-.fx-wrap:is(:hover,:focus-within,.fx-open) .fx-actions[data-style="3"]{border-width:0}
 .fx-wrap:has(.fx-rename) :is(.fx-actions,.fx-touch){display:none!important}
 .fx-reordering .fx-actions,.fx-reordering .fx-touch{display:none!important}
 .fx-reordering .fx-wrap:has(.fm-lift){z-index:20}
 #editor-title:disabled,#editor-body:disabled{cursor:default}
-@media(hover:none){.fx-wrap{padding-bottom:24px}.fx-wrap:not(.fx-open) .fx-actions{max-height:0!important;padding:0 4px!important;border-width:0!important;visibility:hidden!important;opacity:0!important}.fx-wrap.fx-open .fx-actions{margin-bottom:2px}}
-@media(prefers-reduced-motion:reduce){.fx-wrap .fx-actions{transition:none!important}}
 </style>
 <style id="fx-release-style">
 .fx-release-link{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:8px;color:var(--fx-muted);font:11px "DM Mono",monospace;text-align:left;border-radius:6px;cursor:pointer}.fx-release-link:hover{background:var(--fx-list)}
@@ -318,6 +308,8 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
 
   <link rel="stylesheet" href="./journal.css">
   <link rel="stylesheet" href="./welcome.css">
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./stationery.css">
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5">
 
@@ -366,12 +358,15 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </button>
         </div>
 
-        <!-- Primary CTA: + New entry -->
-        <button id="new-entry-btn" class="w-full py-2.5 px-4 bg-flwr-forest hover:bg-flwr-forestHover active:scale-[0.99] text-white text-[13.5px] font-medium rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+        <!-- A companion perches on the new page control. -->
+        <div class="page-tools">
+        <button type="button" id="journal-pal" hidden></button>
+        <button id="new-entry-btn" class="w-full py-2.5 px-4 active:scale-[0.99] text-[13.5px] font-medium rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
           <span class="text-base leading-none font-normal">+</span>
           <span>New entry</span>
         </button>
 
+        </div>
         <!-- Primary Navigation Links -->
         <nav class="mt-6 space-y-1" aria-label="Journal Navigation">
           <button data-nav="search" class="nav-item w-full flex items-center gap-3 px-2.5 py-2 rounded-lg text-[13.5px] font-normal text-flwr-body hover:bg-black/[0.04] transition text-left">
@@ -425,6 +420,13 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
       </div>
 
       <div class="sidebar-footer">
+        <div id="meadow-slot">
+          <p>Keep growing at your own pace.</p>
+          <button type="button" id="meadow" hidden aria-label="Pause meadow">
+            <canvas width="152" height="47" aria-hidden="true"></canvas>
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
         <!-- Settings & Backup Trigger -->
         <button id="settings-btn" class="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-lg text-[13px] text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.03] transition text-left cursor-pointer">
           <svg class="w-4 h-4 text-[#8E8BB8]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
@@ -487,6 +489,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </button>
           <div class="flex items-center gap-2 text-[12.5px] text-flwr-muted">
             <span id="save-dot" class="w-1.5 h-1.5 rounded-full bg-flwr-forest transition-colors"></span>
+            <span id="ink-trace" aria-hidden="true"></span>
             <span id="save-status-text" role="status">Saved in this browser</span>
           </div>
         </div>
@@ -552,7 +555,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </div>
 
           <!-- Editable Large Serif Title -->
-          <textarea id="editor-title" rows="1" aria-label="Entry title" placeholder="Untitled"
+          <textarea id="editor-title" rows="1" aria-label="Entry title" placeholder="A fresh page"
             class="w-full bg-transparent font-serif font-normal text-flwr-ink outline-none border-none resize-none p-0 mb-7 editor-caret"></textarea>
 
           <!-- Editable Multi-Paragraph Serif Writing Body -->
@@ -649,9 +652,9 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
   </div>
 
   <template id="welcome-content">
-    <div class="folio">
-      <header class="cover-nav">
-        <div class="cover-logo" aria-label="flwr.">
+    <div class="login-grid">
+      <div class="login-side">
+        <header><div class="cover-logo" aria-label="flwr.">
           <svg class="poppy-mark" viewBox="0 0 40 40" aria-hidden="true">
             <g fill="currentColor">
               <ellipse cx="20" cy="10" rx="5" ry="10"/>
@@ -666,37 +669,30 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
             <circle cx="20" cy="20" r="4" fill="var(--paper)"/>
           </svg>flwr.
         </div>
-        <nav aria-label="About flwr">
-          <button id="cover-about">How it works</button>
-          <button id="cover-news">What’s new</button>
+          <button id="cover-pricing">Pricing</button>
           <button id="fx-theme" aria-label="Switch to dark mode" title="Switch theme">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.6 14.1A9.2 9.2 0 0 1 9.9 3.4a8.9 8.9 0 1 0 10.7 10.7Z"/></svg>
             <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
           </button>
-        </nav>
-      </header>
-      <section class="cover" aria-labelledby="fx-heading">
-        <div class="cover-copy">
+        </header>
+        <section class="signin" aria-labelledby="fx-heading">
           <p id="greeting" hidden></p>
-          <h1 id="fx-heading">A quiet place<br>to <em>write.</em></h1>
-          <p class="lead">A free journal for everyday thoughts, reading notes and the lines you want to remember.</p>
-          <div class="start-row">
-            <button class="start" id="fx-enter">
-              <span>Start writing</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
-            </button>
-            <button id="open-library">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4.5V19q6-1.5 10 1.5Q16 17.5 22 19V4.5Q16 3 12 6v14.5"/></svg>
-              Open library
-            </button>
-          </div>
-          <p class="local-note">No account needed. Saved in this browser.</p>
-        </div>
-        <figure class="cover-art" aria-hidden="true">
-          <img src="./poppies.webp" width="1254" height="1254" fetchpriority="high" alt="">
-          <figcaption>Fig. 01 &nbsp; <i>Papaver rhoeas</i></figcaption>
-        </figure>
-      </section>
+          <h1 id="fx-heading">Welcome <em>back.</em></h1>
+          <p>What would you like to remember about today?</p>
+          <button id="google" hidden class="choice primary"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="white"/><g transform="translate(6 6) scale(.83)"><path fill="#4285f4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34a853" d="M12 24c3.24 0 5.96-1.07 7.94-2.92l-3.88-3a7.2 7.2 0 0 1-10.83-3.81H1.22v3.1A12 12 0 0 0 12 24"/><path fill="#fbbc05" d="M5.23 14.27a7.2 7.2 0 0 1 0-4.54V6.63H1.22a12 12 0 0 0 0 10.74z"/><path fill="#ea4335" d="M5.23 9.73A7.2 7.2 0 0 1 12 4.77c1.76 0 3.34.61 4.58 1.8L20 3.14A12 12 0 0 0 1.22 6.63z"/></g></svg>Continue with Google<span>Preview</span></button>
+          <div class="login-or">or</div>
+          <button id="fx-enter" class="choice"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-width="1.55" fill="none"><path d="M3 21l1-5L17 3q1.2-1.2 2.4 0L21 4.6q1.2 1.2 0 2.4L8 20zM15 5l4 4M4 16l4 4"/></svg><span>Write as a guest</span></button>
+          <small id="guest-note" aria-live="polite">Guest entries stay in this browser.</small>
+        </section>
+        <nav aria-label="About flwr">
+          <button id="cover-about">How it works</button>
+          <button id="open-library">Open library</button>
+          <button id="cover-news">What’s new</button>
+        </nav>
+      </div>
+      <figure class="scenery" aria-label="Journal scenes"><div class="view" aria-hidden="false"><img class="day" fetchpriority="high" src="./scenes/home-day.webp" alt=""><img class="evening" fetchpriority="low" src="./scenes/home-night.webp" alt="Running home with a journal"></div><div class="view" aria-hidden="true"><img class="day" fetchpriority="low" src="./scenes/dock-day.webp" alt=""><img class="evening" fetchpriority="low" src="./scenes/dock-night.webp" alt="Writing in a journal on the dock"></div><div class="view" aria-hidden="true"><img class="day" fetchpriority="low" src="./scenes/window-day.webp" alt=""><img class="evening" fetchpriority="low" src="./scenes/window-night.webp" alt="Journaling beside the window"></div><canvas width="561" height="701" aria-hidden="true"></canvas><button id="pause" aria-label="Pause scene"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="bars" d="M5 3h2.5v12H5zM10.5 3H13v12h-2.5z"/><path class="play" d="M5 2l11 7-11 7Z"/></svg></button><div class="picker" role="group" aria-label="Scene"><button aria-pressed="true">Home</button><button aria-pressed="false">Dock</button><button aria-pressed="false">Lamplight</button></div></figure>
+    </div>
+    <div class="folio">
       <section class="features" id="features" aria-label="How flwr works" tabindex="-1">
         <div>
           <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m6 24 2-7L23 2q1-1 4 2t2 4L14 23l-8 1Zm2-7 6 6M20 5l6 6M6 24l3-3M3 29q6-2 13 0t13-1"/></svg>
@@ -748,6 +744,11 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
     </div>
   </template>
 
+  <script src="./scenes.js"></script>
+  <script src="./meadow.js"></script>
+  <script src="./bundles.js"></script>
+  <script src="./stationery.js"></script>
+  <script src="./studio.js"></script>
   <script>
     /**
      * flwr. Minimalist Journaling Application
@@ -913,7 +914,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
       function getCleanCardTitle(title) {
         // Strip trailing period in list card to match screenshot ("The art of slowing down" in list vs "The art of slowing down." in editor)
-        const clean = title?.trim() || 'Untitled entry';
+        const clean = title?.trim() || 'A fresh page';
         return clean.endsWith('.') && clean.length > 1 ? clean.slice(0, -1) : clean;
       }
 
@@ -1028,7 +1029,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           return;
         }
         // Keep an actively edited draft on screen until it has been exported.
-        if ([el.editorBody, el.editorTitle].includes(document.activeElement)) {
+        if ([el.editorBody, el.editorTitle].includes(document.activeElement) || el.entriesList.querySelector(".fx-rename")) {
           warnConflict();
           return;
         }
@@ -1280,27 +1281,21 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           card.addEventListener('click', (event) => {
             state.activeId = entry.id;
             try{sessionStorage.setItem('flwr_active_page_v1',entry.id)}catch{}
-            renderEntriesList();
+            // Keep the same DOM target through both clicks and preserve list scroll.
+            el.entriesList.dispatchEvent(new Event('flwr:selection'));
             renderEditor();
-            if (event.detail === 0 && window.innerWidth >= 768) [...el.entriesList.querySelectorAll('.fm-card')].find(n=>n.dataset.entryId===entry.id)?.focus({preventScroll:true});
+            if (event.detail === 0 && window.innerWidth >= 768) card.focus({preventScroll:true});
             // On mobile, switch view to editor
             if (window.innerWidth < 768) {
               el.entriesPane.classList.add('hidden');
               el.editorPane.classList.remove('hidden');
               el.editorPane.classList.add('flex');
             }
+            document.dispatchEvent(new Event('flwr:open-entry'));
           });
 
           el.entriesList.appendChild(card);
 
-          // Add subtle horizontal divider between unselected cards (matching screenshot)
-          const nextEntry = filtered[idx + 1];
-          const nextIsSelected = nextEntry && nextEntry.id === state.activeId;
-          if (!isSelected && !nextIsSelected && idx < filtered.length - 1) {
-            const divider = document.createElement('div');
-            divider.className = 'mx-3.5 border-b border-flwr-divider';
-            el.entriesList.appendChild(divider);
-          }
         });
       }
 
@@ -1327,7 +1322,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.starToggleBtn.setAttribute('aria-pressed',String(!!entry?.starred));
         for (const action of [el.deleteEntryBtn,el.duplicateEntryBtn,el.exportMdBtn]) action.disabled=!entry;
         document.getElementById('mark-passage')?.toggleAttribute('disabled',!entry);
-        el.editorTitle.placeholder = entry ? 'Untitled' : 'Create a new entry to begin';
+        el.editorTitle.placeholder = entry ? 'A fresh page' : 'Create a new entry to begin';
         el.editorBody.placeholder = entry ? 'What’s on your mind?' : 'Use + New entry to start writing.';
         if (!entry) {
           if (state.focusMode)toggleFocusMode();
@@ -1585,7 +1580,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             card.children[1].textContent = formatShortDate(entry.dateISO)+' · '+words+(words===1?' word':' words');
             card.querySelector('p').textContent = getPreviewSnippet(entry.content);
             const pick = document.querySelector('#leaf-writing-bar select');
-            if(pick?.value===entry.id && pick.selectedOptions.length) pick.selectedOptions[0].textContent = entry.title || 'Untitled';
+            if(pick?.value===entry.id && pick.selectedOptions.length) pick.selectedOptions[0].textContent = entry.title || 'A fresh page';
           }, 140);
           if (bodyChanged) {
             clearTimeout(gardenTimer);
@@ -1640,7 +1635,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const entry = getActiveEntry();
           if (!entry) return;
           const slug = (entry.title || 'journal-entry').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-          const md = `# ${entry.title || 'Untitled'}\n*${formatFullEditorialDate(entry.dateISO)}*\n\n${entry.content}\n`;
+          const md = `# ${entry.title || 'A fresh page'}\n*${formatFullEditorialDate(entry.dateISO)}*\n\n${entry.content}\n`;
           downloadFile(`${slug || 'entry'}.md`, md, 'text/markdown;charset=utf-8');
           showToast('Exported entry as Markdown');
         });
@@ -1712,7 +1707,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         // Export All Markdown
         el.exportAllMdBtn.addEventListener('click', () => {
           const bundle = state.entries.map(e =>
-            `# ${e.title || 'Untitled'}\n**${formatFullEditorialDate(e.dateISO)}**\n\n${e.content}\n\n---\n`
+            `# ${e.title || 'A fresh page'}\n**${formatFullEditorialDate(e.dateISO)}**\n\n${e.content}\n\n---\n`
           ).join('\n');
           downloadFile('flwr-journal-archive.md', bundle, 'text/markdown;charset=utf-8');
           el.modalFeedback.textContent = 'Archive downloaded as flwr-journal-archive.md';
@@ -1779,9 +1774,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const $=id=>document.getElementById(id),root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),desktop=matchMedia('(min-width:768px)');
  const defaults={appearance:0,text:0,panel:0,button:0,toggle:0,mode:'system',width:512,collapsed:false,logo:0,appIcon:0};
  let prefs={...defaults};try{const raw=JSON.parse(localStorage.getItem('flwr_appearance_motion_v1')||'{}');for(const k of Object.keys(defaults))if(typeof raw[k]===typeof defaults[k])prefs[k]=raw[k]}catch{}
- const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Smoked Glass','Opal Glass','Sage Glass'],text:['Lift','Soften','Slide','Tint','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight'],logo:['Wordmark','Floral','Mushroom','Leaf','Initial mark','Monogram'],appIcon:['Initial mark','Flower','Mushroom','Monogram']};
+ const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Pocket Notebook','Love Letter','Pressed Flower'],text:['Lift','Soften','Slide','Tint','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight'],logo:['Wordmark','Floral','Mushroom','Leaf','Initial mark','Monogram'],appIcon:['Initial mark','Flower','Mushroom','Monogram']};
  for(const k of Object.keys(names))if(!Number.isInteger(prefs[k])||!names[k][prefs[k]])prefs[k]=defaults[k];
  if(!['light','dark','system'].includes(prefs.mode))prefs.mode='system';
+ prefs=Studio.preferences(prefs,defaults,'flwr_appearance_motion_v1',Object.keys(names));
  function store(){try{localStorage.setItem('flwr_appearance_motion_v1',JSON.stringify(prefs))}catch{}}
  const leaf='<svg viewBox="0 0 36 36" fill="#dce9d3" stroke="#6b905d" stroke-width="1.3"><path d="M18 34V15M18 24Q5 24 5 9Q18 10 18 24ZM18 16Q18 2 32 3Q32 15 18 16Z"/></svg>';
  const plus=el.newEntryBtn.firstElementChild;plus.classList.add('fm-plus');
@@ -1796,7 +1792,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const settings=document.createElement('section');settings.id='fm-settings';settings.innerHTML='<h4 style="font:500 18px Gilda Display,Georgia,serif">Appearance &amp; motion</h4>';
  const labels={appearance:'Entry appearance',text:'Open entry',panel:'Panel transition',button:'New entry style',toggle:'Dark mode toggle',logo:'Brand logo',appIcon:'Browser icon'};
  const selects={};
- function selectField(key,label,options,strings=false){const row=document.createElement('label');row.textContent=label;const s=document.createElement('select');s.setAttribute('aria-label',label);options.forEach((n,i)=>{const o=document.createElement('option');o.textContent=n;o.value=strings?n.toLowerCase():String(i);s.append(o)});s.value=String(prefs[key]);s.onchange=()=>{prefs[key]=strings?s.value:Number(s.value);apply();store()};row.append(s);settings.append(row);selects[key]=s}
+ function selectField(key,label,options,strings=false){const row=document.createElement('label');row.textContent=label;const s=document.createElement('select');s.dataset.setting=key;s.setAttribute('aria-label',label);options.forEach((n,i)=>{const o=document.createElement('option');o.textContent=n;o.value=strings?n.toLowerCase():String(i);s.append(o)});s.value=String(prefs[key]);s.onchange=()=>{prefs[key]=strings?s.value:Number(s.value);apply();store()};row.append(s);settings.append(row);selects[key]=s}
  Object.keys(names).forEach(k=>selectField(k,labels[k],names[k]));selectField('mode','Color mode',['Light','Dark','System'],true);
  el.settingsModal.querySelector('.space-y-3').prepend(settings);
  const palettes=[
@@ -1809,67 +1805,128 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  [['#eeeeeb','#f4f4f0','#e7e9e4','#f0f1ed'],'#30342f','#383d36'],
  [['#dbe6d6','#ede5d3','#dce5e3','#eddfdc'],'#39453b',['#8ca486','#b5a17d','#8fa5a0','#bda29d'],['#edf1e8','#f5efe5','#edf1ee','#f5efed']],
  [['#dce8e1','#e5e0ec','#e7e8d8','#e6e1dc'],'#434c4b',['#93b0a3','#a99ab9','#b1b599','#b9a89b'],['#f2f5ec','#f5f1f8','#f6f5ec','#f5efeb']],
- [['#f8f7f0','#f4f3ed','#f8f6f1','#f3f6f0'],'#41483e',['#819c7e','#b39b70','#8ca0b0','#bb9282']],
- [['#e5e9e3','#f4f7f1','#c6d3c4','#f8faf6'],'#35473b','#748e71'],
- [['#293832','#41544a','#132c25','#718477'],'#f0f2e9','#c5d8b9'],
- [['#d0e0d4','#dcd3e8','#eee0c9','#f4f1ec'],'#404a43','#8c9e8e'],
- [['#d5e0d0','#f2f5e9','#98b39a','#e8efe3'],'#2e4635','#587c55']];
- const glasses=[
- ['#e5e9e3','radial-gradient(ellipse at 4% 15%,#ffffffcc,transparent 53%),radial-gradient(ellipse at 100% 70%,#c6d3c4,transparent 65%)','#ffffff65','#ffffffa0','#ffffffb0','#ffffffc0','#a1b29f'],
- ['#293832','radial-gradient(ellipse at 10% 0%,#71847766,transparent 65%),radial-gradient(ellipse at 100% 90%,#132c25,transparent 60%)','#ffffff12','#ffffff25','#ffffff25','#ffffff22','#c0d2bf80'],
- ['#e4e6e0','radial-gradient(ellipse at 0% 20%,#d0e0d4,transparent 65%),radial-gradient(ellipse at 95% 45%,#dcd3e8,transparent 65%),radial-gradient(ellipse at 0% 100%,#eee0c9,transparent 65%)','#ffffff60','#ffffff9c','#ffffffb5','#ffffffb5','#a5ada3'],
- ['#d5e0d0','radial-gradient(ellipse at 95% 0%,#f2f5e9,transparent 65%),radial-gradient(ellipse at 0% 90%,#98b39a88,transparent 65%)','#f7fff34f','#f7fff390','#f6fff2a0','#f6fff2aa','#819f7e']];
+ [['#f8f7f0','#f4f3ed','#f8f6f1','#f3f6f0'],'#41483e',['#819c7e','#b39b70','#8ca0b0','#bb9282']]];
  const etch='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 65" fill="none" stroke="#657b61" stroke-width=".85"><path d="M20 60Q10 30 25 5M19 45Q1 39 7 23Q23 29 19 45ZM20 34Q37 30 34 15Q18 21 20 34ZM22 22Q9 17 14 8Q24 12 22 22Z"/><path d="M7 23L19 45M34 15L20 34M14 8L22 22" stroke-width=".4"/></svg>')+'")';
  let lastAppearance='';
  function decorate(){const k=prefs.appearance,dark=root.classList.contains('fm-night'),signature=k+':'+dark,changed=lastAppearance!==''&&lastAppearance!==signature;lastAppearance=signature;const list=el.entriesList;list.dataset.appearance=k;list.style.setProperty('--fm-etch',etch);
  const mix=(s,amount=25)=>'color-mix(in srgb,'+s+' '+amount+'%,#17241c)';
- if(k>=10){const g=glasses[k-10];list.style.setProperty('--fm-glass-surface',dark&&k!==11?mix(g[0],23):g[0]);list.style.setProperty('--fm-glass-light',dark&&k!==11?'radial-gradient(ellipse at 15% 15%,'+palettes[k][0]+'33,transparent 65%),radial-gradient(ellipse at 90% 80%,'+palettes[k][2]+'22,transparent 75%)':g[1]);list.style.setProperty('--fm-glass-highlight',dark?'#ffffff22':g[5])}
- list.querySelectorAll('.fm-card').forEach(card=>{if(k){const i=[...card.dataset.entryId].reduce((a,x)=>a+x.charCodeAt(0),0)%4,t=palettes[k],selected=card.dataset.selected==='true';let bg=t[0][i],ink=t[1],edge=Array.isArray(t[2])?t[2][i]:t[2],wash=t[3]?.[i];if(dark&&![1,5,11].includes(k)){bg=mix(bg,30);ink='#e1e9dc';if(wash)wash=mix(wash,24)}if(wash)bg='linear-gradient(135deg,'+bg+','+wash+')';if(k>=10){const g=glasses[k-10];bg=dark&&k!==11?(selected?'#ffffff24':'#ffffff10'):(selected?g[3]:g[2]);edge=dark?'#ffffff30':g[4];card.style.setProperty('--fm-selected-rim',dark?'#a6bba0':g[6])}else card.style.setProperty('--fm-selected-rim',edge);card.style.setProperty('--fm-card-bg',bg);card.style.setProperty('--fm-card-ink',ink);card.style.setProperty('--fm-card-border',edge)}
- if(changed&&!reduce.matches)card.animate([{opacity:.55},{opacity:1}],{duration:320,easing:'ease-out'})})}
+ if(k===10){
+   const a='var(--ink)',b='var(--poppy)',strength=12;
+   list.style.setProperty('--fm-glass-surface','var(--list)');
+   list.style.setProperty('--fm-glass-light',
+     'radial-gradient(ellipse at 0% 8%,color-mix(in srgb,'+a+' '+strength+'%,transparent),transparent 62%),'+
+     'radial-gradient(ellipse at 92% 77%,color-mix(in srgb,'+b+' 12%,transparent),transparent 76%)');
+   list.style.setProperty('--fm-glass-highlight',dark?'#ffffff17':'#ffffffad');
+ }
+ list.querySelectorAll('.fm-card').forEach(card=>{
+   let bg,ink,edge,rim;
+   if(k>10){
+     const selected=card.dataset.selected==='true';
+     const tint=['#9c8dcc','#e1949c','#89ae87'][k-11];
+     ink='var(--ink)';
+     bg='color-mix(in srgb,'+tint+(selected?' 22%':' 7%')+',var(--paper))';
+     edge='color-mix(in srgb,'+tint+' 28%,var(--rule))';
+     rim='color-mix(in srgb,'+tint+' 55%,var(--muted))';
+   }else if(k===10){
+     const selected=card.dataset.selected==='true';
+     bg=selected?'color-mix(in srgb,var(--picked) 84%,transparent)':
+       'color-mix(in srgb,var(--paper) 58%,transparent)';
+     ink='var(--ink)';
+     edge='color-mix(in srgb,var(--ink) 12%,transparent)';
+     rim='color-mix(in srgb,var(--poppy) 48%,var(--rule))';
+   }else if(k){
+     const i=[...card.dataset.entryId].reduce((a,x)=>a+x.charCodeAt(0),0)%4,t=palettes[k];
+     bg=t[0][i];ink=t[1];edge=Array.isArray(t[2])?t[2][i]:t[2];
+     let wash=t[3]?.[i];
+     if(dark&&![1,5].includes(k)){
+       bg=mix(bg,30);ink='#e1e9dc';
+       if(wash)wash=mix(wash,24);
+     }
+     if(wash)bg='linear-gradient(135deg,'+bg+','+wash+')';
+   }
+   if(k){
+     card.style.setProperty('--fm-selected-rim',rim||edge);
+     card.style.setProperty('--fm-card-bg',bg);
+     card.style.setProperty('--fm-card-ink',ink);
+     card.style.setProperty('--fm-card-border',edge);
+   }
+   if(changed&&!reduce.matches&&!Studio.still())card.animate([{opacity:.55},{opacity:1}],{duration:320,easing:'ease-out'});
+ });
+ }
 
  const system=matchMedia('(prefers-color-scheme: dark)');
 
  const brandParts={"initial":"<path d=\"M17 46C23 45 26 38 28 28L32 12C34 5 39 4 43 8C46 12 42 15 39 12C36 10 38 7 35 8L30 28H40L39 31H29L25 45C23 52 18 56 13 52C10 49 13 45 17 46Z\" fill=\"currentColor\"/><circle cx=\"44\" cy=\"45\" r=\"3.3\" fill=\"currentColor\"/>","flower":"<g fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\".6\"><path d=\"M32 31C14 25 10 10 21 10C28 9 31 17 32 24C32 9 43 4 49 13C53 21 44 28 37 31C51 26 60 36 54 43C48 51 37 44 34 37C39 52 28 59 21 51C16 45 23 37 28 34C12 42 3 32 10 25C16 20 25 26 32 31Z\"/></g><g fill=\"none\" stroke=\"var(--icon-paper,#8e9d85)\" stroke-width=\".75\"><path d=\"M32 32L18 28M32 32L23 16M32 32L45 17M32 32L49 40M32 32L26 49\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/></g>","mushroom":"<path d=\"M31 29C34 34 34 45 31 53L42 53C39 43 41 34 42 29Z\" fill=\"currentColor\"/><path d=\"M12 29Q13 22 24 13Q36 3 47 13Q58 21 59 29Q35 35 12 29Z\" fill=\"currentColor\"/><path d=\"M17 43L22 43L24 55H15Z\" fill=\"currentColor\"/><path d=\"M5 43Q10 28 20 32Q27 36 29 43Q16 47 5 43Z\" fill=\"currentColor\"/><g fill=\"none\" stroke=\"var(--icon-paper,#323638)\" stroke-width=\"1\" opacity=\".7\"><path d=\"M18 29L35 22L52 29M35 22V31M16 44L19 36L25 44\"/></g>","monogram":"<path d=\"M32 8C42 1 50 10 49 19C61 19 65 32 56 39C60 51 49 60 39 54C31 65 19 59 18 49C6 48 1 36 9 27C3 15 17 7 25 14Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><g transform=\"translate(10 9) scale(.7)\"><path d=\"M17 46C23 45 26 38 28 28L32 12C34 5 39 4 43 8C46 12 42 15 39 12C36 10 38 7 35 8L30 28H40L39 31H29L25 45C23 52 18 56 13 52C10 49 13 45 17 46Z\" fill=\"currentColor\"/><circle cx=\"44\" cy=\"45\" r=\"3.3\" fill=\"currentColor\"/></g>","leaf":"<path d=\"M5 43Q29 11 59 26M24 27Q18 12 8 12M38 22Q35 10 39 6M47 23Q57 13 61 16M20 33Q27 37 32 43M39 24Q42 34 48 38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g fill=\"currentColor\" opacity=\".8\"><path d=\"M8 12Q21 8 24 25Q8 25 8 12Z\"/><path d=\"M39 6Q49 16 38 22Q32 11 39 6Z\"/><path d=\"M61 16Q61 27 47 23Q49 13 61 16Z\"/><path d=\"M20 33Q34 30 32 43Q20 45 20 33Z\"/><path d=\"M39 24Q53 26 48 38Q36 36 39 24Z\"/></g>","floral":"<path d=\"M35 34Q51 39 45 62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g transform=\"translate(3 0) scale(.85)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M32 31C14 25 10 10 21 10C28 9 31 17 32 24C32 9 43 4 49 13C53 21 44 28 37 31C51 26 60 36 54 43C48 51 37 44 34 37C39 52 28 59 21 51C16 45 23 37 28 34C12 42 3 32 10 25C16 20 25 26 32 31Z\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/><path d=\"M32 27L32 23M36 32L41 30M31 37L29 42M27 31L23 29\"/></g><path d=\"M43 44Q56 33 58 43Q52 50 43 44Z\" fill=\"currentColor\" opacity=\".75\"/>"};
  const iconKeys=['initial','flower','mushroom','monogram'];
  function brandSvg(key,cls){return '<svg class="'+cls+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false" color="currentColor">'+brandParts[key]+'</svg>'}
- function applyBrand(dark){const mode=prefs.logo,word='<span class="fm-brand-word">flwr.</span>',decor=['','floral','mushroom','leaf','initial','monogram'][mode];const emblem=document.getElementById('welcome-content').content.querySelector('.poppy-mark').outerHTML;
- const markup=mode===0?emblem+word:mode<=3?word+brandSvg(decor,'fm-brand-decoration'):brandSvg(decor,'fm-brand-mark');$('brand-reset').innerHTML=markup;$('fm-mobile-brand').innerHTML=mode===0?emblem+word:mode<=3?word:brandSvg(decor,'fm-brand-mark');$('flwr-favicon').href='icons/'+iconKeys[prefs.appIcon]+'.svg';$('flwr-theme-color').content=dark?'#292B2D':'#E7E6E1'}
- function apply(){const dark=prefs.mode==='dark'||prefs.mode==='system'&&system.matches;root.classList.toggle('fm-night',dark);el.newEntryBtn.dataset.style=prefs.button;night.innerHTML=icons[prefs.toggle]+'<span>'+(dark?'Dark mode':'Light mode')+'</span>';night.setAttribute('aria-pressed',String(dark));selects.mode.value=prefs.mode;applyBrand(dark);decorate()}
+ function applyBrand(){const mode=prefs.logo,word='<span class="fm-brand-word">flwr.</span>',decor=['','floral','mushroom','leaf','initial','monogram'][mode];const emblem=document.getElementById('welcome-content').content.querySelector('.poppy-mark').outerHTML;
+ const markup=mode===0?emblem+word:mode<=3?word+brandSvg(decor,'fm-brand-decoration'):brandSvg(decor,'fm-brand-mark');$('brand-reset').innerHTML=markup;$('fm-mobile-brand').innerHTML=mode===0?emblem+word:mode<=3?word:brandSvg(decor,'fm-brand-mark');$('flwr-favicon').href='icons/'+iconKeys[prefs.appIcon]+'.svg'}
+ function apply(){const dark=prefs.mode==='dark'||prefs.mode==='system'&&system.matches;root.classList.toggle('fm-night',dark);Studio.palette();el.newEntryBtn.dataset.style=el.mobileNewBtn.dataset.style=prefs.button;night.innerHTML=icons[prefs.toggle]+'<span>'+(dark?'Dark mode':'Light mode')+'</span>';night.setAttribute('aria-pressed',String(dark));selects.mode.value=prefs.mode;applyBrand();decorate()}
  night.onclick=()=>{prefs.mode=root.classList.contains('fm-night')?'light':'dark';apply();store()};system.addEventListener('change',apply);
  const body=el.editorBody;
- let lastEntry=null, transition;
+ let lastEntry=null, transition, pendingReveal;
  const textModes=[
-   {transform:'translateY(3px)'}, {filter:'blur(.6px)'},
-   {transform:'translateX(4px)'}, {color:'var(--fm-accent)'}
+   {transform:'translateY(5px)'}, {filter:'blur(1px)'},
+   {transform:'translateX(6px)'}, {color:'var(--poppy)'}
  ];
- function finishReveal(){transition?.cancel();transition=null}
- function reveal(entry){
-   if(!entry?.content || reduce.matches || prefs.text===4 || document.activeElement===body || !body.animate) return;
-   transition=body.animate([{opacity:.78,...textModes[prefs.text]}, {opacity:1,transform:'none',filter:'none'}],
-     {duration:175,easing:'ease-out'});
+ function finishReveal(){
+   cancelAnimationFrame(pendingReveal);
+   transition?.cancel();
+   transition=null;
+ }
+ // Opening a card is an action in its own right, even if its ID did not change.
+ function reveal(){
+   finishReveal();
+   const entry=getActiveEntry();
+   if(!entry?.content || reduce.matches || Studio.still() || prefs.text===4 || !body.animate)return;
+   pendingReveal=requestAnimationFrame(()=>{
+     if(entry!==getActiveEntry() || !body.clientHeight || document.querySelector('#fx-auth[open]'))return;
+     const mode=entry.marks?.length?{}:textModes[prefs.text];
+     transition=body.animate([{opacity:.42,...mode},{opacity:1,transform:'none',filter:'none'}],
+       {duration:360,easing:'cubic-bezier(.18,.7,.2,1)',id:'entry-reveal'});
+   });
  }
  const oldEditor=renderEditor;
  renderEditor=function(){
-   const previous=lastEntry;
    oldEditor();
-   const entry=getActiveEntry();
-   lastEntry=entry?.id??null;
-   if(previous!==lastEntry){
+   const next=getActiveEntry()?.id??null;
+   if(lastEntry!==next){
      finishReveal();
      body.scrollTop=0;
      body.parentElement.parentElement.scrollTop=0;
-     if(previous!==null)reveal(entry);
+     lastEntry=next;
    }
  };
+ document.addEventListener('flwr:open-entry',reveal);
+ document.addEventListener('flwr:close-journal',finishReveal);
+ document.addEventListener('flwr:motion',finishReveal);
  for(const field of [body,el.editorTitle]){
-   for(const event of ['pointerdown','focus','keydown','beforeinput','compositionstart','input','scroll','flwr:layoutchange']) field.addEventListener(event,finishReveal);
+   for(const event of ['pointerdown','keydown','beforeinput','compositionstart','input','wheel','touchstart'])
+     field.addEventListener(event,finishReveal);
  }
  window.addEventListener('resize',finishReveal);
  reduce.addEventListener('change',finishReveal);
 
  // Reorder only in unfiltered view; mutate the existing entry array and save using original safeguards.
+ el.entriesList.addEventListener('flwr:selection',()=>{
+   for(const card of el.entriesList.querySelectorAll('.fm-card')){
+     const selected=card.dataset.entryId===state.activeId;
+     if(card.dataset.selected===String(selected))continue;
+     card.dataset.selected=String(selected);
+     card.classList.toggle('bg-flwr-sageSelected',selected);
+     card.classList.toggle('hover:bg-black/[0.025]',!selected);
+     const e=state.entries.find(item=>item.id===card.dataset.entryId);
+     if(!e)continue;
+     const words=countWords(e.content);
+     card.querySelector('h3').textContent=getCleanCardTitle(e.title);
+     card.children[1].textContent=formatShortDate(e.dateISO)+' · '+words+(words===1?' word':' words');
+     card.querySelector('p').textContent=getPreviewSnippet(e.content);
+     card.parentElement.querySelector('.fx-touch')?.setAttribute('aria-label','Actions for '+getCleanCardTitle(e.title));
+   }
+   decorate();
+ });
  const oldList=renderEntriesList;
- renderEntriesList=function(){oldList();const filtered=getFilteredEntries();[...el.entriesList.querySelectorAll(':scope > button')].forEach((c,i)=>{c.classList.add('fm-card');c.dataset.entryId=filtered[i].id;c.dataset.selected=String(filtered[i].id===state.activeId);c.title='Open entry; Alt + Arrow Up/Down to reorder'});decorate()};
+ renderEntriesList=function(){oldList();const filtered=getFilteredEntries();[...el.entriesList.querySelectorAll(':scope > button')].forEach((c,i)=>{c.classList.add('fm-card');c.dataset.entryId=filtered[i].id;c.dataset.selected=String(filtered[i].id===state.activeId);c.title='Double-click or press F2 to rename · Alt + ↑ or ↓ to reorder'});decorate()};
  let drag=null,suppressClick=false;
  function allowed(){return state.filterMode==='all'&&!state.searchQuery.trim()&&!state.storageReadFailed}
  function reorder(id,to){if(!allowed())return;const from=state.entries.findIndex(e=>e.id===id);if(from<0||to<0||from===to)return;const previous=[...state.entries],next=[...previous];next.splice(to,0,next.splice(from,1)[0]);state.entries=next;if(!commitEntries())state.entries=previous;renderEntriesList()}
@@ -1914,23 +1971,33 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  function draw(){raf=0;a+=(ta-a)*(reduce.matches?1:.16);y+=(ty-y)*(reduce.matches?1:.2);if(reduce.matches){dx=tdx;v=0}else{v=(v+(tdx-dx)*.12)*.69;dx+=v}const h=seam.clientHeight;if(!ctx||!h)return;ctx.clearRect(0,0,84,h);ctx.beginPath();for(let t=0;t<=h;t+=2){const x=42+a*dx*.65*Math.exp(-3*((t-y)/100)**2);if(t===0)ctx.moveTo(x,t);else ctx.lineTo(x,t)}ctx.strokeStyle=root.classList.contains('fm-night')?'rgba(150,180,140,'+(.25+a*.6)+')':'rgba(115,145,105,'+(.25+a*.6)+')';ctx.lineWidth=1+a*.5;ctx.stroke();if(Math.abs(a-ta)>.002||Math.abs(y-ty)>.2||Math.abs(dx-tdx)>.01||Math.abs(v)>.01)wake()}
  function fit(){const d=devicePixelRatio||1;canvas.width=84*d;canvas.height=Math.max(1,seam.clientHeight*d);ctx?.setTransform(d,0,0,d,0,0);wake()}
  shell.addEventListener('pointermove',e=>{if(!desktop.matches||state.focusMode)return;const r=seam.getBoundingClientRect(),dist=e.clientX-r.left-r.width/2;ta=Math.max(0,1-Math.abs(dist)/65);tdx=Math.max(-18,Math.min(18,dist));ty=Math.max(0,Math.min(r.height,e.clientY-r.top));wake()});shell.addEventListener('pointerleave',()=>{ta=0;tdx=0;wake()});new ResizeObserver(fit).observe(seam);fit();
+ document.addEventListener('flwr:premium',()=>{
+   for(const key of Object.keys(selects))selects[key].value=String(prefs[key]);
+   apply();
+ });
  goal=prefs.collapsed?52:bound(prefs.width);paint(goal);apply();
 }
 
 
       function installEntryActions(){
-        const reduced=matchMedia('(prefers-reduced-motion: reduce)'),prefs={actions:0,delete:0};
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)'),prefs=Studio.preferences({actions:0,delete:0},{actions:0,delete:0},'flwr_entry_actions_v1');
         try{const x=JSON.parse(localStorage.getItem('flwr_entry_actions_v1')||'{}');if(Number.isInteger(x.actions)&&x.actions>=0&&x.actions<6)prefs.actions=x.actions;if(Number.isInteger(x.delete)&&x.delete>=0&&x.delete<4)prefs.delete=x.delete}catch{}
         for(const [key,label,options] of [['actions','Entry actions',['Floating Dock','Hidden Shelf','Paper Crease','Magnetic Constellation','Suspended Capsule','Silk Thread']],['delete','Delete animation',['Particle Drift','Page Curl','Ink Bleed','Off']]]){
-          const row=document.createElement('label'),sel=document.createElement('select');row.textContent=label;options.forEach((n,i)=>sel.add(new Option(n,i)));sel.value=prefs[key];sel.onchange=()=>{prefs[key]=+sel.value;try{localStorage.setItem('flwr_entry_actions_v1',JSON.stringify(prefs))}catch{}renderEntriesList()};row.append(sel);document.getElementById('fm-settings').append(row)
+          const row=document.createElement('label'),sel=document.createElement('select');row.textContent=label;
+          sel.dataset.setting=key;document.addEventListener('flwr:premium',()=>{sel.value=prefs[key]});options.forEach((n,i)=>sel.add(new Option(n,i)));sel.value=prefs[key];sel.onchange=()=>{prefs[key]=+sel.value;try{localStorage.setItem('flwr_entry_actions_v1',JSON.stringify(prefs))}catch{}renderEntriesList()};row.append(sel);document.getElementById('fm-settings').append(row)
         }
+        // A delayed license response must not replace a focused rename field.
+        document.addEventListener('flwr:premium',()=>{
+          if(!el.entriesList.querySelector('.fx-rename'))renderEntriesList();
+          else for(const bar of el.entriesList.querySelectorAll('.fx-actions'))bar.dataset.style=prefs.actions;
+        });
         let undoItems=[],timer=0,pending=new Set();const undo=document.createElement('div');undo.className='fx-undo';undo.hidden=true;undo.setAttribute('role','status');undo.innerHTML='<span>Entry deleted</span><button type="button">Undo</button>';document.body.append(undo);
         document.addEventListener('flwr:restored',()=>{undoItems=[];undo.hidden=true;clearTimeout(timer)});
         function change(next,active=state.activeId){const old=state.entries,oldId=state.activeId;state.entries=next;state.activeId=active;if(!commitEntries()){state.entries=old;state.activeId=oldId;showToast('Changes not saved');return false}renderEntriesList();renderEditor();renderGarden();return true}
         const find=id=>state.entries.find(e=>e.id===id),cardFor=id=>[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===id);
         function edit(id,fn){if(state.storageReadFailed||pending.has(id)||!find(id))return false;return change(state.entries.map(e=>e.id===id?fn({...e}):e))}
         function duplicate(id){let e=find(id);if(!e||state.storageReadFailed)return;let copy={...JSON.parse(JSON.stringify(e)),id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2),title:getCleanCardTitle(e.title)+' (Copy)',pinned:false};if(change([copy,...state.entries],copy.id)){resetFilters();renderEntriesList();el.entriesList.scrollTop=0;showToast('Entry duplicated')}}
-        function exportOne(id){let e=find(id);if(!e)return;let slug=e.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');downloadFile((slug||'entry')+'.md','# '+(e.title||'Untitled')+'\n*'+formatFullEditorialDate(e.dateISO)+'*\n\n'+e.content+'\n','text/markdown;charset=utf-8')}
+        function exportOne(id){let e=find(id);if(!e)return;let slug=e.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');downloadFile((slug||'entry')+'.md','# '+(e.title||'A fresh page')+'\n*'+formatFullEditorialDate(e.dateISO)+'*\n\n'+e.content+'\n','text/markdown;charset=utf-8')}
         async function remove(id){if(!find(id)||pending.has(id)||state.storageReadFailed)return;const original=find(id);const oldContent=original.content,oldTitle=original.title;pending.add(id);const wrap=cardFor(id)?.parentElement;
           if(wrap&&!reduced.matches&&prefs.delete!==3){const r=wrap.getBoundingClientRect();if(prefs.delete===0)for(let i=0;i<55;i++){const d=document.createElement('i');Object.assign(d.style,{position:'fixed',zIndex:9997,left:r.left+(i*47.7)%r.width+'px',top:r.top+(i*29.3)%r.height+'px',width:2+i%3+'px',height:2+i%3+'px',borderRadius:'50%',background:['#879d8a','#5b7066','#b2bdb0'][i%3],pointerEvents:'none'});document.body.append(d);d.animate([{opacity:0},{opacity:.7,offset:.2},{opacity:0,transform:'translate('+(15+i%8*5)+'px,'+(-8-i%9*4)+'px) scale(.2)'}],{duration:600+i%6*30,delay:i%12*12}).finished.then(()=>d.remove(),()=>d.remove())}
             const frames=prefs.delete===1?[{transform:'none'},{transform:'perspective(500px) rotateY(-85deg) rotateZ(-8deg)',opacity:0}]:prefs.delete===2?[{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(13px)',transform:'scale(.65)'}]:[{opacity:1},{opacity:0,filter:'blur(8px)',transform:'translateY(-7px)'}];try{await wrap.animate(frames,{duration:780,fill:'forwards'}).finished}catch{}}
@@ -1940,29 +2007,97 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const at=state.entries.findIndex(e=>e===original);if(at>=0){const item=JSON.parse(JSON.stringify(state.entries[at])),next=state.entries.filter(e=>e.id!==id);if(change(next,state.activeId===id?([...next].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))[0]?.id||null):state.activeId)){undoItems.push({item,at});undo.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{undoItems=[];undo.hidden=true},15000)}else renderEntriesList()}pending.delete(id);if(wrap?.isConnected){wrap.getAnimations().forEach(a=>a.cancel());renderEntriesList()}
         }
         undo.querySelector('button').onclick=()=>{let x=undoItems.at(-1);if(!x)return;let next=[...state.entries];if(next.some(e=>e.id===x.item.id))return;next.splice(Math.min(x.at,next.length),0,x.item);if(change(next,state.activeId||x.item.id)){undoItems.pop();undo.hidden=!undoItems.length}};
-        function rename(id,wrap){const e=find(id),card=cardFor(id);if(!e||!card)return;const input=document.createElement('input');input.className='fx-rename';input.value=e.title;input.setAttribute('aria-label','Rename entry');card.style.display='none';wrap.prepend(input);input.focus();input.select();let done=false;const end=save=>{if(done)return;done=true;const value=input.value;input.remove();card.style.display='';if(save)edit(id,n=>({...n,title:value}))};input.onblur=()=>end(true);input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();end(true)}else if(ev.key==='Escape'){ev.preventDefault();end(false)}}}
+        function rename(id,wrap){
+          const e=find(id),card=cardFor(id);
+          if(!e||!card||state.storageReadFailed||pending.has(id)||wrap.querySelector('.fx-rename'))return;
+          dismissActions(null);
+          const input=document.createElement('input');
+          input.className='fx-rename';input.value=e.title;input.placeholder='A fresh page';
+          input.setAttribute('aria-label','Rename entry');
+          card.inert=true;wrap.prepend(input);input.focus();input.select();
+          let done=false;
+          function end(save,focus){
+            if(done)return;
+            done=true;
+            const value=input.value.trim();
+            input.remove();card.inert=false;
+            if(save&&value!==e.title&&find(id)===e){
+              // Keep an unsaved rename available for backup, just like editor text.
+              // Update in place so clicking a different card to finish still opens it.
+              e.title=value;
+              persistEntries(true);
+              const title=getCleanCardTitle(value);
+              card.querySelector('h3').textContent=title;
+              wrap.querySelector('.fx-touch').setAttribute('aria-label','Actions for '+title);
+              if(state.activeId===id)renderEditor();
+              if(state.searchQuery.trim())renderEntriesList();
+            }
+            if(focus)cardFor(id)?.focus({preventScroll:true});
+          }
+          input.onblur=()=>end(true,false);
+          input.onkeydown=ev=>{
+            if(ev.isComposing||!['Enter','Escape'].includes(ev.key))return;
+            ev.preventDefault();ev.stopPropagation();end(ev.key==='Enter',true);
+          };
+        }
+        let titleTimer,waitingCard;
+        function cancelTap(){clearTimeout(titleTimer);waitingCard=null}
+        document.addEventListener('pointerdown',ev=>{if(waitingCard&&!waitingCard.contains(ev.target))cancelTap()},true);
         const prior=renderEntriesList;renderEntriesList=function(){prior();let pinned=false,normal=false;for(const card of [...el.entriesList.querySelectorAll(':scope > .fm-card')]){const id=card.dataset.entryId,e=find(id);if(!e)continue;const wrap=document.createElement('div');wrap.className='fx-wrap';card.before(wrap);wrap.append(card);if(e.pinned&&!pinned||!e.pinned&&pinned&&!normal){const label=document.createElement('div');label.className='fx-pin-label';label.textContent=e.pinned?'PINNED':'ENTRIES';wrap.before(label);if(e.pinned)pinned=true;else normal=true}
-          const bar=document.createElement('div');bar.className='fx-actions';bar.dataset.style=prefs.actions;bar.setAttribute('role','group');bar.setAttribute('aria-label','Entry actions');
-          const actions=[[e.pinned?'↧':'↟',e.pinned?'Unpin':'Pin',()=>{const before=card.getBoundingClientRect();if(edit(id,n=>({...n,pinned:!n.pinned}))&&!reduced.matches){const after=cardFor(id);after?.animate([{transform:'translateY('+(before.top-after.getBoundingClientRect().top)+'px)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,1.3,.3,1)'})}}],[e.starred?'★':'☆',e.starred?'Unfavourite':'Favourite',()=>{if(edit(id,n=>({...n,starred:!n.starred}))&&!reduced.matches)cardFor(id)?.animate([{transform:'scale(.97)'},{transform:'scale(1.03)'},{transform:'none'}],{duration:530})}],['✎','Rename',()=>rename(id,wrap)],['▣','Duplicate',()=>duplicate(id)],['↓','Export Markdown',()=>exportOne(id)],['×','Delete',()=>remove(id)]];
-          actions.forEach(([symbol,label,fn],i)=>{const b=document.createElement('button');b.type='button';b.textContent=symbol;b.title=label;b.setAttribute('aria-label',label);b.style.setProperty('--i',i);b.onpointerdown=ev=>ev.stopPropagation();b.onclick=ev=>{ev.stopPropagation();fn()};bar.append(b)});wrap.append(bar);const touch=document.createElement('button');touch.type='button';touch.className='fx-touch';touch.textContent='•••';
+          card.addEventListener('dblclick',ev=>{ev.preventDefault();cancelTap();rename(id,wrap)});
+          card.addEventListener('keydown',ev=>{if(ev.key==='F2'){ev.preventDefault();rename(id,wrap)}});
+          // Only a phone title tap needs to wait. Other taps open the page immediately.
+          card.addEventListener('click',ev=>{
+            if(innerWidth>=768||!ev.detail||!ev.target.closest('h3'))return;
+            ev.stopImmediatePropagation();
+            if(waitingCard===card){cancelTap();rename(id,wrap);return}
+            cancelTap();waitingCard=card;
+            titleTimer=setTimeout(()=>{waitingCard=null;if(card.isConnected&&card.clientWidth)card.click()},300);
+          },true);
+          const bar=document.createElement('div');bar.className='fx-actions';bar.hidden=true;bar.setAttribute('popover','manual');bar.dataset.style=prefs.actions;bar.setAttribute('role','group');bar.setAttribute('aria-label','Entry actions');
+          const actions=[[e.pinned?'Unpin':'Pin',()=>{const before=card.getBoundingClientRect();if(edit(id,n=>({...n,pinned:!n.pinned}))&&!reduced.matches){const after=cardFor(id);after?.animate([{transform:'translateY('+(before.top-after.getBoundingClientRect().top)+'px)'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,1.3,.3,1)'})}}],[e.starred?'Unfavourite':'Favourite',()=>{if(edit(id,n=>({...n,starred:!n.starred}))&&!reduced.matches)cardFor(id)?.animate([{transform:'scale(.97)'},{transform:'scale(1.03)'},{transform:'none'}],{duration:530})}],['Rename',()=>rename(id,wrap)],['Duplicate',()=>duplicate(id)],['Export Markdown',()=>exportOne(id)],['Delete',()=>remove(id)]];
+          actions.forEach(([label,fn],i)=>{
+            const b=document.createElement('button');
+            b.type='button';b.title=label;b.setAttribute('aria-label',label);
+            b.innerHTML=Stationery.icon(i);
+            b.append(label==='Export Markdown'?'Export .md':label);
+            b.onclick=ev=>{ev.stopPropagation();dismissActions(null,true);fn()};
+            bar.append(b);
+          });
+          wrap.append(bar);
+          const touch=document.createElement('button');
+          touch.type='button';touch.className='fx-touch';touch.innerHTML=Stationery.icon(6);
           touch.title='Entry actions';
           touch.setAttribute('aria-label','Actions for '+getCleanCardTitle(e.title));
           touch.setAttribute('aria-expanded','false');
-          touch.onclick=()=>{
-            const open=wrap.classList.toggle('fx-open');
-            touch.setAttribute('aria-expanded',String(open));
+          touch.onclick=event=>{
+            const opening=!wrap.classList.contains('fx-open');
+            dismissActions(null);
+            if(!opening)return;
+            wrap.classList.add('fx-open');touch.setAttribute('aria-expanded','true');
+            bar.hidden=false;
+            if(bar.showPopover)bar.showPopover();
+            const anchor=touch.getBoundingClientRect(),w=bar.offsetWidth,h=bar.offsetHeight;
+            const top=anchor.bottom+h+12>innerHeight?anchor.top-h-4:anchor.bottom+4;
+            bar.style.left=Math.max(8,Math.min(innerWidth-w-8,anchor.right-w))+'px';
+            bar.style.top=Math.max(8,Math.min(innerHeight-h-8,top))+'px';
+            if(event.detail===0)bar.firstElementChild.focus({preventScroll:true});
           };
           wrap.insertBefore(touch,bar)
         }};
         function dismissActions(except,focus=false){
           for(const wrap of el.entriesList.querySelectorAll('.fx-open')){
-            if(wrap.contains(except))continue;
-            wrap.classList.remove('fx-open');
+            const bar=wrap.querySelector('.fx-actions');
+            if(bar.contains(except)||wrap.querySelector('.fx-touch').contains(except))continue;
+            if(bar.hidePopover&&bar.matches(':popover-open'))bar.hidePopover();
+            bar.hidden=true;wrap.classList.remove('fx-open');
             const button=wrap.querySelector('.fx-touch');
             button.setAttribute('aria-expanded','false');
             if(focus)button.focus({preventScroll:true});
           }
         }
+        el.entriesList.addEventListener('scroll',()=>dismissActions(null));
+        window.addEventListener('resize',()=>dismissActions(null));
         document.addEventListener('pointerdown',ev=>dismissActions(ev.target));
         document.addEventListener('focusin',ev=>dismissActions(ev.target));
         document.addEventListener('keydown',ev=>{if(ev.key==='Escape')dismissActions(null,true)});
@@ -1972,12 +2107,16 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
 
       function installWritingDetails(){
-        const b=el.editorBody,reduce=matchMedia('(prefers-reduced-motion: reduce)'),prefs={typing:0,speed:350,caret:0,pigment:0,thickness:3};
-        try{const p=JSON.parse(localStorage.getItem('flwr_writing_details_v1')||'{}');for(const k of Object.keys(prefs))if(Number.isFinite(p[k]))prefs[k]=p[k];prefs.typing=Math.max(0,Math.min(1,Math.round(prefs.typing)));prefs.caret=Math.max(0,Math.min(2,Math.round(prefs.caret)));prefs.speed=Math.max(120,Math.min(900,prefs.speed));prefs.pigment=Math.max(0,Math.min(5,Math.round(prefs.pigment)));prefs.thickness=Math.max(1,Math.min(6,prefs.thickness))}catch{}
+        const b=el.editorBody,reduce=matchMedia('(prefers-reduced-motion: reduce)'),writing={typing:0,speed:350,caret:0,pigment:0,thickness:3};
+        let prefs={...writing};
+        try{const p=JSON.parse(localStorage.getItem('flwr_writing_details_v1')||'{}');for(const k of Object.keys(prefs))if(Number.isFinite(p[k]))prefs[k]=p[k];prefs.typing=Math.max(0,Math.min(3,Math.round(prefs.typing)));prefs.caret=Math.max(0,Math.min(2,Math.round(prefs.caret)));prefs.speed=Math.max(120,Math.min(900,prefs.speed));prefs.pigment=Math.max(0,Math.min(5,Math.round(prefs.pigment)));prefs.thickness=Math.max(1,Math.min(6,prefs.thickness))}catch{}
+        prefs=Studio.preferences(prefs,writing,'flwr_writing_details_v1',['typing','speed','caret']);
         const persist=()=>{try{localStorage.setItem('flwr_writing_details_v1',JSON.stringify(prefs))}catch{}};
         const setting=document.getElementById('fm-settings');
-        for(const [key,label,options] of [['typing','Typing animation',['Living Ink','Off']],['caret','Caret',['Classic','Little Seed','Quill Tip']]]){const row=document.createElement('label'),s=document.createElement('select');row.textContent=label;options.forEach((n,i)=>s.add(new Option(n,i)));s.value=prefs[key];s.onchange=()=>{prefs[key]=+s.value;persist();stopInk();schedule()};row.append(s);setting.append(row)}
-        const speed=document.createElement('label');speed.textContent='Living Ink speed';const slider=document.createElement('input');slider.type='range';slider.min=120;slider.max=900;slider.step=10;slider.value=prefs.speed;slider.setAttribute('aria-label','Living Ink duration in milliseconds');slider.oninput=()=>{prefs.speed=+slider.value;slider.title=prefs.speed+' ms';persist()};speed.append(slider);setting.append(speed);
+        for(const [key,label,options] of [['typing','Typing animation',['Living Ink','Off','Dewdrop','Little Bloom']],['caret','Caret',['Classic','Little Seed','Quill Tip']]]){const row=document.createElement('label'),s=document.createElement('select');row.textContent=label;
+          s.dataset.setting=key;document.addEventListener('flwr:premium',()=>{s.value=prefs[key]});options.forEach((n,i)=>s.add(new Option(n,i)));s.value=prefs[key];s.onchange=()=>{prefs[key]=+s.value;persist();stopInk();schedule()};row.append(s);setting.append(row)}
+        const speed=document.createElement('label');speed.textContent='Animation duration';const slider=document.createElement('input');slider.dataset.setting='speed';slider.type='range';slider.min=120;slider.max=900;slider.step=10;slider.value=prefs.speed;slider.setAttribute('aria-label','Animation duration in milliseconds');slider.oninput=()=>{prefs.speed=+slider.value;slider.title=prefs.speed+' ms';persist()};speed.append(slider);setting.append(speed);
+        document.addEventListener('flwr:premium',()=>{slider.value=prefs.speed;stopInk();schedule()});
         const canvas=document.createElement('canvas');canvas.id='fx-writing-layer';canvas.hidden=true;canvas.setAttribute('aria-hidden','true');document.body.append(canvas);const ctx=canvas.getContext('2d');
         const caret=document.createElement('div');caret.id='fx-caret';caret.setAttribute('aria-hidden','true');document.body.append(caret);
         const mirror=document.createElement('div');mirror.setAttribute('aria-hidden','true');Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',whiteSpace:'pre-wrap',overflowWrap:'break-word',overflow:'hidden',margin:'0',zIndex:-1});document.body.append(mirror);
@@ -1996,9 +2135,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const entry=getActiveEntry(),marks=validMarks(entry);
           const accent=prefs.caret && document.activeElement===b && !composing &&
             !reduce.matches && b.selectionStart===b.selectionEnd && b.value.length<30000;
-          canvas.hidden=true;
+          if(!marks.length)canvas.hidden=true;
           if ((!marks.length && !accent) || !b.clientWidth || !b.clientHeight ||
-              document.querySelector('dialog[open]') || !el.settingsModal.classList.contains('hidden')) return;
+              document.querySelector('dialog[open]') || !el.settingsModal.classList.contains('hidden')){canvas.hidden=true;return}
           layout();
           if(ctx && marks.length){
             const d=Math.min(devicePixelRatio||1,2);
@@ -2032,7 +2171,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(action==='copy'){try{await navigator.clipboard.writeText(s.text);showToast('Passage copied')}catch{showToast('Could not copy passage')};close();return}
           if(state.storageReadFailed){close();showToast('Storage unavailable');return}
           if(action==='mark'||action==='remove'){const old=e.marks;const next=validMarks(e).filter(m=>m.end<=s.start||m.start>=s.end);if(action==='mark')next.push({...s,color:prefs.pigment,thickness:prefs.thickness});e.marks=next;if(!commitEntries())e.marks=old;close();schedule();return}
-          if(action==='quote'||action==='reflection'){const old=state.entries,oldId=state.activeId;const item={id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now(),title:action==='quote'?'Saved passage':'Reflection',dateISO:localDateISO(),starred:false,content:s.text+'\n\n— From '+(e.title||'Untitled entry')+(action==='reflection'?'\n\nMy reflection:\n':''),sourceEntryId:e.id};state.entries=[item,...old];state.activeId=item.id;if(!commitEntries()){state.entries=old;state.activeId=oldId}else{renderEntriesList();renderEditor();renderGarden()}close()}
+          if(action==='quote'||action==='reflection'){const old=state.entries,oldId=state.activeId;const item={id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now(),title:action==='quote'?'Saved passage':'Reflection',dateISO:localDateISO(),starred:false,content:s.text+'\n\n— From '+(e.title||'A fresh page')+(action==='reflection'?'\n\nMy reflection:\n':''),sourceEntryId:e.id};state.entries=[item,...old];state.activeId=item.id;if(!commitEntries()){state.entries=old;state.activeId=oldId}else{renderEntriesList();renderEditor();renderGarden()}close()}
         });
         document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==markBtn)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
         b.addEventListener('compositionstart',()=>{composing=true;schedule()});b.addEventListener('compositionend',()=>{composing=false;schedule()});
@@ -2042,16 +2181,21 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           e.marks=e.marks.flatMap(m=>{if(!m||!Number.isInteger(m.start)||!Number.isInteger(m.end))return[];let n=m.end<=p?m:m.start>=end?{...m,start:m.start+delta,end:m.end+delta}:null;return n&&now.slice(n.start,n.end)===n.text?[n]:[]})
         }else if(e&&Array.isArray(e.marks))e.marks=validMarks(e);before=null;close();schedule();
         });
+        // Only animate the trace by the save indicator. The browser always owns the glyphs.
+        const trace=document.getElementById('ink-trace');
         let ink;
         const stopInk=()=>{ink?.cancel();ink=null};
-        b.addEventListener('input',ev=>{
-          if (composing || ev.isComposing || reduce.matches || prefs.typing ||
-              ev.inputType!=='insertText' || !ev.data || !el.saveDot.animate) return;
-          if(ink?.playState==='running')return;
-          ink=el.saveDot.animate([{boxShadow:'0 0 0 0 var(--fm-soft)'},{boxShadow:'0 0 0 6px transparent'}],
-            {duration:prefs.speed,easing:'ease-out'});
-        });
-        b.addEventListener('blur',stopInk);
+        function writingPulse(ev){
+          if(composing || ev.isComposing || ev.inputType!=='insertText' || !ev.data ||
+             ink?.playState==='running')return;
+          ink=Studio.pulse(trace,prefs.typing,prefs.speed);
+        }
+        for(const field of [b,el.editorTitle]){
+          field.addEventListener('input',writingPulse);
+          field.addEventListener('blur',stopInk);
+          field.addEventListener('compositionstart',stopInk);
+        }
+        document.addEventListener('flwr:motion',stopInk);
         reduce.addEventListener('change',()=>{stopInk();schedule()});
         for(const name of ['scroll','focus','blur','click','select','flwr:layoutchange'])b.addEventListener(name,schedule);
         document.addEventListener('selectionchange',()=>{if(prefs.caret)schedule()});
@@ -2067,6 +2211,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
 
       function installLocalWelcome(){
+        let unmountScenes;
         const dialog=document.createElement('dialog');dialog.id='fx-auth';dialog.autofocus=true;dialog.setAttribute('aria-label','Welcome to flwr');document.body.append(dialog);
         // Original practice passages. Marking a sample never changes journal data.
         const passages=[
@@ -2078,6 +2223,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         try{profile=localStorage.getItem('flwr_local_profile_v1')||'';sessionOpen=sessionStorage.getItem('flwr_local_session_v1')==='open'}catch{}
         const color=i=>palette[Number(document.documentElement.classList.contains('fm-night'))][i];
         const signout=document.createElement('button');signout.type='button';signout.className='fx-signout';signout.textContent='Close journal';el.settingsBtn.before(signout);
+        const smallPhone=matchMedia('(max-width:767px) and (max-height:730px)');
+        function positionSettings(){
+          if(smallPhone.matches)document.getElementById('close-sidebar-mobile').before(el.settingsBtn);
+          else document.getElementById('meadow-slot').after(el.settingsBtn);
+        }
+        el.settingsBtn.setAttribute('aria-label','Settings & backup');
+        smallPhone.addEventListener('change',positionSettings);
+        positionSettings();
         const mobileExit=document.createElement('button');mobileExit.type='button';mobileExit.className='fx-signout';mobileExit.textContent='Close journal';mobileExit.title='Return to welcome screen';el.moreDropdown.append(mobileExit);
         function closeJournal(){if(!commitEntries()){showToast('Journal is not saved. Export a backup before closing.');return}el.moreDropdown.classList.add('hidden');try{sessionStorage.removeItem('flwr_local_session_v1')}catch{}sessionOpen=false;
           document.dispatchEvent(new Event('flwr:close-journal'));
@@ -2118,6 +2271,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           try{sessionStorage.setItem('flwr_local_session_v1','open')}catch{}
           sessionOpen=true;
           if(dialog.open)dialog.close();
+          unmountScenes?.();
+          unmountScenes=null;
+          document.dispatchEvent(new Event("flwr:journal-opened"));
           dialog.replaceChildren();
           resetFilters();
           if(destination==='resume'){
@@ -2127,6 +2283,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             }catch{}
           }
           renderEntriesList();renderEditor();renderGarden();
+          if(innerWidth>=768 && ['journal','resume'].includes(destination))document.dispatchEvent(new Event('flwr:open-entry'));
           if(destination==='library'){
             document.getElementById('paper-portal-launch')?.click();
             return;
@@ -2159,11 +2316,18 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         function show(){
           stopPencil();watch?.disconnect();
           dialog.replaceChildren(document.getElementById('welcome-content').content.cloneNode(true));
-          $('fx-enter').querySelector('span').textContent=state.storageReadFailed?'Recover journal':state.entries.length?'Open journal':'Start writing';
+          unmountScenes?.();
+          unmountScenes=mountScenes(dialog.querySelector('.scenery'));
+          if(Studio.isPreview){
+            $('google').hidden=false;
+            $('google').onclick=()=>{$('guest-note').textContent='Google sign-in is unavailable in this preview. Write as a guest to try the journal.'};
+          }
+          $('fx-enter').querySelector('span').textContent=state.storageReadFailed?'Recover journal':state.entries.length?'Open journal':'Write as a guest';
           $('open-library').hidden=!document.getElementById('paper-portal-launch');
           $('fx-enter').onclick=$('bottom-start').onclick=()=>enter(state.storageReadFailed?'settings':'journal');
           $('open-library').onclick=()=>enter('library');
           $('cover-settings').onclick=()=>enter('settings');
+          $('cover-pricing').onclick=Studio.openPricing;
           $('cover-about').onclick=()=>{
             $('features').focus({preventScroll:true});
             $('features').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
@@ -2187,6 +2351,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           $('fx-replay-pencil').onclick=()=>{stopPencil();marks[index].clear();done.delete(index);manual.delete(index);sync();redraw();schedule(200)};
           greeting();
           if(!dialog.open)dialog.showModal();
+          dialog.focus({preventScroll:true});
           dialog.scrollTop=0;
           paint();
         }
@@ -2611,10 +2776,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         function refreshEntriesPicker(){
           entryPicker.replaceChildren();
           if(!state.entries.length){const o=document.createElement('option');o.textContent='No entry';o.value='';entryPicker.append(o)}
-          for(const entry of state.entries){const o=document.createElement('option');o.value=entry.id;o.textContent=entry.title||'Untitled';entryPicker.append(o)}
+          for(const entry of state.entries){const o=document.createElement('option');o.value=entry.id;o.textContent=entry.title||'A fresh page';entryPicker.append(o)}
           entryPicker.value=getActiveEntry()?.id||'';
         }
-        entryPicker.onchange=()=>{flushPendingSave();state.activeId=entryPicker.value;renderEditor();renderEntriesList()};
+        entryPicker.onchange=()=>{flushPendingSave();state.activeId=entryPicker.value;renderEditor();renderEntriesList();document.dispatchEvent(new Event('flwr:open-entry'))};
         writingBar.querySelector('[data-new]').onclick=()=>{createNewEntry();refreshEntriesPicker();syncLayout();updateNavHighlight('library');};
         writingBar.querySelector('[data-read]').onclick=()=>{if(innerWidth<768){mobileWrite=false;syncLayout();scheduleResize()}else{duet=false;syncLayout();scheduleResize();updateNav()}};
         function toggleDuet(){
@@ -3027,6 +3192,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         showToast('Library could not initialize. Your journal is unaffected.');
       }
       installReleaseLog();
+      Studio.install();
       installLocalWelcome();
       if('serviceWorker' in navigator&&window.isSecureContext){
         navigator.serviceWorker.register('./sw.js').catch(()=>{console.warn('flwr offline cache could not initialize')});

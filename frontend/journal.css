@@ -86,17 +86,8 @@ button:disabled {cursor:default}
   font:500 16px var(--ui); line-height:1; cursor:pointer;
 }
 #entries-list .fx-touch:is([aria-expanded=true],:hover) {background:color-mix(in srgb,var(--ink) 9%,transparent)}
-#entries-list .fx-wrap>.fx-actions {
-  position:absolute; top:auto; left:2px; right:2px; bottom:3px; padding:4px!important; gap:1px; margin:0;
-  max-height:none!important; border-width:1px!important; min-height:42px; background:var(--paper);
-  opacity:0!important; visibility:hidden!important; pointer-events:none; transform:translateY(5px); transition:transform .14s,opacity .14s;
-}
-#entries-list .fx-wrap.fx-open .fx-actions {
-  pointer-events:auto; visibility:visible!important; opacity:1!important; transform:none;
-}
-#entries-list .fx-actions button {height:34px; transform:none; font:17px Georgia,serif}
-#entries-list .fx-actions button:last-child,#delete-entry-btn {color:#b22b18}
-.fm-night #entries-list .fx-actions button:last-child,.fm-night #delete-entry-btn {color:#ff9d86}
+#delete-entry-btn {color:#b22b18}
+.fm-night #delete-entry-btn {color:#ff9d86}
 .fm-night #delete-entry-btn:hover {background:#562f29}
 #entries-list .fx-rename {font-size:16px; margin-block:8px}
 #editor-pane>header {padding:20px clamp(18px,4cqw,46px) 10px; gap:8px}
@@ -154,7 +145,6 @@ button:disabled {cursor:default}
 #app-shell .is-narrow #entries-pane>div:first-child {padding-inline:11px}
 #app-shell .is-narrow #entries-list {padding-inline:6px}
 #app-shell .is-narrow #new-entry-btn {padding-inline:5px}
-#app-shell .is-narrow #entries-list .fx-actions {display:grid; grid-template-columns:repeat(3,1fr)}
 #app-shell .is-narrow #garden-grid {gap:1px}
 #app-shell .is-narrow #garden-grid+div {flex-direction:column;align-items:flex-start}
 #app-shell .is-narrow .sidebar-footer button {font-size:12px; gap:4px; padding-inline:5px}
@@ -215,12 +205,6 @@ button:disabled {cursor:default}
   #editor-pane>header {padding-block:3px}
 }
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation-duration:.001ms!important; transition:none!important; scroll-behavior:auto!important}}
-#entries-list .fx-wrap>.fx-actions[data-style="1"] {border-radius:0;box-shadow:none}
-#entries-list .fx-wrap>.fx-actions[data-style="2"] {box-shadow:2px 3px 0 var(--rule);border-radius:0 8px 0 0}
-#entries-list .fx-wrap>.fx-actions[data-style="3"] {border-radius:24px;background:var(--list)}
-#entries-list .fx-wrap>.fx-actions[data-style="4"] {border-radius:24px}
-#entries-list .fx-wrap>.fx-actions[data-style="5"] {border-radius:20px 20px 0 0;border-top-color:var(--poppy)}
-#entries-list .fx-actions button:hover {background:var(--picked)}
 .fm-night #new-entry-btn[data-style="0"] {background:var(--ink)!important;color:var(--paper)!important}
 .fm-night #new-entry-btn[data-style="0"]:hover {background:var(--poppy)!important}
 #editor-pane #fm-panel-button svg {width:17px; height:17px}

@@ -16,35 +16,22 @@
 #fx-auth :is(#features,#fx-enter):focus:not(:focus-visible),#fx-auth #features:focus {outline:none}
 #fx-auth svg:not(.poppy-mark) {fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; width:21px; height:21px}
 .folio {width:min(87.5%,1390px); margin:auto}
-.cover-nav,.cover-nav nav,.cover-logo,.start-row,.start,#open-library,.cover-footer,.passage-controls,.fx-auth-colors,#personalise {display:flex; align-items:center}
-.cover-nav,.cover-footer {justify-content:space-between}
-.cover-nav {min-height:clamp(84px,11vh,114px); border-bottom:1px solid var(--rule)}
+.cover-logo,.start,#open-library,.cover-footer,.passage-controls,.fx-auth-colors,#personalise {display:flex; align-items:center}
+.cover-footer {justify-content:space-between}
 .cover-logo,.cover-footer span {font:400 47px/1 var(--display); letter-spacing:-.065em}
 .cover-logo {gap:11px}
 .poppy-mark {width:34px; height:34px; color:var(--poppy); transform:rotate(12deg); transition:transform .5s ease}
 .cover-logo:hover .poppy-mark {transform:rotate(57deg)}
-.cover-nav nav {gap:clamp(24px,3vw,50px); font-size:15px; font-weight:500}
-.cover-nav button {min-height:44px}
-.cover-nav button:hover,#open-library:hover,.cover-footer button:hover,.fine-print summary:hover {color:var(--poppy)}
+#open-library:hover,.cover-footer button:hover,.fine-print summary:hover {color:var(--poppy)}
 #fx-theme {display:grid; place-items:center; width:44px; height:44px; border:1px solid var(--rule); border-radius:50%}
-.cover {display:grid; grid-template-columns:53% 47%; min-height:clamp(548px,69svh,824px); align-items:center; position:relative}
-.cover-copy {padding:clamp(54px,6vh,92px) 0; position:relative; z-index:1}
 #greeting {margin-bottom:24px; color:var(--soft); overflow-wrap:anywhere; max-width:84%}
 #fx-heading {font:400 clamp(54px,7.75vw,129px)/1.01 var(--display); letter-spacing:-.064em; margin-left:-.045em}
 #fx-heading em {font:italic 380 1.11em/.75 "Crimson Pro",Georgia,serif; letter-spacing:-.055em; color:var(--poppy)}
-.cover-copy .lead {max-width:min(87%,25em); margin:clamp(18px,2.7vh,33px) 0 clamp(29px,4.4vh,53px); font-size:clamp(17px,1.44vw,23px); letter-spacing:-.02em; color:var(--soft); text-wrap:pretty}
-.start-row {gap:clamp(20px,2.5vw,44px)}
 .start,#open-library {gap:10px; font-weight:550; min-height:54px; transition:color .2s, background-color .2s}
 .start {gap:22px; border-radius:40px; background:var(--type); color:var(--paper); padding:0 26px; justify-content:center}
 .start:hover {background:var(--poppy);color:var(--paper)}
 .start svg {transition:transform .22s}
 .start:hover svg {transform:translateX(3px)}
-.local-note {font-size:14px; color:var(--soft); margin-top:17px}
-.cover-art {position:absolute; right:0; bottom:0; width:47%; height:91%; pointer-events:none; display:flex; justify-content:center; align-items:end}
-.cover-art img {margin:0; width:100%; height:100%; object-fit:contain; object-position:50% bottom; mix-blend-mode:multiply}
-.fm-night .cover-art img {filter:invert(1) hue-rotate(180deg) saturate(1.35); mix-blend-mode:screen}
-.cover-art figcaption {position:absolute; bottom:5%; right:0; color:var(--soft); font:11px "DM Mono",monospace}
-.cover-art i {font:italic 17px "Crimson Pro",Georgia,serif}
 .features {border-block:1px solid var(--rule); display:grid; grid-template-columns:repeat(3,1fr); padding:clamp(34px,5vh,62px) 0; scroll-margin-block-start:32px}
 .features>div {display:flex; align-items:flex-start; gap:clamp(12px,1.35vw,24px); padding-right:clamp(18px,3.3vw,64px)}
 .features>div+div {border-left:1px solid var(--rule); padding-left:clamp(24px,3.3vw,64px)}
@@ -81,31 +68,14 @@
 .cover-footer span {font-size:34px}
 @media (min-width:761px) and (max-width:1030px) {
   .folio {width:90%}
-  .cover {min-height:min(64svh,530px)}
-  .cover-art {height:100%; width:46%}
-  .cover-art figcaption {display:none}
-  .start-row {gap:14px; font-size:14px}
   .start {padding:0 18px; gap:10px}
   .features>div {flex-direction:column}
 }
 @media(max-width:760px) {
   .folio {width:88%}
-  .cover-nav {min-height:73px}
   .cover-logo {font-size:36px; gap:8px}
   .poppy-mark {width:25px; height:25px}
-  .cover-nav nav {font-size:14px; gap:20px}
-  #fx-theme {border:none; width:32px}
-  .cover {display:flex; flex-direction:column; align-items:stretch; min-height:0}
-  .cover-copy {padding:clamp(36px,6vh,66px) 0 0}
-  #fx-heading {font-size:clamp(45px,13.2vw,92px)}
-  .cover-copy .lead {max-width:25em; margin:19px 0 25px; font-size:clamp(16px,4.35vw,20px)}
-  .start-row {gap:clamp(12px,5vw,28px); font-size:15px}
   .start {padding:0 20px; min-height:50px; gap:12px}
-  #open-library {gap:7px; min-height:50px}
-  .local-note {margin-top:12px; font-size:13px}
-  .cover-art {position:relative; height:auto; width:min(85%,360px); align-self:flex-end; margin-top:32px; right:2%}
-  .cover-art img {height:auto}
-  .cover-art figcaption {display:none}
   .features {grid-template-columns:1fr; gap:28px}
   .features>div,.features>div+div {padding:0; border:0; gap:22px}
   .features h2 {font-size:25px}
@@ -118,12 +88,7 @@
   .fx-auth-colors button {width:36px; height:36px}
   .fx-auth-colors {gap:10px}
 }
-@media(max-width:550px) { #cover-news {display:none} }
 @media(max-width:373px) {
-  .start-row {font-size:14px; gap:12px}
   .start {padding:0 16px; gap:7px}
-  #fx-auth .start-row svg {width:18px}
-  #fx-heading {font-size:13.1vw}
-  .local-note {font-size:12px}
 }
 @media(prefers-reduced-motion:reduce) {#fx-auth * {animation:none!important; transition:none!important}}

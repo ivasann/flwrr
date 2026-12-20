@@ -90,7 +90,7 @@ class BrowserTests(unittest.TestCase):
             with self.subTest(width=w):
                 p = self.page(w,h,"dark" if w in (320,768) else "light")
                 self.assertIsNone(p.evaluate("k=>localStorage.getItem(k)", STORAGE))
-                self.assertTrue(p.locator(".cover-art img").evaluate("e=>e.naturalWidth>300"))
+                self.assertTrue(p.locator(".scenery .view[aria-hidden=false] img.day").evaluate("e=>e.naturalWidth>300"))
                 self.assertTrue(p.locator("#fx-auth").evaluate("e=>e.scrollWidth<=e.clientWidth+1"))
                 self.enter(p)
                 self.assertEqual(len(self.read(p)),1)
@@ -254,6 +254,40 @@ class BrowserTests(unittest.TestCase):
         self.assertIn("Newest local draft",download.value.path().read_text())
         self.assertEqual(self.read(other)[0]["content"],"Another tab")
 
+    def test_inline_rename_conflict_is_exportable(self):
+        p=self.page()
+        self.enter(p)
+        self.type_entry(p,"First title","Original body")
+        expect(p.locator("#save-status-text")).to_have_text("Saved in this browser")
+        other=p.context.new_page()
+        other.goto(self.url)
+        self.enter(other)
+        p.locator(".fm-card h3").dblclick()
+        p.fill(".fx-rename","My local title")
+        other.fill("#editor-body","Newer body from tab two")
+        expect(p.locator("#save-status-text")).to_have_text("Changed in another tab")
+        expect(p.locator(".fx-rename")).to_have_value("My local title")
+        p.press(".fx-rename","Enter")
+        expect(p.locator("#editor-title")).to_have_value("My local title")
+        p.click("#settings-btn")
+        with p.expect_download() as saved:
+            p.click("#export-json-btn")
+        backup=json.loads(saved.value.path().read_text())
+        self.assertEqual(backup['entries'][0]['title'],"My local title")
+        self.assertEqual(self.read(other)[0]['content'],"Newer body from tab two")
+        self.assertEqual(self.read(other)[0]['title'],"First title")
+
+    def test_rename_blur_opens_clicked_entry(self):
+        p=self.page()
+        self.enter(p)
+        self.type_entry(p,"First","First body")
+        p.click("#new-entry-btn")
+        p.locator(".fm-card h3").first.dblclick()
+        p.fill(".fx-rename","Second")
+        p.locator(".fm-card").last.click()
+        expect(p.locator("#editor-body")).to_have_value("First body")
+        self.assertEqual(self.read(p)[0]["title"],"Second")
+
     def test_invalid_storage_recovery(self):
         p = self.page()
         p.evaluate("k=>localStorage.setItem(k, 'not JSON')", STORAGE)
@@ -268,6 +302,9 @@ class BrowserTests(unittest.TestCase):
 
     def test_welcome_interactions_and_modes(self):
         p = self.page()
+        p.route("**/api/premium.json",lambda route: route.fulfill(json={"premium":True}))
+        p.reload()
+        expect(p.locator('.studio-options')).to_have_js_property('disabled',False)
         p.click("#fx-theme")
         self.assertTrue(p.evaluate("document.documentElement.classList.contains('fm-night')"))
         p.click("#cover-news")
@@ -292,6 +329,307 @@ class BrowserTests(unittest.TestCase):
         p.click(".sidebar-footer .fx-signout")
         expect(p.locator("#greeting")).to_contain_text("Ravi")
         self.assertFalse(p.evaluate("document.documentElement.classList.contains('fm-night')"))
+
+    def test_welcome_scenes_pause_and_restore(self):
+        p=self.page(390,844)
+        self.assertEqual(p.locator('.scenery img').count(),6)
+        self.assertTrue(p.locator('.scenery img').evaluate_all("imgs=>imgs.every(i=>i.complete && i.naturalWidth>300)"))
+        self.assertEqual(p.eval_on_selector(".scenery img.day","e=>getComputedStyle(e).filter"),'saturate(0.7)')
+        expect(p.locator('#pause')).to_be_hidden()
+        p.click('#fx-theme')
+        p.get_by_role('button',name='Dock',exact=True).click()
+        p.click('#pause')
+        expect(p.locator('#pause')).to_have_attribute('aria-label','Play scene')
+        p.reload()
+        expect(p.get_by_role('button',name='Dock',exact=True)).to_have_attribute('aria-pressed','true')
+        self.enter(p)
+        expect(p.locator('.scenery')).to_have_count(0)
+
+    def test_free_writing_and_paid_settings_are_separate(self):
+        p=self.page()
+        p.evaluate("""()=>{
+          localStorage.setItem('flwr_appearance_motion_v1',JSON.stringify({appearance:12,mode:'dark'}));
+          localStorage.setItem('flwr_palette_v1','pine');
+        }""")
+        p.reload()
+        self.enter(p)
+        self.type_entry(p,body="Free text stays free.")
+        expect(p.locator('#entries-list')).to_have_attribute('data-appearance','0')
+        self.assertFalse(p.eval_on_selector('html',"e=>e.hasAttribute('data-theme')"))
+        expect(p.locator('#meadow')).to_be_hidden()
+        p.click('#settings-btn')
+        expect(p.locator('.studio-options')).to_have_js_property('disabled',True)
+        expect(p.locator('.studio-options select').first).to_be_disabled()
+        expect(p.locator('#try-premium')).to_be_hidden()
+        expect(p.locator('a.studio-cta')).to_be_hidden()
+        expect(p.locator('#export-json-btn')).to_be_enabled()
+        p.select_option('[aria-label="Color mode"]','light')
+        p.uncheck('[aria-label="Writing animations"]')
+        p.click('#close-settings-btn')
+        p.click('.fm-card')
+        p.wait_for_timeout(70)
+        self.assertEqual(p.eval_on_selector('#editor-body','e=>e.getAnimations().length'),0)
+        self.assertEqual(p.evaluate("JSON.parse(localStorage.getItem('flwr_appearance_motion_v1')).appearance"),12)
+
+    def test_return_to_same_entry_and_fast_typing(self):
+        for w in [390,1366]:
+            p=self.page(w)
+            self.enter(p)
+            self.type_entry(p,body="First line.")
+            if w<768:p.click('#mobile-list-btn')
+            p.click('.fm-card')
+            p.wait_for_function("document.querySelector('#editor-body').getAnimations().some(a=>a.id==='entry-reveal')")
+            p.focus('#editor-body')
+            p.keyboard.press('Control+End')
+            p.keyboard.type(' Now')
+            self.assertTrue(p.eval_on_selector('#ink-trace',"e=>e.getAnimations().some(a=>a.id==='writing-pulse')"))
+            self.assertEqual(p.eval_on_selector('#editor-body','e=>e.getAnimations().length'),0)
+            expect(p.locator('#editor-body')).to_have_value("First line. Now")
+
+    def test_premium_palette_glass_and_meadow(self):
+        p=self.page()
+        p.route("**/api/premium.json",lambda route: route.fulfill(json={"premium":True}))
+        p.reload()
+        self.enter(p)
+        p.click('#settings-btn')
+        for key in ('pine','midnight','mono','tokyo','solar'):
+            p.click('[data-swatch="'+key+'"]')
+            expect(p.locator('html')).to_have_attribute('data-theme',key)
+        for mode in ['dark','light']:
+            p.select_option('select[aria-label="Color mode"]',mode)
+            for index in range(10,14):
+                p.select_option('select[aria-label="Entry appearance"]',str(index))
+                colors=p.eval_on_selector('#entries-list',"""e=>{
+                  const style=getComputedStyle(e);
+                  return [style.backgroundImage,style.backgroundColor,
+                    e.querySelector('.fm-card').style.getPropertyValue('--fm-card-ink')];
+                }""")
+                if index==10:
+                    self.assertIn('radial-gradient',colors[0])
+                    self.assertEqual(colors[1],'rgb(29, 50, 53)' if mode=='dark' else 'rgb(241, 247, 243)')
+                else:
+                    self.assertEqual(colors[0],'none')
+                    card=p.locator('.fm-card').first
+                    self.assertEqual(card.evaluate('e=>getComputedStyle(e).backdropFilter'),'none')
+                    pseudo='::before' if index==11 else '::after'
+                    self.assertNotEqual(card.evaluate('(e,p)=>getComputedStyle(e,p).backgroundImage',pseudo),'none')
+                self.assertNotIn('229, 233, 227',colors[0])
+                self.assertEqual(colors[2],'var(--ink)')
+        p.click('#close-settings-btn')
+        pixels=lambda:p.eval_on_selector('#meadow canvas','e=>e.toDataURL()')
+        initial=pixels()
+        p.wait_for_timeout(350)
+        self.assertNotEqual(pixels(),initial)
+        p.click('#meadow')
+        initial=pixels()
+        p.wait_for_timeout(250)
+        self.assertEqual(pixels(),initial)
+        p.reload()
+        expect(p.locator('html')).to_have_attribute('data-theme','solar')
+        expect(p.locator('#entries-list')).to_have_attribute('data-appearance','13')
+        p.emulate_media(reduced_motion="reduce")
+        expect(p.locator('#meadow')).to_be_disabled()
+
+    def test_inline_rename_and_card_actions(self):
+        for w in (1366,390):
+            p=self.page(w)
+            self.enter(p)
+            p.fill('#editor-body','Keep this text.')
+            p.click('#new-entry-btn' if w>=768 else '#mobile-new-btn')
+            p.fill('#editor-title','Other page')
+            if w<768:p.click('#mobile-list-btn')
+            target=p.locator('.fm-card h3').last
+            expect(target).to_have_text('A fresh page')
+            if w<768:
+                target.tap()
+                target.tap()
+            else:
+                target.dblclick()
+            expect(p.locator('.fx-rename')).to_be_focused()
+            p.fill('.fx-rename','Morning walk')
+            p.press('.fx-rename','Enter')
+            expect(target).to_have_text('Morning walk')
+            p.locator('.fm-card').last.press('F2')
+            p.fill('.fx-rename','Skip this')
+            p.press('.fx-rename','Escape')
+            expect(target).to_have_text('Morning walk')
+            p.locator('.fx-touch').last.click()
+            menu=p.locator('.fx-open .fx-actions')
+            expect(menu).to_be_visible()
+            self.assertEqual(menu.locator('button').all_text_contents(),['Pin','Favourite','Rename','Duplicate','Export .md','Delete'])
+            self.assertTrue(menu.evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight'))
+            p.keyboard.press('Escape')
+            expect(menu).to_have_count(0)
+            target.click()
+            expect(p.locator('#editor-body')).to_have_value('Keep this text.')
+            p.reload()
+            self.assertEqual(self.read(p)[-1]['title'],'Morning walk')
+
+    def test_paid_desk_pals_and_new_entry_styles(self):
+        p=self.page()
+        self.enter(p)
+        expect(p.locator('#journal-pal')).to_be_hidden()
+        p.route('**/api/premium.json',lambda route: route.fulfill(json={'premium':True}))
+        p.reload()
+        p.click('#settings-btn')
+        for key in ('bunny','cat','off','bear'):
+            p.click('.pal-picker [data-pal="'+key+'"]')
+            if key=='off':expect(p.locator('#journal-pal')).to_be_hidden()
+            else:expect(p.locator('#journal-pal')).to_have_attribute('data-pal',key)
+        for index in [0,1,3,4,5,2]:
+            p.select_option('[data-setting="button"]',str(index))
+            for selector in ['#new-entry-btn','#mobile-new-btn','.button-sample']:
+                expect(p.locator(selector)).to_have_attribute('data-style',str(index))
+        p.click('#close-settings-btn')
+        self.assertIn('polygon',p.eval_on_selector('#new-entry-btn','e=>getComputedStyle(e).clipPath'))
+        p.reload()
+        expect(p.locator('#journal-pal')).to_have_attribute('data-pal','bear')
+        expect(p.locator('#new-entry-btn')).to_have_attribute('data-style','2')
+        p.click('#journal-pal')
+        self.assertTrue(p.eval_on_selector('#journal-pal svg','e=>e.getAnimations().length>0'))
+        p.emulate_media(reduced_motion='reduce')
+        p.wait_for_timeout(600)
+        p.click('#journal-pal')
+        self.assertFalse(p.eval_on_selector('#journal-pal svg','e=>e.getAnimations().length>0'))
+
+    def test_pricing_and_bundle_selection(self):
+        p=self.page()
+        p.click("#cover-pricing")
+        expect(p.locator('#pricing .plan-buy')).to_be_hidden()
+        expect(p.locator('#pricing .plan-try')).to_be_hidden()
+        expect(p.locator('#pricing .plan-apply')).to_be_hidden()
+        p.click('#pricing summary')
+        expected=['Botanical','Slide','Origami Fold','Magnetic Capsule','Lunar Phase',
+                  'Wordmark','Mushroom','Magnetic Constellation','Particle Drift','Living Ink','Classic']
+        self.assertEqual(p.locator('#pricing dd').all_text_contents(),expected+['350 ms'])
+        p.click('.use-free')
+        self.type_entry(p,body='Keep my words.')
+        p.route("**/api/premium.json",lambda route: route.fulfill(json={"premium":True}))
+        p.reload()
+        p.click('#settings-btn')
+        p.select_option('[aria-label="Color mode"]','dark')
+        p.uncheck('[aria-label="Writing animations"]')
+        for bundle in ['tokyo','solar','midnight','pine','mono','apple']:
+            choice=p.locator('.bundle-bank [data-bundle="'+bundle+'"]')
+            choice.click()
+            expect(choice).to_have_attribute('aria-pressed','true')
+        self.assertEqual(p.locator('.studio-options select').evaluate_all('els=>els.map(e=>e.selectedOptions[0].textContent)'),expected)
+        p.reload()
+        expect(p.locator('#entries-list')).to_have_attribute('data-appearance','7')
+        expect(p.locator('#editor-body')).to_have_value('Keep my words.')
+        p.click('#settings-btn')
+        expect(p.locator('[aria-label="Color mode"]')).to_have_value('dark')
+        expect(p.locator('[aria-label="Writing animations"]')).not_to_be_checked()
+        expect(p.locator('.bundle-bank [data-bundle="apple"]')).to_have_attribute('aria-pressed','true')
+        p.select_option('[aria-label="Open entry"]','1')
+        expect(p.locator('.bundle-label small')).to_have_text('Custom')
+
+    def test_bundle_scratchpad_is_private_and_temporary(self):
+        for width in [320,1366]:
+            p=self.page(width)
+            p.click("#cover-pricing")
+            p.click('#pricing [data-bundle="pine"]')
+            p.click('.sample-toggle')
+            expect(p.locator(".bundle-sample")).to_have_attribute("data-mode","dark")
+            self.assertFalse(p.evaluate("document.documentElement.classList.contains('fm-night')"))
+            line=p.locator('.sample-line input')
+            line.press_sequentially("A private thought")
+            expect(p.locator('.sample-ink')).to_have_attribute('data-stroke','3')
+            p.click('#pricing [data-bundle="tokyo"]')
+            expect(line).to_have_value("A private thought")
+            expect(p.locator('.sample-ink')).to_have_attribute('data-stroke','2')
+            self.assertTrue(p.eval_on_selector('#pricing','e=>e.scrollWidth<=e.clientWidth+1'))
+            p.click('.plans-close')
+            expect(line).to_have_value("")
+            self.assertIsNone(p.evaluate("k=>localStorage.getItem(k)",STORAGE))
+            self.assertIsNone(p.evaluate("localStorage.getItem('flwr_palette_v1')"))
+            self.assertNotIn("A private thought",p.evaluate("JSON.stringify([localStorage,sessionStorage])"))
+
+    def test_premium_writing_pulses_and_matching_pals(self):
+        p=self.page()
+        p.route("**/api/premium.json",lambda r:r.fulfill(json={"premium":True}))
+        p.reload()
+        self.enter(p)
+        expected=""
+        for key,stroke,pal in [('pine',3,'bear'),('tokyo',2,'cat'),('apple',0,'bunny'),('mono',1,'cat')]:
+            p.click('#settings-btn')
+            p.select_option('[aria-label="Color mode"]','dark')
+            p.click('.bundle-bank [data-bundle="'+key+'"]')
+            p.click('#close-settings-btn')
+            expect(p.locator('#journal-pal')).to_have_attribute('data-pal',pal)
+            self.assertTrue(p.evaluate("""()=>{
+              const root=document.documentElement;
+              return getComputedStyle(root).getPropertyValue('--nav').trim()===document.querySelector('#flwr-theme-color').content &&
+                getComputedStyle(document.querySelector('#new-entry-btn')).backgroundColor!=='rgb(164, 169, 177)'
+            }"""))
+            p.focus('#editor-body')
+            p.keyboard.press('Control+End')
+            p.keyboard.type(key)
+            expected+=key
+            expect(p.locator('#editor-body')).to_have_value(expected)
+            self.assertEqual(p.eval_on_selector('#editor-body','e=>e.getAnimations().length'),0)
+            if stroke==1:
+                self.assertEqual(p.eval_on_selector('#ink-trace','e=>e.getAnimations().length'),0)
+            else:
+                expect(p.locator('#ink-trace')).to_have_attribute('data-stroke',str(stroke))
+        p.click('#settings-btn')
+        p.click('.pal-picker [data-pal="off"]')
+        p.click('.bundle-bank [data-bundle="pine"]')
+        p.click('#close-settings-btn')
+        expect(p.locator('#journal-pal')).to_be_hidden()
+        p.emulate_media(reduced_motion='reduce')
+        p.focus('#editor-body')
+        p.keyboard.type("quiet")
+        self.assertEqual(p.eval_on_selector('#ink-trace','e=>e.getAnimations().length'),0)
+
+    def test_pricing_polar_link_and_license(self):
+        p=self.page(390,844)
+        def provider(route):
+            route.fulfill(json={"premium":route.request.method=="POST","checkout":"https://polar.sh/buy/test-only"})
+        p.route('**/api/premium.json',provider)
+        p.reload()
+        p.click('#cover-pricing')
+        expect(p.locator('.plan-buy')).to_have_attribute('href','https://polar.sh/buy/test-only')
+        p.click('#pricing [data-bundle="midnight"]')
+        p.eval_on_selector('.plan-buy',"""btn=>{
+            btn.addEventListener('click',e=>e.preventDefault(),{once:true});btn.click()
+        }""")
+        p.click('.plan-restore')
+        p.fill('.access-form input','sample-key')
+        p.click('.access-form button')
+        expect(p.locator('html')).to_have_attribute('data-theme','midnight')
+        expect(p.locator('.bundle-bank [data-bundle="midnight"]')).to_have_attribute('aria-pressed','true')
+        p.click('.view-pricing')
+        expect(p.locator('.plan-buy')).to_be_hidden()
+        p.click('#pricing [data-bundle="pine"]')
+        p.click('.plan-apply')
+        expect(p.locator('html')).to_have_attribute('data-theme','pine')
+
+    def test_purchase_activation_then_remove(self):
+        p=self.page(320,568)
+        received=[]
+        def fixture(route):
+            req=route.request
+            received.append((req.method,req.post_data))
+            route.fulfill(json={"premium":req.method=="POST","checkout":"https://polar.sh/buy/test-only"})
+        p.route("**/api/premium.json",fixture)
+        p.reload()
+        self.enter(p)
+        p.click('#mobile-menu-btn')
+        expect(p.locator('#settings-btn')).to_be_in_viewport()
+        p.click('#settings-btn')
+        expect(p.locator('a.studio-cta')).to_have_attribute('href','https://polar.sh/buy/test-only')
+        p.click('.studio-actions .restore-key')
+        p.fill('.access-form input','sample-key')
+        p.click('.access-form button')
+        expect(p.locator('.studio-options')).to_have_js_property('disabled',False)
+        expect(p.locator('.studio-options select').first).to_be_enabled()
+        self.assertIn(('POST','{"key":"sample-key"}'),received)
+        self.assertNotIn('sample-key',p.evaluate('JSON.stringify(localStorage)'))
+        p.click('.forget')
+        expect(p.locator('.studio-options')).to_have_js_property('disabled',True)
+        expect(p.locator('.studio-options select').first).to_be_disabled()
+        self.assertEqual(received[-1][0],'DELETE')
 
     def test_offline_shell_save_and_cache_boundaries(self):
         p = self.page(390,844)
