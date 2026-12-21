@@ -1,6 +1,6 @@
 /* The welcome spread keeps its own palette even if an editor theme is selected. */
-#fx-auth {--paper:#fbf9f3;--type:#20231d;--soft:#61625b;--rule:#d8d7cd;--poppy:#d23b20}
-.fm-night #fx-auth {--paper:#101b2a;--type:#fff4de;--soft:#bcc5ce;--rule:#425063;--poppy:#ffc786}
+#fx-auth {--paper:#f6f3ee;--type:#2b2420;--logo-ink:#8e5a4a;--soft:#61625b;--rule:#d8d7cd;--poppy:#d23b20}
+.fm-night #fx-auth {--paper:#101b2a;--type:#fff4de;--logo-ink:var(--type);--soft:#bcc5ce;--rule:#425063;--poppy:#ffc786}
 .login-grid {display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
 .login-side {display:grid;grid-template-rows:auto 1fr auto;padding:36px 4vw 24px;min-width:0}
 .login-side :is(header,nav),.login-or {display:flex;align-items:center;justify-content:space-between}
@@ -507,7 +507,7 @@
 }
 
 /* Keep the handwritten line readable as the wordmark scales down. */
-.flwr-wordmark {display:block;width:108px}
+.flwr-wordmark {display:block;width:84px}
 .flwr-wordmark::before,.flwr-wordmark::after {
   content:"";display:block;background:currentColor;
   -webkit-mask:url('./icons/flwr.svg') var(--logo-part) no-repeat;
@@ -515,11 +515,11 @@
 }
 .flwr-wordmark::before {aspect-ratio:1048/488;--logo-part:center top / 100% auto}
 .flwr-wordmark::after {aspect-ratio:748/98;--logo-part:center bottom / 140% auto;margin-top:3px}
-#fx-auth .flwr-wordmark {color:var(--type)}
+#fx-auth .flwr-wordmark {color:var(--logo-ink)}
 #brand-reset .flwr-wordmark {width:90px}
 :is(#fm-mobile-brand,#pricing,.cover-footer) .flwr-wordmark::after {display:none}
 :is(#pricing,.cover-footer) .flwr-wordmark {width:64px}
 #fm-mobile-brand .flwr-wordmark {width:54px}
 @media(max-width:740px),(max-height:730px){
-  .cover-logo .flwr-wordmark {width:94px}
+  .cover-logo .flwr-wordmark {width:78px}
 }
