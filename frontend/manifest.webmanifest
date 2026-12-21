@@ -8,7 +8,7 @@
   "theme_color": "#E7E6E1",
   "icons": [
     {
-      "src": "icons/flwr-tab.svg",
+      "src": "icons/flwr-tab.svg?v=cloud34",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
