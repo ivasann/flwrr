@@ -1008,7 +1008,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           el.saveDot.classList.toggle('bg-amber-500',text==='Syncing');
           el.saveDot.classList.toggle('bg-flwr-forest',!['Syncing','Sync failed'].includes(text));
         }
-        function schedule(delay=600) {
+        function schedule(delay=2500) {
           if(!live())return;
           clearTimeout(timer);
           timer=setTimeout(run,delay);
