@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS journal_vaults (
+ user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+ revision INTEGER NOT NULL CHECK(revision>0),
+ envelope TEXT NOT NULL
+);

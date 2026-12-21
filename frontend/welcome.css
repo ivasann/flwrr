@@ -12,7 +12,7 @@
 #fx-auth [hidden],#fx-auth:not([open]),.fm-night #fx-theme .moon,#fx-theme .sun {display:none}
 .fm-night #fx-theme .sun {display:block}
 #fx-auth :where(button,summary) {cursor:pointer; touch-action:manipulation}
-#fx-auth :focus-visible {outline:2px solid var(--poppy); outline-offset:4px}
+#fx-auth :focus-visible {outline:2px solid var(--poppy); outline-offset:2px}
 #fx-auth :is(#features,#fx-enter):focus:not(:focus-visible),#fx-auth #features:focus {outline:none}
 #fx-auth svg:not(.poppy-mark) {fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; width:21px; height:21px}
 .folio {width:min(87.5%,1390px); margin:auto}

@@ -4,7 +4,7 @@ const Studio=(()=>{
   const isPreview=false;
   const root=document.documentElement;
   const names=['paper','ink','muted','rule','nav','list','picked','poppy'];
-  const themes={
+  const themes={...{"yuki": ["Yuki & Momi", "fffcf4 333831 655f58 ddd9cf f2f2e9 fffcf4 dbe5e1 426557", "1d302a fffcf4 c3cec5 405448 17251f 192c24 426557 f0a59b"], "nanten": ["Nanten & Mochi", "fff8e9 453935 655f58 ddd9cf f7eee4 fff8e9 f1d7d2 b75a48", "362728 fff8e9 f1d7d2 594044 2a2021 312526 684346 f4aea1"], "akari": ["Akari & Kane", "fffae9 49352b 655f58 ddd9cf f8f0dc fffae9 efc46e cf9540", "322922 fffae9 e5d0b1 594836 25221b 2a251e 60412e efc46e"], "hatsu": ["Hatsuhinode", "fcfdfe 2e3541 655f58 ddd9cf eff2f3 fcfdfe f4b18e 586b85", "242c39 fcfdfe ccd4df 48536a 1b2230 202937 495a74 f4b18e"], "kado": ["Kadomatsu & Yuzu", "fffbed 414632 655f58 ddd9cf f3f0df fffbed dfe6cd 829669", "292e22 fffbed dce6c9 484d38 20241b 242a1f 46563d e9b544"], "joya": ["Joya & Hoshi", "f9f5e8 102a28 526970 dbdfd8 e4eae4 f2f0e9 d9dfda 904846", "1b3935 f9f5e8 d3dfda 526970 102a28 15322f 31524d f2c472"]},
     paper:['Paper','fffdf8 42352f 776259 eadfd5 f6eee6 fbf6ef f1e2d6 9b5146','29232a f7ede3 ccbcb9 50434b 201b22 251f26 42333a f2bcae'],
     pine:['Christmas','fffdf6 34423c 5d6d64 dfe7da eaf1e6 f4f7ed d8e8db 8b4c48','21302e f8f1e4 bccfc5 445651 192725 1c2c29 354a40 f2b9a9'],
     midnight:['New Year','fffbf9 443b54 70667c e4deec f2ebf7 faf4f8 eee0f2 805776','2b283d f9f0e8 cfc1d9 4c455d 211e31 262236 433b59 ebc795'],
@@ -80,29 +80,11 @@ const Studio=(()=>{
     const rows=[...settings.querySelectorAll('label')];
     const mode=settings.querySelector('[aria-label="Color mode"]').parentElement;
     const release=settings.querySelector('.fx-release-link');
-    const panel=document.createElement('div');
+    const panel=document.createElement('details');
     panel.className='studio-block';
-    panel.innerHTML=`
-      <h4>Appearance &amp; motion <span>PREMIUM</span></h4>
-      <div class="studio-samples" aria-hidden="true">${['pine','midnight','tokyo'].map(swatch).join('')}</div>
-      <p class="offer">Choose a writing bundle, decorate your pages and give a tiny desk pal a home.</p>
-      <div class="studio-actions">
-        <button type="button" hidden class="studio-cta" id="try-premium">Try Premium</button>
-        <a hidden class="studio-cta" rel="noopener noreferrer" target="_blank">Buy with Polar →</a>
-        <button type="button" hidden class="restore-key">Enter license key</button>
-      </div>
-      <button type="button" class="restore-key forget" hidden>Remove Premium from this browser</button>
-      <form hidden class="access-form">
-        <p>Use the license key from your Polar purchase.</p>
-        <input type="password" aria-label="Polar license key" autocomplete="off" required maxlength="256" spellcheck="false" placeholder="License key">
-        <button type="submit" class="studio-cta">Activate Premium</button>
-      </form>
-      <p class="studio-info" role="status"></p>
-      <fieldset class="studio-options" hidden disabled>
-        <div class="theme-grid" role="group" aria-label="Journal theme"></div>
-      </fieldset>`;
-    const $=q=>panel.querySelector(q);
-    const options=$('fieldset'),trial=$('#try-premium'),status=$('.studio-info'),buy=$('a'),restore=$('.restore-key'),form=$('form');
+    panel.innerHTML='<summary>Appearance &amp; motion</summary><fieldset class="studio-options"><div class="theme-grid" role="group" aria-label="Journal theme"></div></fieldset>';
+    const $=q=>panel.querySelector(q),options=$('fieldset');
+    if(PREMIUM_ENABLED) $('summary').append(' · Premium');
     const motion=document.createElement('label');
     motion.innerHTML='Writing animations <input type="checkbox" aria-label="Writing animations">';
     motion.firstElementChild.checked=!quiet;
@@ -141,76 +123,11 @@ const Studio=(()=>{
       document.dispatchEvent(new Event('flwr:premium'));
       palette();
     }
-    bundles=Bundles.install({
-      settings,options,isPreview,colors,pulse,active:()=>entitled,currentTheme:()=>theme,
-      unlock:()=>{if(isPreview)apply(true)},applyBundle,
-      restore:()=>{if(form.hidden)restore.click();else form.querySelector('input').focus()}
-    });
-    function apply(value){
-      const changed=entitled!==value;
-      entitled=value;
-      options.hidden=options.disabled=!entitled;
-      $('.studio-samples').hidden=$('.offer').hidden=entitled;
-      $('.studio-actions').hidden=entitled&&!isPreview;
-      $('h4 span').textContent=entitled?(isPreview?'PREVIEW':'ACTIVE'):'PREMIUM';
-      form.reset();form.hidden=true;
-      $('.forget').hidden=!entitled||isPreview;
-      trial.hidden=!isPreview;
-      trial.textContent=entitled?'Return to free':'Try Premium';
-      buy.hidden=restore.hidden=!checkout||entitled||isPreview;
-      if(!buy.hidden)buy.href=checkout;
-      status.textContent=isPreview?
-        (entitled?'Preview only. Premium resets on reload.':'One-time purchase through Polar. No payment in this preview.'):
-        (entitled?'Premium is active on this browser.':checkout?'One-time purchase. After checkout, enter your license key here.':'Purchases are unavailable. Writing stays free.');
-      if(changed)document.dispatchEvent(new Event('flwr:premium'));
-      bundles.sync(checkout);
-      palette();
-    }
-    if(isPreview)trial.onclick=()=>apply(!entitled);
-    restore.onclick=()=>{
-      form.hidden=!form.hidden;
-      if(!form.hidden)form.querySelector('input').focus();
-      else form.reset();
-    };
-    $('.forget').onclick=()=>access(null,true);
-    let pending=false;
-    async function access(key,forget=false){
-      if(pending||isPreview||location.protocol==='file:')return;
-      pending=true;
-      const submit=form.querySelector('button');
-      submit.disabled=true;
-      try{
-        const response=await fetch('./api/premium.json',{
-          method:forget?'DELETE':key?'POST':'GET',credentials:'same-origin',cache:'no-store',
-          ...(key?{headers:{'Content-Type':'application/json'},body:JSON.stringify({key})}:{}),
-          signal:AbortSignal.timeout(12000)
-        });
-        if(!response.ok){
-          status.textContent=response.status===403?'That license is invalid or expired.':'Could not verify access. Please try again.';
-          return;
-        }
-        const result=await response.json();
-        checkout=result.checkout||'';
-        apply(result.premium===true);
-        if(key&&entitled)bundles.restorePurchase();
-      }catch{status.textContent='Reconnect to verify Premium. You can keep writing offline.'}
-      finally{pending=false;submit.disabled=false}
-    }
-    form.onsubmit=event=>{
-      event.preventDefault();
-      const input=form.querySelector('input');
-      const key=input.value.trim();
-      input.value='';
-      if(key){status.textContent='Checking your license…';access(key)}
-    };
     stationery=Stationery.install(options);
-    apply(false);
-    if(!isPreview){
-      access();
-      window.addEventListener('online',()=>access());
-      setInterval(()=>{if(entitled&&!document.hidden)access()},60*60*1000);
-      window.addEventListener('pageshow',event=>{if(event.persisted)access()});
-    }
+    entitled=true;
+    bundles=Bundles.install({settings,options,isPreview,colors,pulse,active:()=>true,currentTheme:()=>theme,applyBundle});
+    document.dispatchEvent(new Event('flwr:premium'));
+    palette();
   }
-  return {install,isPreview,palette,pulse,preferences,still:()=>quiet,openPricing:()=>bundles.open()};
+  return {install,isPreview,palette,pulse,preferences,still:()=>quiet};
 })();

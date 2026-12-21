@@ -1,1 +1,1 @@
-{"version":1,"include":["/api/premium.json"],"exclude":[]}
+{"version":1,"include":["/api/*","/auth/*","/health"],"exclude":[]}

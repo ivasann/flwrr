@@ -17,7 +17,7 @@ const Stationery=(()=>{
     cat:['Miso','#ffdb9d','<path d="M12 33 12 13Q12 10 16 12L29 23M35 23l13-11q4-2 4 1v20"/><path fill="#f3a084" stroke="none" d="m15 26 1-10 8 7m25 3-1-10-8 7"/>'],
     bear:['Biscuit','#c38b63','<circle cx="15" cy="23" r="10"/><circle cx="49" cy="23" r="10"/><g fill="#edb599" stroke="none"><circle cx="15" cy="23" r="5"/><circle cx="49" cy="23" r="5"/></g>']
   };
-  const defaultPal=theme=>({paper:'bunny',pine:'bear',tokyo:'cat',mono:'cat',solar:'bear',midnight:'bunny'}[theme]||'bunny');
+  const defaultPal=theme=>({joya:'cat',nanten:'cat',akari:'bear',kado:'bear',paper:'bunny',pine:'bear',tokyo:'cat',mono:'cat',solar:'bear',midnight:'bunny'}[theme]||'bunny');
   function drawing(key){
     const [,coat,ears]=pals[key];
     return `<svg class="pal-art" viewBox="0 0 64 60" aria-hidden="true" stroke="#5a4038" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" fill="${coat}">
@@ -48,7 +48,7 @@ const Stationery=(()=>{
       `<button type="button" data-pal="${key}">${drawing(key)}${name}</button>`).join('')+
       '<button type="button" data-pal="off"><svg viewBox="0 0 48 48" aria-hidden="true" stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="24" cy="24" r="14"/><path d="m14 34 20-20"/></svg>Off</button>';
     const title=document.createElement('h5');title.textContent='Desk pal';
-    options.querySelector('.bundle-bank').after(title,picker);
+    options.prepend(title,picker);
     for(const b of picker.children)b.onclick=()=>{
       if(!enabled)return;
       selected=b.dataset.pal;custom=true;

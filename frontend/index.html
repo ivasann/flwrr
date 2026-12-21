@@ -13,8 +13,8 @@
   <link rel="manifest" href="manifest.webmanifest">
   
   <link rel="preload" href="./fonts/gilda-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./fonts.css">
-  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./fonts.css?v=cloud22">
+  <link rel="stylesheet" href="./base.css?v=cloud22">
 
   <style>
     /* Custom subtle scrollbars for warm paper aesthetic */
@@ -306,10 +306,10 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
 </style>
 
 
-  <link rel="stylesheet" href="./journal.css">
-  <link rel="stylesheet" href="./welcome.css">
-  <link rel="stylesheet" href="./studio.css">
-  <link rel="stylesheet" href="./stationery.css">
+  <link rel="stylesheet" href="./journal.css?v=cloud22">
+  <link rel="stylesheet" href="./welcome.css?v=cloud22">
+  <link rel="stylesheet" href="./studio.css?v=cloud22">
+  <link rel="stylesheet" href="./stationery.css?v=cloud22">
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5">
 
@@ -598,6 +598,28 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
       </div>
 
       <div class="space-y-3 mt-5">
+        <section class="desk">
+          <h4>Privacy on this device</h4>
+          <p>PDFs and annotations remain unencrypted on this device. Previous downloads and Markdown exports remain readable.</p>
+          <div id="setup-key">
+            <p>Keep your passphrase safe. It cannot be reset.</p>
+            <input type="password" id="new-key" placeholder="New passphrase" aria-label="New passphrase" autocomplete="new-password">
+            <button id="encrypt">Encrypt and lock</button><button hidden id="cancel-encryption">Cancel</button>
+            <p role="status" id="migration"></p>
+          </div>
+          <div id="locked-tools" hidden><label>Lock after <input type="number" id="minutes" min="1" max="240"> minutes</label><button id="lock-now">Lock now</button></div>
+        </section>
+        <label class="desk" style="display:block">Import Markdown<input id="import-md" type="file" accept=".md,.markdown"></label>
+        <section class="desk" id="cloud-panel" hidden>
+          <h4>Encrypted cloud sync</h4><p id="cloud-user"></p>
+          <p>Sync now merges this account’s entries across devices. Guest writing and PDFs stay local. Deleted entries can return. Use the same cloud passphrase on every device. It cannot be recovered.</p>
+          <input id="cloud-pass" aria-label="Cloud passphrase" type="password" autocomplete="off" placeholder="Cloud passphrase">
+          <button id="cloud-sync">Sync now</button><p role="status" id="cloud-result"></p>
+        </section>
+        <section class="desk"><input type="password" aria-label="Existing folder passphrase" placeholder="Other folder passphrase" id="folder-pass"><button id="folder">Sync to folder</button><button id="disconnect" hidden>Disconnect</button>
+          <p id="folder-status" role="status">Encrypted profiles only. Use a dedicated local folder per journal. Entries only. Deletions stay local and may return.</p></section>
+        <details class="desk" id="history-panel"><summary>Earlier drafts of this entry</summary><div id="drafts"></div></details>
+        <p id="quota" class="desk">Browser storage estimate unavailable</p>
         <!-- Export JSON -->
         <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
           <div>
@@ -605,7 +627,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
             <p class="text-[11.5px] text-flwr-muted">Download journal entries, PDF files, pencil marks and reading progress.</p>
           </div>
           <button id="export-json-btn" class="px-3.5 py-2 rounded-xl bg-flwr-forest hover:bg-flwr-forestHover text-white text-xs font-medium shrink-0 cursor-pointer transition">
-            Export JSON
+            Backup now
           </button>
         </div>
 
@@ -620,7 +642,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </button>
         </div>
 
-        <!-- Import JSON -->
+        <label class="desk"><input type="checkbox" id="merge-restore" checked> Merge backup · keep both conflicting entries and add PDFs as copies</label>
         <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
           <div>
             <p class="text-[13.5px] font-medium text-flwr-ink">Restore from backup</p>
@@ -669,28 +691,39 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
             <circle cx="20" cy="20" r="4" fill="var(--paper)"/>
           </svg>flwr.
         </div>
-          <button id="cover-pricing">Pricing</button>
           <button id="fx-theme" aria-label="Switch to dark mode" title="Switch theme">
             <svg viewBox="0 0 24 24" aria-hidden="true" class="moon"><path d="M20.6 14.1A9.2 9.2 0 0 1 9.9 3.4a8.9 8.9 0 1 0 10.7 10.7Z"/></svg>
             <svg viewBox="0 0 24 24" aria-hidden="true" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
           </button>
         </header>
         <section class="signin" aria-labelledby="fx-heading">
-          <p id="greeting" hidden></p>
-          <h1 id="fx-heading">Welcome <em>back.</em></h1>
-          <p>What would you like to remember about today?</p>
-          <button id="google" hidden class="choice primary"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="white"/><g transform="translate(6 6) scale(.83)"><path fill="#4285f4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34a853" d="M12 24c3.24 0 5.96-1.07 7.94-2.92l-3.88-3a7.2 7.2 0 0 1-10.83-3.81H1.22v3.1A12 12 0 0 0 12 24"/><path fill="#fbbc05" d="M5.23 14.27a7.2 7.2 0 0 1 0-4.54V6.63H1.22a12 12 0 0 0 0 10.74z"/><path fill="#ea4335" d="M5.23 9.73A7.2 7.2 0 0 1 12 4.77c1.76 0 3.34.61 4.58 1.8L20 3.14A12 12 0 0 0 1.22 6.63z"/></g></svg>Continue with Google<span>Preview</span></button>
-          <div class="login-or">or</div>
-          <button id="fx-enter" class="choice"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-width="1.55" fill="none"><path d="M3 21l1-5L17 3q1.2-1.2 2.4 0L21 4.6q1.2 1.2 0 2.4L8 20zM15 5l4 4M4 16l4 4"/></svg><span>Write as a guest</span></button>
-          <small id="guest-note" aria-live="polite">Guest entries stay in this browser.</small>
+          <small id="quiet-label">For the quiet ones</small>
+          <h1 id="fx-heading">A journal for the unshared.</h1>
+          <p id="welcome-question"></p>
+          <button id="google" hidden class="choice primary"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="white"/><g transform="translate(6 6) scale(.83)"><path fill="#4285f4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34a853" d="M12 24c3.24 0 5.96-1.07 7.94-2.92l-3.88-3a7.2 7.2 0 0 1-10.83-3.81H1.22v3.1A12 12 0 0 0 12 24"/><path fill="#fbbc05" d="M5.23 14.27a7.2 7.2 0 0 1 0-4.54V6.63H1.22a12 12 0 0 0 0 10.74z"/><path fill="#ea4335" d="M5.23 9.73A7.2 7.2 0 0 1 12 4.77c1.76 0 3.34.61 4.58 1.8L20 3.14A12 12 0 0 0 1.22 6.63z"/></g></svg>Continue with Google</button>
+          <button hidden id="email-start" class="choice">Continue with email</button>
+          <form hidden id="account-form">
+            <input id="account-input" class="choice" required>
+            <button id="email-next" class="choice primary">Send code</button>
+            <button type="button" id="account-back">Back</button>
+          </form>
+          <small id="account-status" role="status"></small>
+          <button hidden id="sign-out">Sign out of account</button>
+          <button id="fx-enter" class="choice"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-width="1.55" fill="none"><path d="M3 21l1-5L17 3q1.2-1.2 2.4 0L21 4.6q1.2 1.2 0 2.4L8 20zM15 5l4 4M4 16l4 4"/></svg><span>Start writing</span></button>
+          <small id="guest-note" aria-live="polite">Your journal stays in this browser.</small>
+          <div id="guest-features"><span>✎ Daily pages</span><span>☾ Dark mode</span><span>⬇ PDF backups</span></div>
+          <button hidden id="another"></button>
         </section>
         <nav aria-label="About flwr">
           <button id="cover-about">How it works</button>
-          <button id="open-library">Open library</button>
-          <button id="cover-news">What’s new</button>
+          <button id="cover-pricing">Pricing</button>
+          <button id="cover-privacy">Privacy</button>
         </nav>
       </div>
-      <figure class="scenery" aria-label="Journal scenes"><div class="view" aria-hidden="false"><img class="day" fetchpriority="high" src="./scenes/home-day.webp" alt=""><img class="evening" fetchpriority="low" src="./scenes/home-night.webp" alt="Running home with a journal"></div><div class="view" aria-hidden="true"><img class="day" fetchpriority="low" src="./scenes/dock-day.webp" alt=""><img class="evening" fetchpriority="low" src="./scenes/dock-night.webp" alt="Writing in a journal on the dock"></div><div class="view" aria-hidden="true"><img class="day" fetchpriority="low" src="./scenes/window-day.webp" alt=""><img class="evening" fetchpriority="low" src="./scenes/window-night.webp" alt="Journaling beside the window"></div><canvas width="561" height="701" aria-hidden="true"></canvas><button id="pause" aria-label="Pause scene"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="bars" d="M5 3h2.5v12H5zM10.5 3H13v12h-2.5z"/><path class="play" d="M5 2l11 7-11 7Z"/></svg></button><div class="picker" role="group" aria-label="Scene"><button aria-pressed="true">Home</button><button aria-pressed="false">Dock</button><button aria-pressed="false">Lamplight</button></div></figure>
+      <figure class="scenery" aria-label="Journaling at a laptop">
+        <video muted playsinline preload="auto" poster="./scenes/desk.jpg" src="./scenes/desk.mp4" aria-hidden="true"></video>
+        <video muted playsinline preload="auto" poster="./scenes/page.jpg" src="./scenes/page.mp4" aria-hidden="true"></video>
+        <button id="pause" aria-label="Pause scene"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="bars" d="M5 3h2.5v12H5zM10.5 3H13v12h-2.5z"/><path class="play" d="M5 2l11 7-11 7Z"/></svg></button><div class="picker" role="group" aria-label="Scene"><button aria-pressed="true">Desk</button><button aria-pressed="false">Page</button></div></figure>
     </div>
     <div class="folio">
       <section class="features" id="features" aria-label="How flwr works" tabindex="-1">
@@ -723,16 +756,27 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
       <section class="fine-print">
         <details>
           <summary>Where are my entries stored?</summary>
-          <p>Entries and PDFs stay in this browser. Anyone with access to this browser profile can read them. There’s no password or cloud sync. Download a backup in Settings before clearing site data or switching devices.</p>
+          <p>Entries and PDFs stay in this browser. You can encrypt journal entries with a passphrase in Settings. PDFs and annotations stay readable. Different website addresses and browsers have separate storage. Download a backup in Settings before clearing site data or switching devices.</p>
         </details>
         <details>
           <summary>How do I bring in my journal or PDFs?</summary>
-          <p>Open Settings &amp; backup and choose Import JSON to restore a flwr backup. Restoring replaces your current data, so export it first. For an unprotected PDF up to 60 MB, open Library and choose +.</p>
+          <p>Open Settings &amp; backup and choose Import JSON to restore a flwr backup. Merge keeps conflicting versions. Turning merge off replaces existing data. The destination profile determines whether restored entries are encrypted. For an unprotected PDF up to 60 MB, open Library and choose +.</p>
           <button id="cover-settings">Open settings &amp; backup →</button>
+        </details>
+        <details id="cover-policy">
+          <summary>Privacy policy</summary>
+          <p>Updated 20 December 2026. FLWR stores entries, revision history, settings, local profiles and your PDF library in this browser. Guest writing requires no account. Google sign-in uses a session cookie and a separate journal on this device. Only Sync now sends an encrypted copy of your account entries to Cloudflare. Deleting a device copy does not remove the cloud copy. Polar processes checkout using your account ID and email. Signing out does not remove or lock local entries. Cloudflare serves the site and may process request details such as your IP address. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer" style="text-decoration:underline">Cloudflare privacy policy</a></p>
+          <p>Profiles organise writing on a shared device. Optional encryption protects saved journal entries and new full backups. PDF files and annotations in the browser, profile names, preferences, Markdown and exported PDFs remain readable. FLWR cannot recover your passphrase.</p>
+          <p>FLWR requests a backup download on first open and when the last request is over seven days old. Check Downloads. Optional folder sync writes encrypted entries and changes to your chosen folder. Choose a local folder outside any cloud drive. Clear site data to remove browser copies. Remove downloads and folder copies separately.</p>
+        </details>
+        <details>
+          <summary>Terms of use</summary>
+          <p>Updated 20 December 2026. You retain your rights to your writing. Use FLWR only with materials you have permission to use. Keep independent backups and verify them before clearing browser data or changing devices.</p>
+          <p>FLWR is provided free of charge. Availability and recovery of local files cannot be guaranteed. Review exported annotations before sharing. Underlines do not redact the original PDF. These terms do not limit rights that apply under local law.</p>
         </details>
         <details>
           <summary>Personalise this browser</summary>
-          <p>Set a name for your welcome message. Everyone using this browser profile shares the same journal. Leave the name blank to remove it.</p>
+          <p>Set a name for your welcome message. The welcome name is shared across local profiles. Leave the name blank to remove it.</p>
           <form id="personalise">
             <input id="fx-name" aria-label="Your name" maxlength="60" autocomplete="given-name" placeholder="Your name">
             <button type="submit" class="start">Save</button>
@@ -744,19 +788,23 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
     </div>
   </template>
 
-  <script src="./scenes.js"></script>
-  <script src="./meadow.js"></script>
-  <script src="./bundles.js"></script>
-  <script src="./stationery.js"></script>
-  <script src="./studio.js"></script>
+  <script src="./scenes.js?v=cloud22"></script>
+  <script src="./meadow.js?v=cloud22"></script>
+  <script src="./bundles.js?v=cloud22"></script>
+  <script src="./stationery.js?v=cloud22"></script>
+  <dialog id="gate" class="desk" aria-label="Unlock journal"><form id="gate-form"><h2>Unlock your journal</h2><input type="password" id="pass" aria-label="Passphrase" autocomplete="current-password" required><button id="unlock">Unlock</button><p id="lock-msg" role="status"></p></form><select id="gate-profiles" aria-label="Choose local profile"></select></dialog>
+  <script src="./YAML.js?v=cloud22"></script><script src="./md.js?v=cloud22"></script><script src="./vault.js?v=cloud22"></script><script src="./folder.js?v=cloud22"></script>
+  <script src="./accounts.js?v=cloud22"></script><script src="./local.js?v=cloud22"></script><script src="./config.js?v=cloud22"></script><script src="./studio.js?v=cloud22"></script>
   <script>
     /**
      * flwr. Minimalist Journaling Application
      * Local-first architecture with deterministic botanical garden heatmap,
      * live word count & reading time estimation, focus mode, and JSON/Markdown backups.
      */
-    (function () {
-      const STORAGE_KEY = 'flwr_journal_entries_v1';
+    (async function () {
+      await Cloud.ready();
+      const Desk=openDesk();
+      const STORAGE_KEY = 'flwr_journal_entries_v1'+Desk.suffix;
 
       // Optional examples, never seeded into a new journal automatically.
       const DEFAULT_ENTRIES = [
@@ -994,15 +1042,38 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.saveDot.classList.add('bg-red-500');
       }
 
+      let prior=new Map();
+      let vault=null,opened=null,queue=Promise.resolve(),pending=0,migrating=false;
+      const exclusive=fn=>navigator.locks?navigator.locks.request(STORAGE_KEY,fn):fn();
+      function saveEncrypted(snapshot){
+        pending++;
+        unsaved=true;
+        el.saveStatusText.textContent='Encrypting…';
+        queue=queue.then(async()=>{
+          const encoded=await Vault.seal(vault,JSON.parse(snapshot));
+          await exclusive(()=>{
+            if(localStorage.getItem(STORAGE_KEY)!==lastSaved)throw Error('Changed in another tab');
+            localStorage.setItem(STORAGE_KEY,encoded);
+            lastSaved=encoded;recordCount(JSON.parse(snapshot).length);
+            protectStorage();
+          });
+          if(pending===1&&state.saveTimer===null){
+            unsaved=false;
+            el.saveStatusText.textContent='Encrypted on this device';
+          }
+        }).catch(e=>{unsaved=true;markSaveError('Unsaved — '+e.message)}).finally(()=>pending--);
+        return true;
+      }
       let lastSaved = null, unsaved = false, storageConflict = false;
       const newId = () => globalThis.crypto?.randomUUID?.() || 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2);
       function loadEntries() {
         try {
           const raw = lastSaved = localStorage.getItem(STORAGE_KEY);
           if (raw !== null) {
-            const parsed = JSON.parse(raw);
+            if(opened&&opened.raw!==raw)throw Error('Journal changed');
+            const parsed = opened?opened.value:JSON.parse(raw);
             if (!validEntries(parsed)) throw new Error('Invalid stored journal format');
-            state.entries = parsed;
+            state.entries = parsed;prior=new Map(structuredClone(parsed).map(e=>[e.id,e]));
             state.activeId = parsed[0]?.id || null;
             return;
           }
@@ -1024,7 +1095,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       window.addEventListener('storage', event => {
         if (event.key !== STORAGE_KEY && event.key !== null) return;
         if (localStorage.getItem(STORAGE_KEY) === lastSaved) return;
-        if (state.saveTimer !== null || unsaved || backupRunning || state.storageReadFailed || storageConflict) {
+        if (vault || state.saveTimer !== null || unsaved || backupRunning || state.storageReadFailed || storageConflict) {
           warnConflict();
           return;
         }
@@ -1044,6 +1115,17 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         if (unsaved) { ev.preventDefault(); ev.returnValue = ''; }
       });
 
+      let persistenceAsked=false;
+      async function protectStorage(){
+        if(persistenceAsked)return; persistenceAsked=true;
+        try{if(await navigator.storage?.persist?.())return}catch{}
+        const warning=document.createElement("button");warning.textContent="Data may be evicted — export a backup";
+        warning.style="display:block;background:#ffeac5;color:#492f1e;padding:5px;font-size:12px;width:100%";
+        warning.onclick=()=>el.settingsBtn.click();el.saveStatusText.closest("header").after(warning);
+      }
+      function recordCount(count){
+        try{localStorage.setItem('flwr:guestEntryCount'+Desk.suffix,String(count))}catch{}
+      }
       function commitEntries() {
         clearTimeout(state.saveTimer);
         state.saveTimer = null;
@@ -1053,9 +1135,20 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
         try {
           if (localStorage.getItem(STORAGE_KEY) !== lastSaved) { warnConflict(); return false; }
+          for(const entry of state.entries){
+            entry.profileId=Desk.id;
+            const old=prior.get(entry.id);
+            if(old&&(entry.content!==old.content||entry.title!==old.title)){
+              const {title,content,marks,updatedAt}=old;
+              entry.revisions=[...(Array.isArray(entry.revisions)?entry.revisions:[]),{title,content,marks,updatedAt}].slice(-5);
+            }
+            if(!entry.updatedAt||old&&entry.updatedAt===old.updatedAt&&JSON.stringify(entry)!==JSON.stringify(old))entry.updatedAt=Date.now();
+          }
+          prior=new Map(structuredClone(state.entries).map(e=>[e.id,e]));
           const snapshot = JSON.stringify(state.entries);
-          if (snapshot !== lastSaved) localStorage.setItem(STORAGE_KEY, snapshot);
-          lastSaved = snapshot;
+          if(vault)return saveEncrypted(snapshot);
+          if (snapshot !== lastSaved){localStorage.setItem(STORAGE_KEY, snapshot);protectStorage()}
+          lastSaved = snapshot;recordCount(state.entries.length);
           storageConflict = false;
           unsaved = false;
         } catch (err) {
@@ -1201,6 +1294,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
 
       function renderEntriesList() {
+        libraryBackup?.search(state.searchQuery).catch(console.warn);
         const filtered = getFilteredEntries();
         el.mobileEntryCount.textContent = state.entries.length;
         el.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
@@ -1376,7 +1470,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.searchContainer.classList.add('hidden'); el.clearSearchBtn.classList.add('hidden');
         updateNavHighlight('all');
       }
-      function createNewEntry() {
+      function createNewEntry(seed = "") {
         if (state.storageReadFailed) { showToast('Storage unavailable — restore a backup first'); return; }
         const previousEntries = state.entries, previousActive = state.activeId;
         const todayISO = localDateISO();
@@ -1385,7 +1479,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           title: '',
           dateISO: todayISO,
           starred: false,
-          content: ''
+          content: typeof seed==='string'?seed:''
         };
         state.entries = [newEntry, ...previousEntries];
         state.activeId = newEntry.id;
@@ -1409,7 +1503,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
         try{sessionStorage.setItem('flwr_active_page_v1',newEntry.id)}catch{}
         el.entriesList.scrollTop = 0;
-        el.editorTitle.focus();
+        if(typeof seed==='string'&&seed){el.editorBody.focus();el.editorBody.setSelectionRange(seed.length,seed.length)}else el.editorTitle.focus();
       }
 
       function toggleFocusMode() {
@@ -1688,41 +1782,71 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         });
 
         // Export All JSON
-        el.exportJsonBtn.addEventListener('click', async () => {
-          if(backupRunning)return;
-          backupLock(true);backupFeedback('Preparing local backup…');
-          try{
-            if(state.storageReadFailed)throw Error('Journal storage unavailable. Restore a valid backup first.');
-            if(!libraryBackup)throw Error('Library unavailable; cannot create a complete backup.');
-            const entries=JSON.parse(JSON.stringify(state.entries));
-            if(!validEntries(entries))throw Error('Journal data contains invalid entries. Export Markdown to recover your text.');
-            const library=await libraryBackup.exportAll();
-            const payload=JSON.stringify({format:'flwr-backup',version:2,entries,library});
-            downloadFile('flwr-full-backup.json',payload,'application/json');
-            backupFeedback('Full backup downloaded: '+entries.length+' entries, '+library.length+' PDFs. Keep it somewhere safe.');
-          }catch(e){backupFeedback('Backup not created: '+String(e.message||e))}
-          finally{backupLock(false)}
-        });
+        async function backup(auto=false){
+          if(backupRunning||state.storageReadFailed||!libraryBackup)throw Error('Backup unavailable. Check storage.');
+          if(auto&&Date.now()-(await Desk.get('lastBackupAt')||0)<=604800000)return;
+          const entries=structuredClone(state.entries);
+          if(!validEntries(entries))throw Error('Journal contains invalid entries');
+          const library=await libraryBackup.exportAll();
+          const data={format:'flwr-backup',version:2,entries,library};
+          const payload=vault?await Vault.seal(vault,data,'backup'):JSON.stringify(data);
+          downloadFile('flwr-full-backup.json',payload,'application/json');
+          await Desk.put('lastBackupAt',Date.now());
+          if(!auto)backupFeedback('Backup requested. Check Downloads.');
+        }
+        const runBackup=auto=>navigator.locks?navigator.locks.request('backup:'+Desk.id,()=>backup(auto)):backup(auto);
+        el.exportJsonBtn.onclick=()=>runBackup(false).catch(e=>backupFeedback(e.message));
+        Desk.weekly(()=>runBackup(true).catch(()=>showToast('Automatic backup unavailable. Check Settings.')));
 
         // Export All Markdown
         el.exportAllMdBtn.addEventListener('click', () => {
-          const bundle = state.entries.map(e =>
-            `# ${e.title || 'A fresh page'}\n**${formatFullEditorialDate(e.dateISO)}**\n\n${e.content}\n\n---\n`
-          ).join('\n');
+          const bundle=JournalMD.write(state.entries);
           downloadFile('flwr-journal-archive.md', bundle, 'text/markdown;charset=utf-8');
           el.modalFeedback.textContent = 'Archive downloaded as flwr-journal-archive.md';
           el.modalFeedback.classList.remove('hidden');
         });
 
+        document.getElementById('import-md').onchange=async e=>{
+          try{
+            const file=e.target.files[0];if(!file)return;
+            const incoming=JournalMD.parse(await file.text());
+            if(!validEntries(incoming))throw Error('Invalid Markdown metadata');
+            const ids=new Set(state.entries.map(e=>e.id));
+            for(const entry of incoming)if(ids.has(entry.id))entry.id=newId();
+            const previous=state.entries;
+            state.entries=[...incoming,...previous];
+            if(!commitEntries()){state.entries=previous;throw Error('Save failed')}
+            await queue;if(unsaved)throw Error('Save pending or failed');
+            state.activeId=incoming[0].id;
+            resetFilters();renderEntriesList();renderEditor();renderGarden();backupFeedback('Imported '+incoming.length+' entries');
+          }catch(err){backupFeedback(err.message)}finally{e.target.value=''}
+        };
         // Import JSON Backup
         el.importJsonInput.addEventListener('change',async e=>{
           const file=e.target.files?.[0];if(!file||backupRunning)return;
           backupLock(true);backupFeedback('Checking backup…');
           try{
             if(file.size>LIBRARY_BACKUP_LIMIT+20*1024*1024)throw Error('Backup is too large for this importer');
-            const imported=await parseBackup(JSON.parse(await file.text()));
+            const text=await file.text();
+            let data=JSON.parse(text);
+            if(data?.vault&&!vault&&!confirm('This profile is unencrypted. Restoring will save readable entries here. Continue?'))return;
+            if(data?.vault)data=(await Vault.open(prompt('Backup passphrase'),text,'backup')).value;
+            const imported=await parseBackup(data);
+            await queue;
             if(imported.library!==null&&!libraryBackup)throw Error('Library unavailable; cannot restore full backup');
-            if(!window.confirm(imported.library===null?'Replace the current journal? Your PDF library will not change.':'Replace the current journal and PDF library with this backup? Export your current data first.'))return;
+            const merge=document.getElementById('merge-restore').checked;
+            if(merge){
+              if(state.storageReadFailed)throw Error('Cannot merge unreadable data. To replace it with a verified backup, turn off Merge backup.');
+              const existing=new Map(state.entries.map(e=>[e.id,e]));
+              const extra=[];
+              for(const e of imported.entries){
+                const old=existing.get(e.id);
+                if(old&&JSON.stringify(old)===JSON.stringify(e))continue;
+                extra.push(old?{...e,id:crypto.randomUUID()}:e);
+              }
+              imported.entries=[...state.entries,...extra];
+            }
+            if(!window.confirm(merge?'Add the backup to this profile and keep current entries?':imported.library===null?'Replace the current journal? Your PDF library will not change.':'Replace the current journal and PDF library with this backup? Export your current data first.'))return;
             const oldEntries=state.entries,oldActive=state.activeId,oldFailure=state.storageReadFailed;
             // Preserve original stored bytes, including malformed data, for rollback.
             const oldRaw=localStorage.getItem(STORAGE_KEY);
@@ -1731,10 +1855,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             clearTimeout(state.saveTimer);state.saveTimer=null;
             state.entries=imported.entries;state.activeId=imported.entries[0]?.id||null;state.storageReadFailed=false;
             if(!commitEntries()){state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;throw Error('Journal could not be saved; existing library unchanged')}
-            try{if(imported.library!==null)await libraryBackup.restoreAll(imported.library)}
+            await queue;
+            if(unsaved){state.entries=oldEntries;state.activeId=oldActive;throw Error('Journal write failed')}
+            try{if(imported.library!==null)await libraryBackup.restoreAll(imported.library,merge)}
             catch(err){
               state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;
-              try{if(oldRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,oldRaw);lastSaved=oldRaw;unsaved=wasUnsaved}
+              try{if(localStorage.getItem(STORAGE_KEY)!==lastSaved)throw Error();if(oldRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,oldRaw);lastSaved=oldRaw;unsaved=wasUnsaved}
               catch{state.storageReadFailed=true;markSaveError('Restore interrupted — keep your backup file');throw Error('Library restore failed and journal rollback could not be saved; keep the backup file')}
               markSaveError('Restore failed — previous data retained');throw err;
             }
@@ -1774,11 +1900,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const $=id=>document.getElementById(id),root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)'),desktop=matchMedia('(min-width:768px)');
  const defaults={appearance:0,text:0,panel:0,button:0,toggle:0,mode:'system',width:512,collapsed:false,logo:0,appIcon:0};
  let prefs={...defaults};try{const raw=JSON.parse(localStorage.getItem('flwr_appearance_motion_v1')||'{}');for(const k of Object.keys(defaults))if(typeof raw[k]===typeof defaults[k])prefs[k]=raw[k]}catch{}
- const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Pocket Notebook','Love Letter','Pressed Flower'],text:['Lift','Soften','Slide','Tint','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight'],logo:['Wordmark','Floral','Mushroom','Leaf','Initial mark','Monogram'],appIcon:['Initial mark','Flower','Mushroom','Monogram']};
+ const names={appearance:['Original','Nocturne','Botanical Etching','Porcelain','Pale Moss','Ink','Nothing / Ink','Botanical','Morning Mist','Editorial Margins','Frosted Glass','Pocket Notebook','Love Letter','Pressed Flower'],text:['Lift','Soften','Slide','Tint','Off'],panel:['Magnetic Glide','Liquid Compression','Glass Dissolve','Origami Fold','Cinematic Curtain','Elastic Snap','Off'],button:['Magnetic Capsule','Living Ink','Paper Tab','Soft Emboss','Ribbon Entry','Silk Ribbon'],toggle:['Lunar Phase','Window Shade','Candlelight'],logo:['Wordmark','Floral','Mushroom','Leaf','Initial mark','Monogram','Yuki & Momi','Nanten & Mochi','Akari & Kane','Hatsuhinode','Kadomatsu & Yuzu','Joya & Hoshi'],appIcon:['Initial mark','Flower','Mushroom','Monogram','Yuki & Momi','Nanten & Mochi','Akari & Kane','Hatsuhinode','Kadomatsu & Yuzu','Joya & Hoshi']};
  for(const k of Object.keys(names))if(!Number.isInteger(prefs[k])||!names[k][prefs[k]])prefs[k]=defaults[k];
  if(!['light','dark','system'].includes(prefs.mode))prefs.mode='system';
  prefs=Studio.preferences(prefs,defaults,'flwr_appearance_motion_v1',Object.keys(names));
- function store(){try{localStorage.setItem('flwr_appearance_motion_v1',JSON.stringify(prefs))}catch{}}
+ try{const theme=localStorage.getItem('flwr:theme');if(['dark','light','system'].includes(theme))prefs.mode=theme}catch{}
+ function store(){try{localStorage.setItem('flwr:theme',prefs.mode);localStorage.setItem('flwr_appearance_motion_v1',JSON.stringify(prefs))}catch{}}
  const leaf='<svg viewBox="0 0 36 36" fill="#dce9d3" stroke="#6b905d" stroke-width="1.3"><path d="M18 34V15M18 24Q5 24 5 9Q18 10 18 24ZM18 16Q18 2 32 3Q32 15 18 16Z"/></svg>';
  const plus=el.newEntryBtn.firstElementChild;plus.classList.add('fm-plus');
  el.newEntryBtn.insertAdjacentHTML('beforeend',leaf.replace('<svg ','<svg class="fm-leaf" aria-hidden="true" ' )+'<svg class="fm-silk" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q25 8 50 8 T100 8" fill="none" stroke="currentColor" stroke-width=".9"/></svg>');
@@ -1857,10 +1984,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  const system=matchMedia('(prefers-color-scheme: dark)');
 
  const brandParts={"initial":"<path d=\"M17 46C23 45 26 38 28 28L32 12C34 5 39 4 43 8C46 12 42 15 39 12C36 10 38 7 35 8L30 28H40L39 31H29L25 45C23 52 18 56 13 52C10 49 13 45 17 46Z\" fill=\"currentColor\"/><circle cx=\"44\" cy=\"45\" r=\"3.3\" fill=\"currentColor\"/>","flower":"<g fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\".6\"><path d=\"M32 31C14 25 10 10 21 10C28 9 31 17 32 24C32 9 43 4 49 13C53 21 44 28 37 31C51 26 60 36 54 43C48 51 37 44 34 37C39 52 28 59 21 51C16 45 23 37 28 34C12 42 3 32 10 25C16 20 25 26 32 31Z\"/></g><g fill=\"none\" stroke=\"var(--icon-paper,#8e9d85)\" stroke-width=\".75\"><path d=\"M32 32L18 28M32 32L23 16M32 32L45 17M32 32L49 40M32 32L26 49\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/></g>","mushroom":"<path d=\"M31 29C34 34 34 45 31 53L42 53C39 43 41 34 42 29Z\" fill=\"currentColor\"/><path d=\"M12 29Q13 22 24 13Q36 3 47 13Q58 21 59 29Q35 35 12 29Z\" fill=\"currentColor\"/><path d=\"M17 43L22 43L24 55H15Z\" fill=\"currentColor\"/><path d=\"M5 43Q10 28 20 32Q27 36 29 43Q16 47 5 43Z\" fill=\"currentColor\"/><g fill=\"none\" stroke=\"var(--icon-paper,#323638)\" stroke-width=\"1\" opacity=\".7\"><path d=\"M18 29L35 22L52 29M35 22V31M16 44L19 36L25 44\"/></g>","monogram":"<path d=\"M32 8C42 1 50 10 49 19C61 19 65 32 56 39C60 51 49 60 39 54C31 65 19 59 18 49C6 48 1 36 9 27C3 15 17 7 25 14Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><g transform=\"translate(10 9) scale(.7)\"><path d=\"M17 46C23 45 26 38 28 28L32 12C34 5 39 4 43 8C46 12 42 15 39 12C36 10 38 7 35 8L30 28H40L39 31H29L25 45C23 52 18 56 13 52C10 49 13 45 17 46Z\" fill=\"currentColor\"/><circle cx=\"44\" cy=\"45\" r=\"3.3\" fill=\"currentColor\"/></g>","leaf":"<path d=\"M5 43Q29 11 59 26M24 27Q18 12 8 12M38 22Q35 10 39 6M47 23Q57 13 61 16M20 33Q27 37 32 43M39 24Q42 34 48 38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g fill=\"currentColor\" opacity=\".8\"><path d=\"M8 12Q21 8 24 25Q8 25 8 12Z\"/><path d=\"M39 6Q49 16 38 22Q32 11 39 6Z\"/><path d=\"M61 16Q61 27 47 23Q49 13 61 16Z\"/><path d=\"M20 33Q34 30 32 43Q20 45 20 33Z\"/><path d=\"M39 24Q53 26 48 38Q36 36 39 24Z\"/></g>","floral":"<path d=\"M35 34Q51 39 45 62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><g transform=\"translate(3 0) scale(.85)\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\"><path d=\"M32 31C14 25 10 10 21 10C28 9 31 17 32 24C32 9 43 4 49 13C53 21 44 28 37 31C51 26 60 36 54 43C48 51 37 44 34 37C39 52 28 59 21 51C16 45 23 37 28 34C12 42 3 32 10 25C16 20 25 26 32 31Z\"/><circle cx=\"32\" cy=\"32\" r=\"4\"/><path d=\"M32 27L32 23M36 32L41 30M31 37L29 42M27 31L23 29\"/></g><path d=\"M43 44Q56 33 58 43Q52 50 43 44Z\" fill=\"currentColor\" opacity=\".75\"/>"};
- const iconKeys=['initial','flower','mushroom','monogram'];
+ const iconKeys=['initial','flower','mushroom','monogram',...brandKeys.map(k=>k+'-tile')];
  function brandSvg(key,cls){return '<svg class="'+cls+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false" color="currentColor">'+brandParts[key]+'</svg>'}
  function applyBrand(){const mode=prefs.logo,word='<span class="fm-brand-word">flwr.</span>',decor=['','floral','mushroom','leaf','initial','monogram'][mode];const emblem=document.getElementById('welcome-content').content.querySelector('.poppy-mark').outerHTML;
- const markup=mode===0?emblem+word:mode<=3?word+brandSvg(decor,'fm-brand-decoration'):brandSvg(decor,'fm-brand-mark');$('brand-reset').innerHTML=markup;$('fm-mobile-brand').innerHTML=mode===0?emblem+word:mode<=3?word:brandSvg(decor,'fm-brand-mark');$('flwr-favicon').href='icons/'+iconKeys[prefs.appIcon]+'.svg'}
+ const markup=mode>=6?winterBrand(brandKeys[mode-6]):mode===0?emblem+word:mode<=3?word+brandSvg(decor,'fm-brand-decoration'):brandSvg(decor,'fm-brand-mark');$('brand-reset').innerHTML=markup;$('fm-mobile-brand').innerHTML=mode>=6?markup:mode===0?emblem+word:mode<=3?word:brandSvg(decor,'fm-brand-mark');$('flwr-favicon').href='icons/'+iconKeys[prefs.appIcon]+'.svg'}
  function apply(){const dark=prefs.mode==='dark'||prefs.mode==='system'&&system.matches;root.classList.toggle('fm-night',dark);Studio.palette();el.newEntryBtn.dataset.style=el.mobileNewBtn.dataset.style=prefs.button;night.innerHTML=icons[prefs.toggle]+'<span>'+(dark?'Dark mode':'Light mode')+'</span>';night.setAttribute('aria-pressed',String(dark));selects.mode.value=prefs.mode;applyBrand();decorate()}
  night.onclick=()=>{prefs.mode=root.classList.contains('fm-night')?'light':'dark';apply();store()};system.addEventListener('change',apply);
  const body=el.editorBody;
@@ -2221,12 +2348,18 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const palette=[['#444841','#987653','#718466','#617397','#886b98','#bc7e89'],['#d8dcd5','#d5af8d','#afc77f','#a4b9ed','#cba2df','#e7a1bc']],names=['Graphite','Sepia','Moss','Indigo','Plum','Dusty Rose'];
         let index=0,pigment=2,profile='',drag=false,seen=new Set(),marks=passages.map(()=>new Map()),sessionOpen=false;
         try{profile=localStorage.getItem('flwr_local_profile_v1')||'';sessionOpen=sessionStorage.getItem('flwr_local_session_v1')==='open'}catch{}
+        const read=k=>{try{return localStorage.getItem('flwr:'+k+Desk.suffix)||''}catch{return ''}};
+        const remember=(k,v)=>{try{if(v)localStorage.setItem('flwr:'+k+Desk.suffix,String(v));else localStorage.removeItem('flwr:'+k+Desk.suffix)}catch{}};
+        profile=read('lastName')||(Desk.id==='default'?profile:'');
+        let method=read('lastMethod'),fresh=false,account=null;
         const color=i=>palette[Number(document.documentElement.classList.contains('fm-night'))][i];
         const signout=document.createElement('button');signout.type='button';signout.className='fx-signout';signout.textContent='Close journal';el.settingsBtn.before(signout);
         const smallPhone=matchMedia('(max-width:767px) and (max-height:730px)');
         function positionSettings(){
           if(smallPhone.matches)document.getElementById('close-sidebar-mobile').before(el.settingsBtn);
           else document.getElementById('meadow-slot').after(el.settingsBtn);
+          const pricingButton=document.getElementById('pricing-btn');
+          if(pricingButton)el.settingsBtn.before(pricingButton);
         }
         el.settingsBtn.setAttribute('aria-label','Settings & backup');
         smallPhone.addEventListener('change',positionSettings);
@@ -2276,7 +2409,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           document.dispatchEvent(new Event("flwr:journal-opened"));
           dialog.replaceChildren();
           resetFilters();
-          if(destination==='resume'){
+          if(destination==='resume'||destination==='journal'){
             try{
               const id=sessionStorage.getItem('flwr_active_page_v1');
               if(state.entries.some(e=>e.id===id)) state.activeId=id;
@@ -2293,7 +2426,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(state.entries.length && innerWidth<768 && !state.storageReadFailed){
             try{
               const id=sessionStorage.getItem('flwr_active_page_v1');
-              const card=[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===id);
+              const card=[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===(id||state.activeId))||el.entriesList.querySelector('.fm-card');
               if(card)card.click();
             }catch{}
           }
@@ -2309,37 +2442,73 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }else if(!el.editorBody.disabled)el.editorBody.focus({preventScroll:true});
         }
 
+        function resetIdentity(){
+          for(const k of ['lastName','lastMethod','lastEmail','guestEntryCount'])remember(k,'');
+          try{if(Desk.id==='default')localStorage.removeItem('flwr_local_profile_v1')}catch{}
+          profile=method='';account=null;fresh=true;show();
+        }
         function greeting(){
-          $('greeting').hidden=!profile;
-          $('greeting').textContent=profile ? 'Welcome back, '+profile : '';
+          const count=state.entries.length||(!lastSaved&&Math.max(0,parseInt(read('guestEntryCount'),10)||0))||0;
+          const returning=!fresh&&!!(profile||method||count);
+          const heading=$('fx-heading'),box=heading.closest('.signin'),guest=$('fx-enter');
+          box.dataset.visit=account?'signed':returning?'return':'first';
+          const name=account?.name||account?.email||profile;
+          const accent=document.createElement('em');
+          heading.replaceChildren();
+          if(account){heading.append("You're signed in as ");accent.textContent=name+'.'}
+          else if(!returning){heading.append('A journal for the ');accent.textContent='unshared.'}
+          else if(profile){const salutation=document.createElement('span');salutation.textContent='Welcome back,';heading.append(salutation,' ');accent.textContent=profile+'.'}
+          else {heading.append('Welcome ');accent.textContent='back.'}
+          heading.append(accent);
+          $('welcome-question').textContent=returning?'What would you like to remember about today?':'A private space for your daily notes and memories.';
+          $('quiet-label').hidden=returning||!!account;
+          $('guest-features').hidden=!returning||!!account||state.storageReadFailed;
+          guest.hidden=!(!returning||account||state.storageReadFailed||(returning&&count&&(method==='guest'||!method)));
+          if(!account&&!Cloud.google){guest.hidden=false;guest.classList.add("primary");guest.style.cssText="width:100%;background:var(--type);color:var(--paper);min-height:52px;margin-bottom:14px"}
+          $('another').hidden=!returning||!!account;
+          $('another').textContent=(profile?'Not '+profile+'? ':'')+'Use another account →';
+          $('another').onclick=resetIdentity;
+          const google=$('google');
+          for(const n of [...google.childNodes])if(n.nodeType===3)n.remove();
+          google.append(method==='google'&&profile?'Continue as '+profile+' · Google':'Continue with Google');
+          const entries=count===1?'entry':'entries';
+          guest.querySelector('span').textContent=state.storageReadFailed?'Recover journal':account?'Open your journal →':!returning?(Cloud.google?'Write without an account →':'Start writing →'):method==='guest'||(!method&&count)?'Continue as guest · '+count+' '+entries+' saved':'Continue as guest';
+          $('guest-note').textContent=returning&&count?(count===1?'Your 1 saved entry stays on this device.':'Your '+count+' saved entries stay on this device.'):'Your journal stays in this browser.';
+          if(account)$('sign-out').textContent='Switch account';
+        }
+        function startGuest(){
+          if(!account&&!state.storageReadFailed){fresh=false;method='guest';remember('lastMethod',method)}
+          enter(state.storageReadFailed?'settings':state.entries.length?'resume':'journal');
         }
         function show(){
           stopPencil();watch?.disconnect();
           dialog.replaceChildren(document.getElementById('welcome-content').content.cloneNode(true));
           unmountScenes?.();
           unmountScenes=mountScenes(dialog.querySelector('.scenery'));
-          if(Studio.isPreview){
-            $('google').hidden=false;
-            $('google').onclick=()=>{$('guest-note').textContent='Google sign-in is unavailable in this preview. Write as a guest to try the journal.'};
-          }
-          $('fx-enter').querySelector('span').textContent=state.storageReadFailed?'Recover journal':state.entries.length?'Open journal':'Write as a guest';
-          $('open-library').hidden=!document.getElementById('paper-portal-launch');
-          $('fx-enter').onclick=$('bottom-start').onclick=()=>enter(state.storageReadFailed?'settings':'journal');
-          $('open-library').onclick=()=>enter('library');
+          $('fx-enter').querySelector('span').textContent=state.storageReadFailed?'Recover journal':state.entries.length?'Open journal':'Start writing';
+          account=activeAccount();
+          mountAccount(dialog,{remember,read,onLogin:()=>{account=activeAccount();enter('resume')},onLogout:resetIdentity});
+          if(location.hash==='#login')history.replaceState(null,'',location.pathname+location.search);
+          $('fx-enter').onclick=$('bottom-start').onclick=()=>startGuest();
           $('cover-settings').onclick=()=>enter('settings');
-          $('cover-pricing').onclick=Studio.openPricing;
           $('cover-about').onclick=()=>{
             $('features').focus({preventScroll:true});
             $('features').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
           };
-          $('cover-news').onclick=()=>document.getElementById('fx-release-log').showModal();
+          $('cover-pricing').onclick=()=>by('pricing-btn').click();
+          $('cover-privacy').onclick=()=>{
+            const policy=$('cover-policy');
+            policy.open=true;
+            policy.querySelector('summary').focus({preventScroll:true});
+            policy.scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+          };
           $('fx-name').value=profile;
           $('personalise').onsubmit=e=>{
             e.preventDefault();
             const value=$('fx-name').value.trim();
             try{
-              if(value)localStorage.setItem('flwr_local_profile_v1',value);
-              else localStorage.removeItem('flwr_local_profile_v1');
+              remember('lastName',value);fresh=false;
+              if(Desk.id==='default')localStorage.removeItem('flwr_local_profile_v1');
               profile=value;
               greeting();
               $('name-feedback').textContent=value?'Name saved.':'Name removed.';
@@ -2352,6 +2521,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           greeting();
           if(!dialog.open)dialog.showModal();
           dialog.focus({preventScroll:true});
+          if(!Cloud.google&&method==='email'&&!account&&read('lastEmail')&&!$('email-start').hidden)$('email-start').click();
           dialog.scrollTop=0;
           paint();
         }
@@ -2361,7 +2531,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         });
         window.addEventListener('pointerup',()=>drag=false);
         window.addEventListener('pointercancel',()=>drag=false);
-        if(sessionOpen)enter('resume');else show();
+        window.addEventListener('hashchange',()=>{if(location.hash==='#login'&&!dialog.open)closeJournal()});
+        account=activeAccount();
+        if((account||sessionOpen)&&location.hash!=='#login'&&!new URLSearchParams(location.search).has('code'))enter('resume');else show();
+        if(location.hash==='#pricing')by('pricing-btn').click();
       }
 
       function installReleaseLog(){
@@ -2376,267 +2549,6 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const settingsLink=button.cloneNode(true);settingsLink.onclick=()=>log.showModal();document.getElementById('fm-settings').append(settingsLink);
       }
 
-
-      // Ghost Ink: an opt-in, local demonstration; never sends journal text.
-      function installGhostInk(){
-        const b=el.editorBody, panel=document.createElement('section');
-        panel.id='ghost-ink';panel.hidden=true;panel.setAttribute('aria-label','Ghost Ink');
-        panel.innerHTML='<div class="gi-field"><input aria-label="Ask a question" placeholder="A little curiosity" autocomplete="off"><button type="button" data-send aria-label="Ask">↗</button><button type="button" data-close aria-label="Dismiss Ghost Ink" title="Escape">×</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button></div><div class="gi-label" role="status"></div>';
-        document.body.append(panel);
-        const writingColumn=b.parentElement,writingCanvas=writingColumn.parentElement,editorPane=el.editorPane;
-        const footer=editorPane.querySelector('footer');
-        writingCanvas.classList.add('gi-writing-canvas');
-        // Mark individual surrounding regions; never filter a parent of the chatbot.
-        for(const node of [el.leftSidebar,el.entriesPane,editorPane.querySelector('header'),footer])node?.classList.add('gi-cinema-chrome');
-        for(const node of [document.getElementById('editor-title'),document.getElementById('editor-date-header')])node?.classList.add('gi-cinema-page');
-        const focusParagraph=document.createElement('div');
-        focusParagraph.id='gi-focus-paragraph';focusParagraph.hidden=true;focusParagraph.setAttribute('aria-hidden','true');document.body.append(focusParagraph);
-        function paragraphRange(value,offset){
-          const p=Math.max(0,Math.min(value.length,offset));
-          let start=0,end=value.length;
-          for(const match of value.matchAll(/\n[\t ]*\n(?:[\t ]*\n)*/g)){
-            const a=match.index,z=a+match[0].length;
-            if(z<=p)start=z;
-            else if(a>=p){end=a;break}
-          }
-          return {start,end};
-        }
-        function cinema(active){
-          document.documentElement.classList.toggle('gi-cinematic',active);
-          if(!active){focusParagraph.hidden=true;focusParagraph.textContent='';focusParagraph.style.clipPath='';}
-        }
-        function paintFocusParagraph(){
-          if(panel.hidden||!trigger){focusParagraph.hidden=true;return}
-          const bounds=b.getBoundingClientRect(),canvas=writingCanvas.getBoundingClientRect(),c=getComputedStyle(b);
-          const width=b.clientWidth,height=b.clientHeight,left=bounds.left+b.clientLeft,top=bounds.top+b.clientTop;
-          if(!width||!height){focusParagraph.hidden=true;return}
-          const background=getComputedStyle(editorPane).backgroundColor;
-          Object.assign(focusParagraph.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',font:c.font,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,wordSpacing:c.wordSpacing,padding:c.padding,textAlign:c.textAlign,tabSize:c.tabSize,direction:c.direction,whiteSpace:'pre-wrap',overflowWrap:'break-word',color:c.color,backgroundColor:background,border:'0',margin:'0'});
-          const value=b.value,range=paragraphRange(value,Math.max(0,trigger.end-2)),content=value+'\u200b';
-          if(focusParagraph.textContent!==content)focusParagraph.textContent=content;
-          focusParagraph.hidden=false;focusParagraph.scrollTop=b.scrollTop;focusParagraph.scrollLeft=b.scrollLeft;
-          const n=focusParagraph.firstChild,r=document.createRange();
-          r.setStart(n,range.start);r.setEnd(n,Math.min(n.length,Math.max(range.start+1,range.end)));
-          const boxes=[...r.getClientRects()];
-          if(!boxes.length){focusParagraph.hidden=true;return}
-          const line=parseFloat(c.lineHeight)||parseFloat(c.fontSize)*1.65;
-          const first=Math.min(...boxes.map(x=>x.top)),last=Math.max(...boxes.map(x=>x.bottom));
-          const half=Math.max(0,(line-boxes[0].height)/2);
-          const y1=Math.max(top,canvas.top,0,first-half),y2=Math.min(top+height,canvas.bottom,innerHeight,last+half);
-          const x1=Math.max(left,canvas.left,0),x2=Math.min(left+width,canvas.right,innerWidth);
-          if(y2<=y1||x2<=x1){focusParagraph.hidden=true;return}
-          focusParagraph.style.clipPath='inset('+[y1-top,left+width-x2,top+height-y2,x1-left].map(x=>Math.max(0,x)+'px').join(' ')+')';
-        }
-        const thread=document.createElementNS('http://www.w3.org/2000/svg','svg');
-        thread.id='gi-thread';thread.setAttribute('aria-hidden','true');thread.setAttribute('hidden','');
-        const threadPath=document.createElementNS(thread.namespaceURI,'path');
-        threadPath.setAttribute('fill','none');threadPath.setAttribute('stroke','currentColor');threadPath.setAttribute('stroke-width','0.8');threadPath.setAttribute('stroke-dasharray','2 4');
-        const threadDot=document.createElementNS(thread.namespaceURI,'circle');threadDot.setAttribute('r','1.7');threadDot.setAttribute('fill','currentColor');
-        thread.append(threadPath,threadDot);document.body.append(thread);
-        const input=panel.querySelector('input'),out=panel.querySelector('.gi-answer'),actions=panel.querySelector('.gi-actions'),keep=panel.querySelector('[data-keep]'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-        let trigger=null,epoch=0,ready=false,result='',dragging=false;
-        const mirror=document.createElement('div');mirror.setAttribute('aria-hidden','true');document.body.append(mirror);
-        function layout(){
-          const r=b.getBoundingClientRect(),c=getComputedStyle(b);
-          Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',zIndex:'-1',left:r.left+'px',top:r.top+'px',width:b.clientWidth+'px',height:b.clientHeight+'px',boxSizing:'border-box',overflow:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word',font:c.font,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,wordSpacing:c.wordSpacing,padding:c.padding,textAlign:c.textAlign,tabSize:c.tabSize,direction:c.direction,border:'0'});
-          mirror.textContent=b.value+'\u200b';mirror.scrollTop=b.scrollTop;mirror.scrollLeft=b.scrollLeft;
-          return mirror.firstChild;
-        }
-        function rectAt(node,i){const r=document.createRange();r.setStart(node,i);r.setEnd(node,Math.min(i+1,node.length));return r.getBoundingClientRect()}
-        // Use only unused space. Never change the writing column width or padding.
-        function marginGeometry(rightEdge,canvasRight,viewportWidth){
-          const left=Math.ceil(rightEdge+16),right=Math.min(canvasRight,viewportWidth)-12;
-          const width=Math.min(250,Math.floor(right-left));
-          return width>=172?{mode:'margin',left,width}:{mode:'dock'};
-        }
-        let placementMode='';
-        function changeMode(mode){
-          if(mode===placementMode)return;
-          const focused=panel.contains(document.activeElement)?document.activeElement:null;
-          placementMode=mode;
-          editorPane.classList.toggle('gi-dock-active',mode==='dock');
-          panel.classList.toggle('gi-dock',mode==='dock');
-          panel.style.removeProperty('left');panel.style.removeProperty('top');panel.style.removeProperty('width');panel.style.removeProperty('max-height');panel.style.removeProperty('--gi-dock-offset');
-          if(mode==='dock'&&footer)footer.before(panel);
-          else if(panel.parentElement!==document.body)document.body.append(panel);
-          b.dispatchEvent(new Event('flwr:layoutchange'));
-          if(focused&&!panel.hidden)focused.focus({preventScroll:true});
-        }
-        function clearPlacement(){
-          thread.setAttribute('hidden','');changeMode('');
-        }
-        function dockGeometry(columnLeft,columnWidth,paneLeft,paneWidth){
-          const offset=Math.max(0,columnLeft-paneLeft);
-          return {offset,width:Math.max(0,Math.min(columnWidth,paneWidth-offset))};
-        }
-        function alignDock(){
-          const column=b.getBoundingClientRect(),pane=editorPane.getBoundingClientRect();
-          const g=dockGeometry(column.left,column.width,pane.left+editorPane.clientLeft,editorPane.clientWidth);
-          panel.style.setProperty('--gi-dock-offset',g.offset+'px');
-          panel.style.width=g.width+'px';
-        }
-        function position(){
-          positionPanel();
-          if(!panel.hidden&&trigger)paintFocusParagraph();
-        }
-        function positionPanel(){
-          if(panel.hidden||!trigger)return;
-          if(!valid()||!b.getClientRects().length||!editorPane.getClientRects().length){close(false);return}
-          const canvas=writingCanvas.getBoundingClientRect(),column=writingColumn.getBoundingClientRect();
-          const mode=marginGeometry(column.right,canvas.right,innerWidth);
-          changeMode(mode.mode);
-          if(mode.mode==='dock'){alignDock();thread.setAttribute('hidden','');return}
-          const node=layout(),r=rectAt(node,trigger.end),bounds=b.getBoundingClientRect();
-          const visibleTop=Math.max(8,canvas.top+10),visibleBottom=Math.min(innerHeight-8,canvas.bottom-10);
-          if(visibleBottom-visibleTop<80){changeMode('dock');alignDock();thread.setAttribute('hidden','');return}
-          panel.style.width=mode.width+'px';panel.style.left=mode.left+'px';panel.style.maxHeight=(visibleBottom-visibleTop)+'px';
-          const anchorY=Math.max(visibleTop,Math.min(r.top,visibleBottom));
-          const top=Math.max(visibleTop,Math.min(anchorY,visibleBottom-panel.offsetHeight));
-          panel.style.top=top+'px';
-          const clipTop=Math.max(visibleTop,bounds.top),clipBottom=Math.min(visibleBottom,bounds.bottom);
-          if(r.bottom<clipTop||r.top>clipBottom){thread.setAttribute('hidden','');return}
-          const x=bounds.right+3,y=Math.max(clipTop,Math.min((r.top+r.bottom)/2,clipBottom)),endX=mode.left-3,endY=top+12,mid=(x+endX)/2;
-          threadPath.setAttribute('d','M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+endY+' '+endX+' '+endY);
-          threadDot.setAttribute('cx',endX);threadDot.setAttribute('cy',endY);thread.removeAttribute('hidden');
-        }
-        function valid(){return trigger&&getActiveEntry()?.id===trigger.id&&b.value===trigger.value&&!b.disabled&&!state.storageReadFailed}
-        function close(focus=true){const t=trigger;if(working)stopWorker();pendingQuestion='';download.hidden=true;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;cinema(false);clearPlacement();if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
-        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='';download.hidden=true;cinema(true);position();if(!panel.hidden)input.focus({preventScroll:true})}
-        let previousInput=null;
-        b.addEventListener('beforeinput',e=>{previousInput={value:b.value,start:b.selectionStart,end:b.selectionEnd,type:e.inputType}});
-        b.addEventListener('input',e=>{
-          const previous=previousInput;previousInput=null;
-          if(!panel.hidden){if(!valid())close(false);return}
-          if(e.isComposing||b.selectionStart!==b.selectionEnd)return;
-          if(e.inputType&&e.inputType!=='insertText')return;
-          const p=b.selectionStart;
-          const direct=e.data==='?';
-          const inferred=e.data==null&&previous&&previous.type==='insertText'&&p===previous.start+1&&b.value===previous.value.slice(0,previous.start)+'?'+previous.value.slice(previous.end);
-          if((direct||inferred)&&p>=2&&b.value.slice(p-2,p)==='??'&&(!b.value[p-3] || /\s/.test(b.value[p-3])))open();
-        });
-        // Worker loads the public model only after the user explicitly agrees.
-        function edgeWorker(){
-          let pipe=null,api=null,busy=false;
-          const model='HuggingFaceTB/SmolLM2-360M-Instruct';
-          const version='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
-          const report=(id,type,data={})=>self.postMessage({id,type,...data});
-          self.onmessage=async({data:m})=>{
-            if(m.type!=='ask'||busy)return;busy=true;
-            try{
-              if(!api){
-                api=await import(version);
-                api.env.allowLocalModels=false;
-                api.env.useBrowserCache=true;
-                api.env.backends.onnx.wasm.numThreads=1;
-              }
-              if(!pipe){
-                const load=async device=>api.pipeline('text-generation',model,{device,dtype:'q4',progress_callback:p=>{
-                  if(p.status==='progress')report(m.id,'progress',{file:String(p.file||'').split('/').pop(),percent:Math.round(p.progress||0)});
-                  else if(p.status==='initiate')report(m.id,'status',{text:'Preparing model…'});
-                }});
-                let gpu=false;
-                try{gpu=!!(self.navigator.gpu&&await self.navigator.gpu.requestAdapter())}catch{}
-                if(gpu){try{pipe=await load('webgpu')}catch{report(m.id,'status',{text:'Switching to CPU…'});pipe=await load('wasm')}}
-                else pipe=await load('wasm');
-              }
-              report(m.id,'status',{text:'Thinking on this device…'});
-              let streamed='';
-              const streamer=new api.TextStreamer(pipe.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:chunk=>{
-                streamed+=chunk;report(m.id,'token',{text:chunk});
-              }});
-              const messages=[{role:'system',content:'You are Ghost Ink, a concise, helpful assistant. Answer in clear English. Be accurate and say when unsure. Do not invent facts.'},{role:'user',content:m.question}];
-              const output=await pipe(messages,{max_new_tokens:128,do_sample:false,streamer});
-              const generated=output?.[0]?.generated_text;
-              const final=Array.isArray(generated)?generated[generated.length-1]?.content:streamed||generated;
-              report(m.id,'done',{text:String(final||streamed||'').trim()});
-            }catch(err){report(m.id,'error',{text:String(err?.message||err).slice(0,180)});pipe=null}
-            finally{busy=false}
-          };
-        }
-        let worker=null,working=false,consented=false,pendingQuestion='',timeout=null;
-        const label=panel.querySelector('.gi-label'),download=document.createElement('button');
-        download.type='button';download.textContent='Enable local AI';download.hidden=true;
-        label.after(download);download.style.font="11px 'DM Mono',monospace";download.style.textDecoration='underline';
-        function stopWorker(){clearTimeout(timeout);if(worker)worker.terminate();worker=null;working=false}
-        function calculator(s){
-          const t=s.toLowerCase().trim().replace(/\?$/,'').trim(),m=t.match(/^(?:what is\s+)?(-?\d+(?:\.\d+)?)\s*(times|multiplied by|×|\*|plus|\+|minus|-|divided by|\/|÷)\s*(-?\d+(?:\.\d+)?)$/);
-          if(!m)return null;
-          const a=Number(m[1]),b=Number(m[3]),o=m[2],v=['times','multiplied by','×','*'].includes(o)?a*b:['plus','+'].includes(o)?a+b:['minus','-'].includes(o)?a-b:a/b;
-          return Number.isFinite(v)?String(Number(v.toPrecision(12))):'Result is undefined or outside the supported numeric range.';
-        }
-        function finish(text){
-          result=text.trim();out.textContent=result||'No answer was generated. Try another question.';ready=!!result;
-          out.draggable=ready;keep.disabled=!ready;working=false;label.textContent='On-device · AI can make mistakes';position();
-        }
-        function appendChunk(text){
-          if(!text)return;
-          const span=document.createElement('span');span.className='gi-word';span.textContent=text;out.append(span);out.scrollTop=out.scrollHeight;position();
-        }
-        function fail(message){
-          stopWorker();ready=false;keep.disabled=true;out.draggable=false;out.textContent=message;label.textContent='Local AI unavailable · retry or use arithmetic';position();
-        }
-        function resetTimeout(){clearTimeout(timeout);timeout=setTimeout(()=>{if(working)fail('Local AI stopped responding. Try again on a compatible device.')},180000)}
-        function startModel(question){
-          if(!valid())return;
-          const id=++epoch;working=true;result='';out.textContent='';label.textContent='Loading local AI…';download.hidden=true;resetTimeout();
-          try{
-            if(!worker){
-              const url=URL.createObjectURL(new Blob(['('+edgeWorker.toString()+')()'],{type:'text/javascript'}));
-              try{worker=new Worker(url,{type:'module'})}finally{URL.revokeObjectURL(url)}
-              worker.onmessage=({data:m})=>{
-                if(m.id!==epoch||!working||!valid())return;
-                resetTimeout();
-                if(m.type==='progress'){label.textContent='Downloading '+m.file+' · '+m.percent+'%';position()}
-                else if(m.type==='status'){label.textContent=m.text;position()}
-                else if(m.type==='token'){appendChunk(m.text)}
-                else if(m.type==='done'){clearTimeout(timeout);finish(m.text)}
-                else if(m.type==='error'){fail('Could not run the local model. Check your connection, free memory and browser support, then retry.');console.warn('Ghost Ink:',m.text)}
-              };
-              worker.onerror=()=>{if(working)fail('Local AI could not start in this browser. Try Chrome or Edge on a desktop.')};
-            }
-            worker.postMessage({type:'ask',id,question});
-          }catch{fail('Local AI could not start in this browser.')}
-        }
-        download.onclick=()=>{if(!valid()||!pendingQuestion)return;consented=true;const question=pendingQuestion;pendingQuestion='';startModel(question)};
-        function send(){
-          if(!valid()){close(false);return}const s=input.value.trim();if(!s)return;
-          if(working)stopWorker();const g=++epoch;result='';ready=false;out.hidden=false;actions.hidden=false;keep.disabled=true;out.draggable=false;out.replaceChildren();download.hidden=true;pendingQuestion='';
-          if(s.length>1000){out.textContent='Please keep questions under 1,000 characters.';position();return}
-          const value=calculator(s);
-          if(value!==null){finish(value);label.textContent='Local calculation';return}
-          if(!consented){pendingQuestion=s;out.textContent='Enable local AI? The first use downloads approximately 400 MB or more of model and runtime files. Questions run on this device, not on a paid AI service. Browser storage may be cleared.';label.textContent='Optional one-time setup';download.hidden=false;position();return}
-          startModel(s);
-        }
-        function insert(at){
-          if(!ready||!valid())return;
-          const t=trigger,old=b.value,start=t.end-2;let text=old.slice(0,start)+old.slice(t.end);
-          let p=Math.max(0,Math.min(old.length,at));p=p>=t.end?p-2:p>start?start:p;
-          const note='\n\n'+result+'\n\n';text=text.slice(0,p)+note+text.slice(p);
-          close(false);b.focus({preventScroll:true});b.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,inputType:'insertText',data:note}));b.value=text;b.setSelectionRange(p+note.length,p+note.length);b.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:note}));
-        }
-        function dropOffset(x,y){
-          const node=layout();let lo=0,hi=b.value.length;
-          while(lo<hi){const mid=(lo+hi)>>1,r=rectAt(node,mid);if(r.bottom<y||(r.top<=y&&r.left+r.width/2<x))lo=mid+1;else hi=mid}
-          return lo;
-        }
-        panel.querySelector('[data-send]').onclick=send;keep.onclick=()=>insert(trigger?.end||0);panel.querySelector('[data-close]').onclick=()=>close();
-        input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();send()}});
-        panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}});
-        out.addEventListener('dragstart',e=>{if(!ready||!valid()){e.preventDefault();return}dragging=true;e.dataTransfer.setData('application/x-flwr-ghost','1');e.dataTransfer.setData('text/plain',result);e.dataTransfer.effectAllowed='copy'});
-        out.addEventListener('dragend',()=>{dragging=false});
-        b.addEventListener('dragover',e=>{if(dragging&&valid()){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
-        b.addEventListener('drop',e=>{if(!dragging||!e.dataTransfer.getData('application/x-flwr-ghost'))return;e.preventDefault();if(valid())insert(dropOffset(e.clientX,e.clientY));else close(false)});
-        document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!dragging)close(false)});
-        let placementFrame=0;
-        function schedulePlacement(){if(panel.hidden||placementFrame)return;placementFrame=requestAnimationFrame(()=>{placementFrame=0;position()})}
-        window.addEventListener('resize',schedulePlacement);window.addEventListener('scroll',schedulePlacement,true);
-        b.addEventListener('scroll',schedulePlacement);
-        // Font swaps can change line metrics without resizing the textarea.
-        document.fonts?.ready.then(schedulePlacement);
-        if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(schedulePlacement);observer.observe(writingCanvas);observer.observe(b)}
-        new MutationObserver(()=>{if(!panel.hidden&&!valid())close(false)}).observe(el.entriesList,{childList:true,subtree:true});
-        return edgeWorker;
-      }
 
       // Leaf Index: local PDFs in the existing entries and editor panes.
       function installPaperPortal(makeAIWorker){
@@ -2659,13 +2571,13 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         railButton('Switch theme','<svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>',()=>document.getElementById('fm-dark')?.click());
         workspace.append(rail,divider);el.editorPane.before(workspace);el.entriesPane.append(index);el.editorPane.prepend(writingBar);el.editorPane.append(host);document.head.append(style);
         const base=new URL('./pdfjs-6.5.438/',document.baseURI).href;
-        const extras='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
+        const extras=base;
         root.innerHTML='<style>'+
           ':host{font:16px "Crimson Pro",Georgia,serif;color:var(--fm-ink);background:var(--fm-bg)}*{box-sizing:border-box}[hidden]{display:none!important}button,input,textarea{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:7px 9px}button:hover{color:var(--fm-accent)}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:1px solid var(--fm-accent);outline-offset:3px}'+
           '.portal{height:100%;display:flex;flex-direction:column;animation:enter .55s cubic-bezier(.2,.8,.2,1)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(14px,4vw,48px);flex-shrink:0;font:11px "DM Mono",monospace}header{border-bottom:1px solid var(--fm-line)}footer{border-top:1px solid var(--fm-line)}.brand{font:28px "Gilda Display",Georgia,serif;letter-spacing:-1px}.group{display:flex;align-items:center;gap:8px;min-width:0}.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}.main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:26px 18px;position:relative}.shelf{max-width:620px;margin:24px auto}.shelf h1{font:40px "Gilda Display",Georgia,serif;margin:0 0 12px}.shelf p{font:19px/1.5 "Crimson Pro",Georgia,serif;opacity:.7}.book{display:flex;width:100%;align-items:center;gap:18px;border-bottom:1px solid var(--fm-line);padding:16px 0;text-align:left}.cover{width:48px;height:65px;background:var(--fm-soft);border-left:3px solid var(--fm-accent);display:grid;place-items:center;flex-shrink:0;font:22px "Gilda Display",Georgia,serif}.bookname{overflow-wrap:anywhere;font:20px "Crimson Pro",Georgia,serif}.meta{font:10px/1.5 "DM Mono",monospace;opacity:.7}.page{position:relative;margin:0 auto;background:#fff;color:#282e2c;box-shadow:0 8px 28px #0002;isolation:isolate}.page canvas{display:block;width:100%;height:100%}.pencil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.textLayer,.textLayer span{-webkit-user-select:text;user-select:text}.textLayer{position:absolute;text-align:initial;inset:0;overflow:hidden;opacity:1;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:2;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}.textLayer :is(span,br){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}.textLayer > :not(.markedContent),.textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;--scale-x:1;--rotate:0deg;font-size:calc(var(--text-scale-factor)*var(--font-height));transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}.textLayer .markedContent{display:contents}.textLayer::selection,.textLayer ::selection{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;background:#718d7050}.textLayer br::selection{background:transparent}.tools{position:fixed;z-index:5;display:flex;gap:3px;align-items:center;padding:4px 7px;background:var(--fm-bg);color:var(--fm-ink);border:1px solid var(--fm-line);border-radius:18px;box-shadow:0 5px 20px #0002;font:12px "DM Mono",monospace}.status{font:11px/1.5 "DM Mono",monospace;max-width:620px;margin:10px auto;color:var(--fm-ink);overflow-wrap:anywhere}.passage{padding:14px 0;border-bottom:1px solid var(--fm-line);font:19px/1.6 "Crimson Pro",Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere}.passage button{font:11px "DM Mono",monospace}.ai{flex-shrink:0;width:min(650px,calc(100% - 24px));margin:0 auto;padding:6px 0 8px;color:var(--fm-accent);font:13px/1.5 "DM Mono",monospace;border-top:1px solid var(--fm-line)}.ai .field{display:flex;gap:10px;border-bottom:1px solid var(--fm-line)}.ai input{flex:1;min-width:0;background:none;border:0;padding:5px 0;outline:0}.ai input:focus-visible{outline:0}.ai .answer{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ai .answer:empty{display:none}.ai[data-expanded="true"] .answer{display:block;overflow:visible;-webkit-line-clamp:unset}.ai-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ai-actions .meta{flex:1 1 100px;min-width:0;overflow-wrap:anywhere}.ai button{font:11px "DM Mono",monospace;padding:5px 6px}.ai [data-context]{padding:0 0 3px}.ai [data-expand]{text-decoration:underline;text-underline-offset:3px}.portal.ai-expanded{overflow-y:auto;overscroll-behavior:contain}.portal.ai-expanded .main{flex:1 0 auto;min-height:min(42vh,220px)}.focus .page{filter:none;opacity:1}.focus header{opacity:1}.selection-ink{fill:#8da77b;fill-opacity:.28;pointer-events:none}@keyframes enter{from{opacity:0;transform:perspective(900px) rotateY(-5deg) translateX(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}@media(max-width:600px){header,footer{padding:10px;gap:4px}.brand{font-size:22px}.name{max-width:30vw}.main{padding:15px 8px}.shelf h1{font-size:32px}.ai{font-size:13px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}'+
           '.portal{animation:none}.name{max-width:100%;font-size:11px}.page{animation:enter .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 8px 22px #0002}.shelf{margin:clamp(20px,7vh,60px) auto;max-width:500px}.shelf button{font:12px "DM Mono",monospace;color:var(--fm-accent);padding:8px 0}.mobile-library{display:none}@media(max-width:767px){.mobile-library{display:inline-block}}@media(prefers-reduced-motion:reduce){.page{animation:none}}'+
           '.portal{flex:1;min-height:0;min-width:0;width:100%}.main{padding:0 12px;overflow:auto;overflow-anchor:none;scrollbar-gutter:stable;min-width:0}.page-stack{display:flex;flex-direction:column;align-items:center;gap:18px;width:max-content;min-width:100%;padding:18px 0;box-sizing:border-box}.page{flex:none;margin:0 auto;animation:none;overflow:hidden}.page:not(.ready){background:#f9f8f4;display:grid;place-items:center}.page:not(.ready):before{content:attr(data-page-label);font:11px "DM Mono",monospace;color:#777}.page:not(.ready)>*{visibility:hidden}.page .pencil{overflow:hidden}.reader-controls{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid var(--fm-line);font:11px "DM Mono",monospace;flex-shrink:0}.reader-controls button{padding:7px 8px}.page-input{width:4.3em;text-align:center;background:none;border:1px solid var(--fm-line);border-radius:5px;padding:5px;color:var(--fm-ink);font:11px "DM Mono",monospace}.status{position:sticky;bottom:0;background:var(--fm-bg);padding:0 8px;margin:0;z-index:4}.status:empty{display:none}.status:not(:empty){padding:6px 8px}.tools{z-index:55}footer{padding:7px 12px;flex-wrap:wrap}.name{max-width:100%;min-width:0}header{padding:10px 12px;gap:5px;flex-wrap:wrap}header>.group:first-child{flex:1 1 110px;min-width:0;overflow:hidden}header>.group:last-child{flex-shrink:0}header button{white-space:nowrap}footer>.group{flex:0 0 auto}footer>.meta{white-space:nowrap}footer [data-remove]{white-space:nowrap}.reader-controls>.group{flex-wrap:wrap}.night-paper .page{background:#26282a}.night-paper .page:not(.ready):before{color:#dedbd2}.night-paper .pencil{filter:brightness(1.6)}.reader-controls button[aria-pressed="true"]{color:var(--fm-accent);text-decoration:underline}.shelf{padding:0 12px}'+
-          'header .group{min-width:0}header .group button{white-space:nowrap}.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}footer .group{min-width:0}button:disabled{cursor:default}.portal{container-type:inline-size}@container(max-width:480px){header,footer{padding:8px!important;gap:5px!important;flex-wrap:wrap}header .group{gap:4px!important}footer>.meta,header .name{display:none}.group button,footer button{padding:6px!important;min-height:35px}.tools{max-width:96%;flex-wrap:wrap}.main{padding:12px!important}}@media(max-width:767px){[data-library]{display:inline-flex!important}}</style><div class="portal"><header><div class="group"><button data-library class="mobile-library" aria-label="Back to Library">← Library</button><span class="name" data-name></span></div><div class="group"><button data-duet hidden>Read &amp; Write</button><button data-back aria-label="Return to journal">← Journal</button></div></header><div class="reader-controls" data-controls hidden><div class="group"><button data-minus aria-label="Zoom out">−</button><span data-zoom>100%</span><button data-plus aria-label="Zoom in">+</button><button data-fit title="Fit page to width">Fit</button><button data-night aria-label="Toggle night reading" title="Night reading" aria-pressed="false">☾</button></div></div><main class="main" data-main><section class="shelf" data-shelf><h1>Things we read.</h1><p>A little space for the words that stay with you.</p><button data-empty-import>＋ Import a PDF</button></section><section class="shelf" data-collected hidden><h1>Between the lines.</h1><div data-items></div></section><div class="page-stack" data-stack hidden></div><div class="status" role="status" data-status></div></main><div class="tools" data-tools hidden><button data-pencil>✎ Pencil</button><button data-save>Save ↗</button><button data-journal>Journal ↗</button><button data-ask>??</button></div><section class="ai" data-ai hidden><div class="meta" data-context></div><div class="field"><input data-question aria-label="Ask about selected passage" placeholder="A little curiosity"><button data-send aria-label="Ask">↗</button><button data-dismiss aria-label="Close Ghost Ink">×</button></div><div class="answer" id="leaf-ai-answer" data-answer aria-live="polite"></div><div class="ai-actions"><div class="meta" data-ai-status role="status"></div><button type="button" data-expand aria-controls="leaf-ai-answer" aria-expanded="false" hidden>Expand answer</button><button data-consent hidden>Enable local AI</button><button data-keep hidden>Keep with passage ↗</button></div></section><footer><span class="meta">Local reading</span><div class="group"><button data-prev aria-label="Previous page">←</button><input class="page-input" data-jump aria-label="Page number" type="number" min="1" value="1"><span data-number>—</span><button data-next aria-label="Next page">→</button></div><button data-remove hidden>Remove PDF</button></footer><input data-file type="file" accept=".pdf,application/pdf" hidden></div>';
+          'header .group{min-width:0}header .group button{white-space:nowrap}.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}footer .group{min-width:0}button:disabled{cursor:default}.portal{container-type:inline-size}@container(max-width:480px){header,footer{padding:8px!important;gap:5px!important;flex-wrap:wrap}header .group{gap:4px!important}footer>.meta,header .name{display:none}.group button,footer button{padding:6px!important;min-height:35px}.tools{max-width:96%;flex-wrap:wrap}.main{padding:12px!important}}@media(max-width:767px){[data-library]{display:inline-flex!important}}</style><div class="portal"><header><div class="group"><button data-library class="mobile-library" aria-label="Back to Library">← Library</button><span class="name" data-name></span></div><div class="group"><button data-duet hidden>Read &amp; Write</button><button data-back aria-label="Return to journal">← Journal</button></div></header><div class="reader-controls" data-controls hidden><div class="group"><button data-minus aria-label="Zoom out">−</button><span data-zoom>100%</span><button data-plus aria-label="Zoom in">+</button><button data-mdout aria-label="Export highlights as Markdown">Notes ↓</button><button data-pdfout aria-label="Export annotated PDF">PDF ↓</button><button data-fit title="Fit page to width">Fit</button><button data-night aria-label="Toggle night reading" title="Night reading" aria-pressed="false">☾</button></div></div><main class="main" data-main><section class="shelf" data-shelf><h1>Things we read.</h1><p>A little space for the words that stay with you.</p><button data-empty-import>＋ Import a PDF</button></section><section class="shelf" data-collected hidden><h1>Between the lines.</h1><div data-items></div></section><div class="page-stack" data-stack hidden></div><div class="status" role="status" data-status></div></main><div class="tools" data-tools hidden><button data-pencil>✎ Pencil</button><button data-save>Save ↗</button><button data-journal>Journal ↗</button><button hidden data-ask>??</button></div><section class="ai" data-ai hidden><div class="meta" data-context></div><div class="field"><input data-question aria-label="Ask about selected passage" placeholder="A little curiosity"><button data-send aria-label="Ask">↗</button><button data-dismiss aria-label="Close Ghost Ink">×</button></div><div class="answer" id="leaf-ai-answer" data-answer aria-live="polite"></div><div class="ai-actions"><div class="meta" data-ai-status role="status"></div><button type="button" data-expand aria-controls="leaf-ai-answer" aria-expanded="false" hidden>Expand answer</button><button data-consent hidden>Enable local AI</button><button data-keep hidden>Keep with passage ↗</button></div></section><footer><span class="meta">Local reading</span><div class="group"><button data-prev aria-label="Previous page">←</button><input class="page-input" data-jump aria-label="Page number" type="number" min="1" value="1"><span data-number>—</span><button data-next aria-label="Next page">→</button></div><button data-remove hidden>Remove PDF</button></footer><input data-file type="file" accept=".pdf,application/pdf" hidden></div>';
         indexRoot.innerHTML='<style>:host{font:16px "Crimson Pro",Georgia,serif;color:var(--fm-ink);display:block}*{box-sizing:border-box}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}button:focus-visible{outline:1px solid var(--fm-accent);outline-offset:2px}button:disabled{opacity:.4;cursor:default}.index{height:100%;min-height:0;display:flex;flex-direction:column}.head{padding:24px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}.head h2{font:22px "Gilda Display",Georgia,serif;margin:0;color:var(--fm-ink)}.head button{font:20px "DM Mono",monospace;color:var(--fm-accent);padding:4px 7px}.meta{font:10px/1.5 "DM Mono",monospace;color:var(--fm-ink);opacity:.65}.sub{padding:0 20px 12px}.books{padding:2px 13px 20px;overflow:auto;flex:1;min-height:0}.book{width:100%;display:flex;align-items:center;gap:13px;text-align:left;border:1px solid transparent;border-radius:8px;padding:13px 9px;margin:3px 0;transition:background .25s,transform .3s}.book:hover{background:var(--fm-soft);transform:translateY(-1px)}.book.active{background:var(--fm-soft);border-color:var(--fm-line)}.cover{position:relative;width:32px;height:43px;background:#e3e3d6;box-shadow:2px 2px 0 #84917e;transform:rotate(-4deg);flex-shrink:0;padding:10px 6px}.cover:after{content:"";position:absolute;top:0;right:0;border-top:7px solid transparent;border-left:7px solid #b6c0af}.cover i{display:block;height:1px;background:#8c9985;margin:4px 0}.bookname{font:18px/1.2 "Crimson Pro",Georgia,serif;color:var(--fm-ink);overflow-wrap:anywhere;display:block}.desc{min-width:0;flex:1}.desc .meta{margin-top:6px;display:block}.empty{font:16px/1.5 "Crimson Pro",Georgia,serif;opacity:.7;margin:12px 8px}.bottom{border-top:1px solid var(--fm-line);padding:12px 20px}.bottom button{font:11px "DM Mono",monospace;color:var(--fm-accent);padding:5px 0}@media(prefers-reduced-motion:reduce){*{transition:none!important}}[data-index-status]{display:none;padding:8px 20px;overflow-wrap:anywhere}@media(max-width:767px){[data-index-status]:not(:empty){display:block}.head button,.bottom button{min-width:44px;min-height:44px}}.head button{flex-shrink:0}.head h2{margin:0}.index .books .empty{line-height:1.5}.index .bookname{overflow-wrap:anywhere}</style><div class="index"><div class="head"><h2>Library</h2><button data-import aria-label="Import PDF" title="Import PDF">＋</button></div><div class="sub meta">YOUR COLLECTION</div><div class="meta" data-index-status role="status"></div><div class="books" data-books></div><div class="bottom"><button data-passages>Passages · 0</button></div></div>';
         const q=x=>root.querySelector(x)||indexRoot.querySelector(x),main=q('[data-main]'),stack=q('[data-stack]'),tools=q('[data-tools]'),ai=q('[data-ai]');
         const entryPicker=writingBar.querySelector('select');
@@ -2683,8 +2595,11 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(dbPromise)return dbPromise;
           dbPromise=new Promise((resolve,reject)=>{
             if(!globalThis.indexedDB){reject(new Error('Local PDF storage is unavailable'));return}
-            const req=indexedDB.open('flwr-paper-portal-v1',1);
-            req.onupgradeneeded=()=>{const db=req.result;db.createObjectStore('books',{keyPath:'id'});db.createObjectStore('files',{keyPath:'id'})};
+            const req=indexedDB.open('flwr-paper-portal-v1'+Desk.suffix,2);
+            req.onupgradeneeded=()=>{const db=req.result;for(const name of ['books','files']){
+              if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});
+              else {const cursor=req.transaction.objectStore(name).openCursor();cursor.onsuccess=()=>{const c=cursor.result;if(c){c.update(Desk.tag(c.value));c.continue()}}}
+            }};
             req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>{db.close();dbPromise=null};resolve(db)};
             req.onerror=()=>reject(req.error||new Error('Could not open local storage'));
             req.onblocked=()=>reject(new Error('Close other flwr tabs and retry'));
@@ -2705,7 +2620,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const loadFile=key=>store(['files'],'readonly',tx=>tx.objectStore('files').get(key));
         const putBook=record=>{
           const snapshot=JSON.parse(JSON.stringify(record));
-          const write=bookWrites.catch(()=>{}).then(()=>store(['books'],'readwrite',tx=>tx.objectStore('books').put(snapshot)));
+          const write=bookWrites.catch(()=>{}).then(()=>store(['books'],'readwrite',tx=>tx.objectStore('books').put(Desk.tag(snapshot))));
           bookWrites=write;return write;
         };
         // Backup reads both stores in one consistent IndexedDB transaction.
@@ -2717,7 +2632,30 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             tx.onabort=()=>reject(tx.error||Error('Could not read library'));tx.onerror=()=>{};
           });
         }
+        const hits=document.createElement('div');
+        hits.style.cssText='max-height:10rem;overflow:auto;font-size:13px';
+        el.searchContainer.after(hits);
+        let generationSearch=0;
         libraryBackup={
+          async search(q){
+            const ticket=++generationSearch;
+            hits.replaceChildren();
+            q=q.trim().toLowerCase();
+            if(!q)return;
+            const sources=await allBooks();
+            if(ticket!==generationSearch)return;
+            for(const source of sources)for(const m of source.marks||[]){
+              if(!m.text?.toLowerCase().includes(q))continue;
+              const b=document.createElement('button');
+              b.style.cssText='display:block;text-align:left;padding:8px';
+              b.textContent=source.name+' · p. '+m.page+' — '+m.text.slice(0,95);
+              b.onclick=()=>{
+                if(busy)return;
+                started=true;launch.click();openBook({...source,page:m.page});
+              };
+              hits.append(b);
+            }
+          },
           async exportAll(){
             if(busy)throw Error('Reader is busy. Retry once it finishes.');
             setBusy(true);
@@ -2735,7 +2673,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
               return result;
             }finally{setBusy(false)}
           },
-          async restoreAll(items){
+          async restoreAll(items,merge){
             if(busy)throw Error('Reader is busy. Retry once it finishes.');
             setBusy(true);
             try{
@@ -2743,8 +2681,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
               // One transaction: either both PDF stores are restored, or neither changes.
               await store(['books','files'],'readwrite',tx=>{
                 const books=tx.objectStore('books'),files=tx.objectStore('files');
-                books.clear();files.clear();
-                for(const item of items){books.put(item.book);files.put({id:item.book.id,blob:item.blob})}
+                if(!merge){books.clear();files.clear()}
+                for(const item of items){if(merge)item.book.id=crypto.randomUUID();books.put(Desk.tag(item.book));files.put({profileId:Desk.id,id:item.book.id,blob:item.blob})}
               });
               await refreshIndex();
             }finally{setBusy(false)}
@@ -2844,7 +2782,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           try{const signature=new TextDecoder().decode(await file.slice(0,1024).arrayBuffer());if(!signature.includes('%PDF-'))throw new Error('This file is not a valid PDF');
             await flushPosition();await releasePDF();pdf=await loadPDF(file);
             const record={id:id(),name:file.name.replace(/\.pdf$/i,'')||'Untitled PDF',pages:pdf.numPages,page:1,marks:[],updated:Date.now()};
-            await store(['books','files'],'readwrite',tx=>{tx.objectStore('books').put(record);tx.objectStore('files').put({id:record.id,blob:file})});
+            await store(['books','files'],'readwrite',tx=>{tx.objectStore('books').put(Desk.tag(record));tx.objectStore('files').put({profileId:Desk.id,id:record.id,blob:file})});
             book=record;zoom=100;setView('reader');await renderPage();await refreshIndex();
           }catch(e){await releasePDF();book=null;setView('shelf');reportError(e)}finally{setBusy(false)}
         }
@@ -2917,6 +2855,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           slot.node.style.width=viewport.width+'px';slot.node.style.height=viewport.height+'px';
           if(above)main.scrollTop+=slot.node.offsetHeight-oldHeight;
           const canvas=document.createElement('canvas'),layer=document.createElement('div'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+          canvas.setAttribute('role','img');
+          canvas.setAttribute('aria-label','PDF page '+slot.n+'. Select text and press Alt+U to underline.');
+          layer.tabIndex=0;
           layer.className='textLayer';svg.classList.add('pencil');svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');
           const dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(12000000/Math.max(1,viewport.width*viewport.height)));
           canvas.width=Math.max(1,Math.floor(viewport.width*dpr));canvas.height=Math.max(1,Math.floor(viewport.height*dpr));slot.node.replaceChildren(canvas,layer,svg);
@@ -2985,6 +2926,39 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           zoom=next;setBusy(true);status('');
           try{await renderPage();await flushPosition();await refreshIndex()}catch(e){reportError(e)}finally{setBusy(false)}
         }
+        q('[data-mdout]').onclick=()=>{
+          if(!book)return;
+          const md=book.marks.map(m=>'## Page '+m.page+'\n\n'+m.text).join('\n\n');
+          downloadFile('highlights.md','# '+book.name+'\n\n'+md,'text/markdown');
+        };
+        q('[data-pdfout]').onclick=async()=>{
+          if(!book||busy)return;
+          const source=structuredClone(book);
+          try{
+            const original=await loadFile(source.id);
+            if(typeof PDFLib==='undefined')await new Promise((resolve,reject)=>{
+              const script=document.createElement('script');
+              script.src='./PDFLib.js';script.onload=resolve;
+              script.onerror=()=>reject(Error('PDF exporter unavailable. Reconnect and retry.'));
+              document.head.append(script);
+            });
+            const doc=await PDFLib.PDFDocument.load(await original.blob.arrayBuffer());
+            for(const mark of source.marks){
+              const page=doc.getPage(mark.page-1);
+              const {x,y,width:w,height:h}=page.getCropBox();
+              function point(u,v){
+                switch((page.getRotation().angle+360)%360){
+                  case 90:return {x:x+v*w,y:y+u*h};
+                  case 180:return {x:x+(1-u)*w,y:y+v*h};
+                  case 270:return {x:x+(1-v)*w,y:y+(1-u)*h};
+                  default:return {x:x+u*w,y:y+(1-v)*h};
+                }
+              }
+              for(const l of mark.lines)page.drawLine({start:point(l.x,l.y),end:point(l.x+l.w,l.y),thickness:1.25,color:PDFLib.rgb(.28,.43,.32)});
+            }
+            downloadFile('annotated.pdf',await doc.save(),'application/pdf');
+          }catch(e){status('PDF export failed. '+e.message)}
+        };
         q('[data-minus]').onclick=()=>changeZoom(zoom-25);q('[data-plus]').onclick=()=>changeZoom(zoom+25);q('[data-fit]').onclick=()=>changeZoom(100);
         q('[data-jump]').addEventListener('change',e=>goPage(e.target.value));
         q('[data-jump]').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
@@ -3133,7 +3107,17 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(!commitEntries()){status('Journal save failed. The passage is collected in Library.');return}
           duet=true;mobileWrite=innerWidth<768;syncLayout();refreshEntriesPicker();updateNav();if(!mobileWrite)scheduleResize();status('Passage added to your active entry.');
         }
-        q('[data-pencil]').onclick=()=>saveMark(selected);q('[data-save]').onclick=()=>saveMark(selected,true);q('[data-journal]').onclick=appendSelectionToEntry;q('[data-ask]').onclick=openAI;
+        const a11y=document.createElement('style');
+        a11y.textContent=':focus-visible{outline:3px solid currentColor;outline-offset:2px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}';
+        root.append(a11y);
+        q('[data-pencil]').setAttribute('aria-keyshortcuts','Alt+U');
+        q('[data-pencil]').title='Underline selection (Alt+U)';
+        document.addEventListener('keydown',e=>{
+          if(!active||!e.altKey||e.key.toLowerCase()!=='u'||e.repeat)return;
+          captureSelection();
+          if(selected&&!tools.hidden){e.preventDefault();saveMark(selected)}
+        });
+        q('[data-pencil]').onclick=()=>saveMark(selected);q('[data-save]').onclick=()=>saveMark(selected,true);q('[data-journal]').onclick=appendSelectionToEntry;q('[data-ask]').remove();
         q('[data-prev]').onclick=()=>turnPage(-1);q('[data-next]').onclick=()=>turnPage(1);
         q('[data-library]').onclick=showShelf;q('[data-passages]').onclick=showPassages;
         const picker=q('[data-file]');const pick=()=>{if(busy)return;picker.value='';picker.click()};q('[data-import]').onclick=pick;q('[data-empty-import]').onclick=pick;picker.onchange=()=>importFile(picker.files?.[0]);
@@ -3173,13 +3157,268 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         updateNav();
       }
 
-      // Initialize App
+      const by=id=>document.getElementById(id);
+      navigator.storage?.estimate?.().then(({usage,quota})=>{if(quota)by('quota').textContent='Browser storage · '+(usage/1048576).toFixed(1)+' MB of '+(quota/1073741824).toFixed(1)+' GB'}).catch(()=>{});
+      by('history-panel').ontoggle=()=>{
+        const list=by('drafts'),entry=getActiveEntry();
+        list.replaceChildren();
+        if(!entry?.revisions?.length)list.textContent='No earlier drafts yet.';
+        for(const draft of [...(entry?.revisions||[])].reverse()){
+          const b=document.createElement('button');
+          b.textContent='Restore · '+new Date(draft.updatedAt).toLocaleString()+' · '+String(draft.content).slice(0,40);
+          b.onclick=()=>{
+            if(entry!==getActiveEntry()||!confirm('Restore this draft?'))return;
+            const old={...entry};
+            Object.assign(entry,{title:draft.title,content:draft.content,marks:draft.marks||[]});
+            if(!commitEntries()){Object.assign(entry,old);return}
+            renderEditor();renderEntriesList();by('history-panel').open=false;
+          };
+          list.append(b);
+        }
+      };
+      async function lock(){
+        flushPendingSave();await queue;
+        if(unsaved||state.saveTimer!==null)return showToast('Save your changes before locking.');
+        location.reload();
+      }
+      function wireVault(){
+        by('setup-key').hidden=!!vault;
+        by('locked-tools').hidden=!vault;
+        if(vault){
+          by('lock-now').onclick=lock;
+          let last=Date.now();
+          for(const e of ['keydown','input','pointerdown','pointermove','wheel'])document.addEventListener(e,()=>last=Date.now(),{passive:true});
+          const idle=by('minutes');
+          idle.value=localStorage.getItem(STORAGE_KEY+'.idle')||5;
+          idle.onchange=()=>localStorage.setItem(STORAGE_KEY+'.idle',Math.min(240,Math.max(1,+idle.value||5)));
+          setInterval(()=>{if(Date.now()-last>=Math.max(1,+idle.value||5)*60000)lock()},5000);
+          return;
+        }
+        by('encrypt').onclick=async()=>{
+          const secret=by('new-key').value;
+          if(secret.length<8)return backupFeedback('Use at least eight characters.');
+          if(migrating||state.storageReadFailed)return;
+          flushPendingSave();
+          if(unsaved)return;
+          const before=lastSaved,snapshot=JSON.stringify(state.entries);
+          let cancel=false;
+          const status=by('migration');
+          migrating=true;by('encrypt').disabled=true;by('cancel-encryption').hidden=false;
+          by('cancel-encryption').onclick=()=>{cancel=true;status.textContent='Cancelled. Plaintext retained.'};
+          by('new-key').value='';
+          try{
+            status.textContent='Preparing key…';
+            const key=await Vault.create(secret);
+            if(cancel)return;
+            status.textContent='Encrypting '+state.entries.length+' entries…';
+            const raw=await Vault.seal(key,JSON.parse(snapshot));
+            const verification=await Vault.open(secret,raw);
+            if(JSON.stringify(verification.value)!==snapshot)throw Error();
+            if(cancel)return;
+            await Desk.put('vault:'+key.salt,{salt:key.salt,verifier:await Vault.seal(key,'verified','verifier')});
+            await exclusive(()=>{
+              if(cancel)return;
+              if(before!==localStorage.getItem(STORAGE_KEY)||JSON.stringify(state.entries)!==snapshot||unsaved)throw Error();
+              localStorage.setItem(STORAGE_KEY,raw);
+              lastSaved=raw;vault=key;
+              location.reload();
+            });
+          }catch{status.textContent='Encryption stopped. Original data retained.'}
+          finally{migrating=false;by('encrypt').disabled=false;by('cancel-encryption').hidden=true}
+        };
+      }
+      function initialize(){
       installAppearanceMotion();
       installEntryActions();
       loadEntries();
       bindEvents();
       installWritingDetails();
-      const portalAIWorker=installGhostInk();
+      function installGhostInk(){
+        const b=el.editorBody, panel=document.createElement('section');
+        panel.id='ghost-ink';panel.hidden=true;panel.setAttribute('aria-label','Ghost Ink');
+        panel.innerHTML='<div class="gi-field"><input aria-label="Calculate" placeholder="12 + 7" autocomplete="off"><button type="button" data-send aria-label="Ask">↗</button><button type="button" data-close aria-label="Dismiss Ghost Ink" title="Escape">×</button></div><div class="gi-answer" aria-live="polite" hidden></div><div class="gi-actions" hidden><button type="button" data-keep>Keep in journal</button></div><div class="gi-label" role="status"></div>';
+        document.body.append(panel);
+        const writingColumn=b.parentElement,writingCanvas=writingColumn.parentElement,editorPane=el.editorPane;
+        const footer=editorPane.querySelector('footer');
+        writingCanvas.classList.add('gi-writing-canvas');
+        // Mark individual surrounding regions; never filter a parent of the chatbot.
+        for(const node of [el.leftSidebar,el.entriesPane,editorPane.querySelector('header'),footer])node?.classList.add('gi-cinema-chrome');
+        for(const node of [document.getElementById('editor-title'),document.getElementById('editor-date-header')])node?.classList.add('gi-cinema-page');
+        const focusParagraph=document.createElement('div');
+        focusParagraph.id='gi-focus-paragraph';focusParagraph.hidden=true;focusParagraph.setAttribute('aria-hidden','true');document.body.append(focusParagraph);
+        function paragraphRange(value,offset){
+          const p=Math.max(0,Math.min(value.length,offset));
+          let start=0,end=value.length;
+          for(const match of value.matchAll(/\n[\t ]*\n(?:[\t ]*\n)*/g)){
+            const a=match.index,z=a+match[0].length;
+            if(z<=p)start=z;
+            else if(a>=p){end=a;break}
+          }
+          return {start,end};
+        }
+        function cinema(active){
+          document.documentElement.classList.toggle('gi-cinematic',active);
+          if(!active){focusParagraph.hidden=true;focusParagraph.textContent='';focusParagraph.style.clipPath='';}
+        }
+        function paintFocusParagraph(){
+          if(panel.hidden||!trigger){focusParagraph.hidden=true;return}
+          const bounds=b.getBoundingClientRect(),canvas=writingCanvas.getBoundingClientRect(),c=getComputedStyle(b);
+          const width=b.clientWidth,height=b.clientHeight,left=bounds.left+b.clientLeft,top=bounds.top+b.clientTop;
+          if(!width||!height){focusParagraph.hidden=true;return}
+          const background=getComputedStyle(editorPane).backgroundColor;
+          Object.assign(focusParagraph.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px',font:c.font,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,wordSpacing:c.wordSpacing,padding:c.padding,textAlign:c.textAlign,tabSize:c.tabSize,direction:c.direction,whiteSpace:'pre-wrap',overflowWrap:'break-word',color:c.color,backgroundColor:background,border:'0',margin:'0'});
+          const value=b.value,range=paragraphRange(value,Math.max(0,trigger.end-2)),content=value+'\u200b';
+          if(focusParagraph.textContent!==content)focusParagraph.textContent=content;
+          focusParagraph.hidden=false;focusParagraph.scrollTop=b.scrollTop;focusParagraph.scrollLeft=b.scrollLeft;
+          const n=focusParagraph.firstChild,r=document.createRange();
+          r.setStart(n,range.start);r.setEnd(n,Math.min(n.length,Math.max(range.start+1,range.end)));
+          const boxes=[...r.getClientRects()];
+          if(!boxes.length){focusParagraph.hidden=true;return}
+          const line=parseFloat(c.lineHeight)||parseFloat(c.fontSize)*1.65;
+          const first=Math.min(...boxes.map(x=>x.top)),last=Math.max(...boxes.map(x=>x.bottom));
+          const half=Math.max(0,(line-boxes[0].height)/2);
+          const y1=Math.max(top,canvas.top,0,first-half),y2=Math.min(top+height,canvas.bottom,innerHeight,last+half);
+          const x1=Math.max(left,canvas.left,0),x2=Math.min(left+width,canvas.right,innerWidth);
+          if(y2<=y1||x2<=x1){focusParagraph.hidden=true;return}
+          focusParagraph.style.clipPath='inset('+[y1-top,left+width-x2,top+height-y2,x1-left].map(x=>Math.max(0,x)+'px').join(' ')+')';
+        }
+        const thread=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        thread.id='gi-thread';thread.setAttribute('aria-hidden','true');thread.setAttribute('hidden','');
+        const threadPath=document.createElementNS(thread.namespaceURI,'path');
+        threadPath.setAttribute('fill','none');threadPath.setAttribute('stroke','currentColor');threadPath.setAttribute('stroke-width','0.8');threadPath.setAttribute('stroke-dasharray','2 4');
+        const threadDot=document.createElementNS(thread.namespaceURI,'circle');threadDot.setAttribute('r','1.7');threadDot.setAttribute('fill','currentColor');
+        thread.append(threadPath,threadDot);document.body.append(thread);
+        const input=panel.querySelector('input'),out=panel.querySelector('.gi-answer'),actions=panel.querySelector('.gi-actions'),keep=panel.querySelector('[data-keep]'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+        let trigger=null,epoch=0,ready=false,result='',dragging=false;
+        const mirror=document.createElement('div');mirror.setAttribute('aria-hidden','true');document.body.append(mirror);
+        function layout(){
+          const r=b.getBoundingClientRect(),c=getComputedStyle(b);
+          Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',zIndex:'-1',left:r.left+'px',top:r.top+'px',width:b.clientWidth+'px',height:b.clientHeight+'px',boxSizing:'border-box',overflow:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word',font:c.font,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,wordSpacing:c.wordSpacing,padding:c.padding,textAlign:c.textAlign,tabSize:c.tabSize,direction:c.direction,border:'0'});
+          mirror.textContent=b.value+'\u200b';mirror.scrollTop=b.scrollTop;mirror.scrollLeft=b.scrollLeft;
+          return mirror.firstChild;
+        }
+        function rectAt(node,i){const r=document.createRange();r.setStart(node,i);r.setEnd(node,Math.min(i+1,node.length));return r.getBoundingClientRect()}
+        // Use only unused space. Never change the writing column width or padding.
+        function marginGeometry(rightEdge,canvasRight,viewportWidth){
+          const left=Math.ceil(rightEdge+16),right=Math.min(canvasRight,viewportWidth)-12;
+          const width=Math.min(250,Math.floor(right-left));
+          return width>=172?{mode:'margin',left,width}:{mode:'dock'};
+        }
+        let placementMode='';
+        function changeMode(mode){
+          if(mode===placementMode)return;
+          const focused=panel.contains(document.activeElement)?document.activeElement:null;
+          placementMode=mode;
+          editorPane.classList.toggle('gi-dock-active',mode==='dock');
+          panel.classList.toggle('gi-dock',mode==='dock');
+          panel.style.removeProperty('left');panel.style.removeProperty('top');panel.style.removeProperty('width');panel.style.removeProperty('max-height');panel.style.removeProperty('--gi-dock-offset');
+          if(mode==='dock'&&footer)footer.before(panel);
+          else if(panel.parentElement!==document.body)document.body.append(panel);
+          b.dispatchEvent(new Event('flwr:layoutchange'));
+          if(focused&&!panel.hidden)focused.focus({preventScroll:true});
+        }
+        function clearPlacement(){
+          thread.setAttribute('hidden','');changeMode('');
+        }
+        function dockGeometry(columnLeft,columnWidth,paneLeft,paneWidth){
+          const offset=Math.max(0,columnLeft-paneLeft);
+          return {offset,width:Math.max(0,Math.min(columnWidth,paneWidth-offset))};
+        }
+        function alignDock(){
+          const column=b.getBoundingClientRect(),pane=editorPane.getBoundingClientRect();
+          const g=dockGeometry(column.left,column.width,pane.left+editorPane.clientLeft,editorPane.clientWidth);
+          panel.style.setProperty('--gi-dock-offset',g.offset+'px');
+          panel.style.width=g.width+'px';
+        }
+        function position(){
+          positionPanel();
+          if(!panel.hidden&&trigger)paintFocusParagraph();
+        }
+        function positionPanel(){
+          if(panel.hidden||!trigger)return;
+          if(!valid()||!b.getClientRects().length||!editorPane.getClientRects().length){close(false);return}
+          const canvas=writingCanvas.getBoundingClientRect(),column=writingColumn.getBoundingClientRect();
+          const mode=marginGeometry(column.right,canvas.right,innerWidth);
+          changeMode(mode.mode);
+          if(mode.mode==='dock'){alignDock();thread.setAttribute('hidden','');return}
+          const node=layout(),r=rectAt(node,trigger.end),bounds=b.getBoundingClientRect();
+          const visibleTop=Math.max(8,canvas.top+10),visibleBottom=Math.min(innerHeight-8,canvas.bottom-10);
+          if(visibleBottom-visibleTop<80){changeMode('dock');alignDock();thread.setAttribute('hidden','');return}
+          panel.style.width=mode.width+'px';panel.style.left=mode.left+'px';panel.style.maxHeight=(visibleBottom-visibleTop)+'px';
+          const anchorY=Math.max(visibleTop,Math.min(r.top,visibleBottom));
+          const top=Math.max(visibleTop,Math.min(anchorY,visibleBottom-panel.offsetHeight));
+          panel.style.top=top+'px';
+          const clipTop=Math.max(visibleTop,bounds.top),clipBottom=Math.min(visibleBottom,bounds.bottom);
+          if(r.bottom<clipTop||r.top>clipBottom){thread.setAttribute('hidden','');return}
+          const x=bounds.right+3,y=Math.max(clipTop,Math.min((r.top+r.bottom)/2,clipBottom)),endX=mode.left-3,endY=top+12,mid=(x+endX)/2;
+          threadPath.setAttribute('d','M '+x+' '+y+' C '+mid+' '+y+' '+mid+' '+endY+' '+endX+' '+endY);
+          threadDot.setAttribute('cx',endX);threadDot.setAttribute('cy',endY);thread.removeAttribute('hidden');
+        }
+        function valid(){return trigger&&getActiveEntry()?.id===trigger.id&&b.value===trigger.value&&!b.disabled&&!state.storageReadFailed}
+        function close(focus=true){const t=trigger;epoch++;ready=false;dragging=false;panel.hidden=true;trigger=null;out.draggable=false;cinema(false);clearPlacement();if(focus&&t&&getActiveEntry()?.id===t.id){b.focus();b.setSelectionRange(t.end,t.end)}}
+        function open(){const end=b.selectionStart;trigger={id:getActiveEntry()?.id,end,value:b.value};if(!valid()){trigger=null;return}epoch++;ready=false;panel.hidden=false;out.hidden=true;actions.hidden=true;out.draggable=false;input.value='';label.textContent='';cinema(true);position();if(!panel.hidden)input.focus({preventScroll:true})}
+        let previousInput=null;
+        b.addEventListener('beforeinput',e=>{previousInput={value:b.value,start:b.selectionStart,end:b.selectionEnd,type:e.inputType}});
+        b.addEventListener('input',e=>{
+          const previous=previousInput;previousInput=null;
+          if(!panel.hidden){if(!valid())close(false);return}
+          if(e.isComposing||b.selectionStart!==b.selectionEnd)return;
+          if(e.inputType&&e.inputType!=='insertText')return;
+          const p=b.selectionStart;
+          const direct=e.data==='?';
+          const inferred=e.data==null&&previous&&previous.type==='insertText'&&p===previous.start+1&&b.value===previous.value.slice(0,previous.start)+'?'+previous.value.slice(previous.end);
+          if((direct||inferred)&&p>=2&&b.value.slice(p-2,p)==='??'&&(!b.value[p-3] || /\s/.test(b.value[p-3])))open();
+        });
+        const label=panel.querySelector('.gi-label');
+        function calculator(s){
+          const t=s.toLowerCase().trim().replace(/\?$/,'').trim(),m=t.match(/^(?:what is\s+)?(-?\d+(?:\.\d+)?)\s*(times|multiplied by|×|\*|plus|\+|minus|-|divided by|\/|÷)\s*(-?\d+(?:\.\d+)?)$/);
+          if(!m)return null;
+          const a=Number(m[1]),b=Number(m[3]),o=m[2],v=['times','multiplied by','×','*'].includes(o)?a*b:['plus','+'].includes(o)?a+b:['minus','-'].includes(o)?a-b:a/b;
+          return Number.isFinite(v)?String(Number(v.toPrecision(12))):'Result is undefined or outside the supported numeric range.';
+        }
+        function finish(text){
+          result=text.trim();out.textContent=result||'No answer was generated. Try another question.';ready=!!result;
+          out.draggable=ready;keep.disabled=!ready;label.textContent='On-device · Calculator';position();
+        }
+        function send(){
+          if(!valid()){close(false);return}const s=input.value.trim();if(!s)return;
+          const g=++epoch;result='';ready=false;out.hidden=false;actions.hidden=false;keep.disabled=true;out.draggable=false;out.replaceChildren();
+          if(s.length>1000){out.textContent='Please keep questions under 1,000 characters.';position();return}
+          const value=calculator(s);
+          if(value!==null){finish(value);label.textContent='Local calculation';return}
+          out.textContent='Try an expression such as 12 + 7.';position();
+        }
+        function insert(at){
+          if(!ready||!valid())return;
+          const t=trigger,old=b.value,start=t.end-2;let text=old.slice(0,start)+old.slice(t.end);
+          let p=Math.max(0,Math.min(old.length,at));p=p>=t.end?p-2:p>start?start:p;
+          const note='\n\n'+result+'\n\n';text=text.slice(0,p)+note+text.slice(p);
+          close(false);b.focus({preventScroll:true});b.dispatchEvent(new InputEvent('beforeinput',{bubbles:true,inputType:'insertText',data:note}));b.value=text;b.setSelectionRange(p+note.length,p+note.length);b.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:note}));
+        }
+        function dropOffset(x,y){
+          const node=layout();let lo=0,hi=b.value.length;
+          while(lo<hi){const mid=(lo+hi)>>1,r=rectAt(node,mid);if(r.bottom<y||(r.top<=y&&r.left+r.width/2<x))lo=mid+1;else hi=mid}
+          return lo;
+        }
+        panel.querySelector('[data-send]').onclick=send;keep.onclick=()=>insert(trigger?.end||0);panel.querySelector('[data-close]').onclick=()=>close();
+        input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();send()}});
+        panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}});
+        out.addEventListener('dragstart',e=>{if(!ready||!valid()){e.preventDefault();return}dragging=true;e.dataTransfer.setData('application/x-flwr-ghost','1');e.dataTransfer.setData('text/plain',result);e.dataTransfer.effectAllowed='copy'});
+        out.addEventListener('dragend',()=>{dragging=false});
+        b.addEventListener('dragover',e=>{if(dragging&&valid()){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+        b.addEventListener('drop',e=>{if(!dragging||!e.dataTransfer.getData('application/x-flwr-ghost'))return;e.preventDefault();if(valid())insert(dropOffset(e.clientX,e.clientY));else close(false)});
+        document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!dragging)close(false)});
+        let placementFrame=0;
+        function schedulePlacement(){if(panel.hidden||placementFrame)return;placementFrame=requestAnimationFrame(()=>{placementFrame=0;position()})}
+        window.addEventListener('resize',schedulePlacement);window.addEventListener('scroll',schedulePlacement,true);
+        b.addEventListener('scroll',schedulePlacement);
+        // Font swaps can change line metrics without resizing the textarea.
+        document.fonts?.ready.then(schedulePlacement);
+        if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(schedulePlacement);observer.observe(writingCanvas);observer.observe(b)}
+        new MutationObserver(()=>{if(!panel.hidden&&!valid())close(false)}).observe(el.entriesList,{childList:true,subtree:true});
+      }
+      installGhostInk();
+      const portalAIWorker=null;
       // A reader initialization failure must not prevent the journal from loading.
       try{installPaperPortal(portalAIWorker)}catch(error){
         document.getElementById('paper-portal')?.remove();
@@ -3193,10 +3432,118 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
       installReleaseLog();
       Studio.install();
-      installLocalWelcome();
+      wireVault();installLocalWelcome();
+      if(new URLSearchParams(location.search).get('billing')==='success'){
+        history.replaceState(null,'','/');
+        showToast(Cloud.premium?'Premium unlocked':'Waiting for payment confirmation. Refresh shortly.');
+      }
+      let syncing=false;
+      if(Cloud.user){
+        by('cloud-panel').hidden=false;
+        by('cloud-user').textContent=Cloud.user.email;
+        by('cloud-sync').onclick=async()=>{
+          if(syncing)return;
+          const result=by('cloud-result'),pass=by('cloud-pass').value;
+          by('cloud-pass').value='';
+          syncing=true;by('cloud-sync').disabled=true;
+          result.textContent='Syncing…';
+          try{
+            flushPendingSave();await queue;
+            if(unsaved||storageConflict||state.storageReadFailed)throw Error('Save your journal first.');
+            const start=JSON.stringify(state.entries);
+            result.textContent=await Cloud.sync(pass,JSON.parse(start),validEntries,async entries=>{
+              if(storageConflict||start!==JSON.stringify(state.entries)||localStorage.getItem(STORAGE_KEY)!==lastSaved)throw Error('Local journal changed. Sync again.');
+              if(JSON.stringify(entries)===start)return;
+              const old=state.entries;state.entries=entries;
+              if(!commitEntries()){state.entries=old;throw Error('Could not save merge. Retry sync.')}
+              await queue;
+              if(unsaved)throw Error('Merge not saved. Export a backup.');
+              renderEntriesList();renderEditor();renderGarden();
+            });
+          }catch(e){result.textContent=e.message}
+          finally{syncing=false;by('cloud-sync').disabled=false}
+        };
+      }
+      const folderState=by('folder-status');
+      async function syncFolder(auto){
+        if(syncing)return;
+        syncing=true;
+        try{
+          if(!vault||!window.showDirectoryPicker){if(!auto)folderState.textContent=vault?'Folder access needs a supported desktop browser.':'Enable encryption first.';return}
+          const opts={mode:'readwrite'};
+          const dir=auto?await Desk.get('folder'):await showDirectoryPicker(opts);
+          if(!dir)return;
+          by('disconnect').hidden=false;
+          if(await dir.queryPermission(opts)!=='granted')throw Error('Select folder again to grant permission');
+          flushPendingSave();await queue;
+          if(unsaved||state.storageReadFailed)throw Error('Save changes first');
+          const start=JSON.stringify(state.entries);
+          const count=await Folder.run(dir,vault,JSON.parse(start),validEntries,async entries=>{
+            if(start!==JSON.stringify(state.entries)||storageConflict)throw Error('Editing in progress. Retry sync.');
+            if(start===JSON.stringify(entries))return;
+            state.entries=entries;
+            if(!commitEntries())throw Error('Merge not saved');
+            await queue;if(unsaved)throw Error('Merge not saved');
+            renderEntriesList();if(document.activeElement!==el.editorBody)renderEditor();renderGarden();
+          },auto?null:by('folder-pass').value);
+          await Desk.put('folder',dir);
+          folderState.textContent='Synced. '+count+' conflicts preserved in the encrypted change log.';
+        }catch(e){folderState.textContent='Sync paused. '+e.message}
+        finally{by('folder-pass').value='';syncing=false}
+      }
+      by('folder').onclick=()=>syncFolder(false);
+      by('disconnect').onclick=async()=>{await Desk.put('folder',null);by('disconnect').hidden=true;folderState.textContent='Disconnected'};
+      syncFolder(true);
+      if(state.entries.some(e=>e.profileId!==Desk.id)&&!state.storageReadFailed)commitEntries();
+      const profileBox=document.createElement('div');
+      profileBox.className='profile-box';
+      profileBox.innerHTML='<select id="profiles" aria-label="Local journal profile"></select><button id="add-profile" aria-label="New local profile">＋</button>';
+      if(!Cloud.user)el.saveStatusText.closest('header').after(profileBox);
+      const profiles=profileBox.querySelector('select');
+      async function switchTo(id){
+        flushPendingSave();await queue;if(unsaved)return;
+        sessionStorage.setItem('flwr-profile',id);
+        location.reload();
+      }
+      Desk.op('profiles','readonly',s=>s.getAll()).then(rows=>{
+        for(const row of rows)profiles.add(new Option(row.name,row.id,false,row.id===Desk.id));
+        profiles.onchange=()=>switchTo(profiles.value);
+        document.getElementById('add-profile').onclick=async()=>{
+          const name=prompt('Name your local profile')?.trim();
+          if(!name||rows.some(r=>r.name===name))return;
+          const id=crypto.randomUUID();
+          await Desk.op('profiles','readwrite',s=>s.add({id,name}));
+          switchTo(id);
+        };
+      }).catch(()=>showToast('Local profiles unavailable'));
+
       if('serviceWorker' in navigator&&window.isSecureContext){
         navigator.serviceWorker.register('./sw.js').catch(()=>{console.warn('flwr offline cache could not initialize')});
       }
+      }
+      let raw;
+      try{raw=localStorage.getItem(STORAGE_KEY)}catch{}
+      if(raw?.startsWith('{"vault":')){
+        const gate=by('gate');
+        gate.oncancel=e=>e.preventDefault();
+        gate.showModal();
+        by('gate-form').onsubmit=async e=>{
+          e.preventDefault();
+          by('unlock').disabled=true;
+          const pass=by('pass').value;by('pass').value='';
+          try{
+            opened=await Vault.open(pass,raw);opened.raw=raw;
+            if(!validEntries(opened.value)||raw!==localStorage.getItem(STORAGE_KEY))throw Error();
+            vault=opened.v;
+          }catch{by('lock-msg').textContent='Unable to unlock. Check the passphrase and file.';by('unlock').disabled=false;return}
+          gate.close();initialize();opened=null;
+        };
+        const choose=by('gate-profiles');if(Cloud.user)choose.hidden=true;
+        Desk.op('profiles','readonly',s=>s.getAll()).then(rows=>{
+          for(const row of rows)choose.add(new Option(row.name,row.id,false,row.id===Desk.id));
+          choose.onchange=()=>{sessionStorage.setItem('flwr-profile',choose.value);location.reload()};
+        }).catch(()=>choose.hidden=true);
+      }else initialize();
     })();
   </script>
 </body>

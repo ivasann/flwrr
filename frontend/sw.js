@@ -1,16 +1,17 @@
 /* Only cache the public UI and reader code. No journal, PDF, auth, API, or
    arbitrary query-string response is written to Cache Storage. */
 "use strict";
-const CACHE = "flwr-shell-v3.3.0";
+const CACHE = "flwr-shell-cloud-v22";
 const BASE = new URL(self.registration.scope);
 const SHELL = [
-  "./", "manifest.webmanifest", "base.css", "fonts.css", "journal.css", "welcome.css",
-  "stationery.js", "stationery.css", "studio.css", "studio.js", "bundles.js", "scenes.js", "meadow.js",
-  "icons/initial.svg", "icons/flower.svg", "icons/monogram.svg", "icons/mushroom.svg",
+  "./", "accounts.js", "fonts/PlayfairDisplay_400Regular.ttf", "icons/hatsu.svg", "icons/akari.svg", "icons/joya-tile.svg", "icons/flower.svg", "icons/mushroom.svg", "icons/akari-tile.svg", "icons/monogram.svg", "icons/yuki-tile.svg", "icons/nanten.svg", "icons/joya.svg", "icons/kado.svg", "icons/hatsu-tile.svg", "icons/initial.svg", "icons/kado-tile.svg", "icons/yuki.svg", "icons/nanten-tile.svg", "scenes.js", "bundles.js", "stationery.js", "md.js", "folder.js", "studio.js", "YAML.js", "meadow.js", "vault.js", "local.js", "config.js", "PDFLib.js", "manifest.webmanifest", "base.css", "fonts.css", "journal.css", "welcome.css",
+  "stationery.css", "studio.css",
+
   "fonts/gilda-display.woff2", "fonts/crimson-pro.woff2", "fonts/crimson-pro-italic.woff2",
   "fonts/dm-sans.woff2", "fonts/dm-mono.woff2"
 ].map(file => new URL(file, BASE).href);
 const scenes = [
+  "scenes/desk.jpg","scenes/page.jpg",
   "scenes/home-day.webp", "scenes/home-night.webp", "scenes/dock-day.webp", "scenes/dock-night.webp", "scenes/window-day.webp", "scenes/window-night.webp"
 ].map(file => new URL(file,BASE).href);
 const optional = new URL("pdfjs-6.5.438/",BASE).href;
@@ -39,6 +40,7 @@ self.addEventListener("fetch", event => {
   const req=event.request;
   if(req.method!=="GET" || req.headers.has("range") || req.headers.has("authorization")) return;
   const url = new URL(req.url);
+  if(/^\/(auth|api|health)(\/|$)/.test(url.pathname)||["auth","code","state","error","billing","checkout_id"].some(k=>url.searchParams.has(k)))return;
   if(url.origin===BASE.origin && url.pathname.startsWith(BASE.pathname)){
     const path=url.pathname.slice(BASE.pathname.length);
     if(req.mode==="navigate" && ["","index.html","changelog","changelog.html"].includes(path)){
@@ -60,15 +62,16 @@ self.addEventListener("fetch", event => {
       })());
       return;
     }
+    if(url.search==='?v=cloud22'&&/\.(js|css)$/.test(path))url.search='';
     if(url.search || !(SHELL.includes(url.href) || scenes.includes(url.href) || url.href.startsWith(optional)))return;
-  } else if(url.search || !url.href.startsWith("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"))return;
+  } else return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    const hit=await cache.match(req);
+    const hit=await cache.match(url.href);
     if(hit)return hit;
     const response=await fetch(req);
     if(response.ok && !response.redirected) {
-      try { await cache.put(req,response.clone()); } catch {}
+      try { await cache.put(url.href,response.clone()); } catch {}
     }
     return response;
   })());

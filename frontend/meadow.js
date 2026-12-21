@@ -36,7 +36,7 @@ function mountMeadow(button){
   }
   function paint(){
     if(!enabled||!ctx)return;
-    const snow=season==='pine',newYear=season==='midnight';
+    const snow=['pine','yuki','nanten','akari','hatsu','kado','joya'].includes(season),newYear=['midnight','joya','hatsu'].includes(season);
     const sky=night?(newYear?'#1e2147':'#18304c'):snow?'#abcade':'#96c9d7';
     const glow=night?'#69567c':snow?'#e8edef':'#fae6b7';
     const back=night?'#324363':snow?'#93adb5':'#8fb2a3';
