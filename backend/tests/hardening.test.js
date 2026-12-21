@@ -373,3 +373,22 @@ test("Production checkout binds the displayed price to Cloudflare country and Po
     assert.deepEqual(sent.prices.lifetime,[{amount_type:"fixed",price_currency:currency,price_amount:amount}]);
   }
 });
+
+test("Production checkout calls the Worker fetch with its global receiver", async t => {
+  const DB = createFullD1();
+  const {cookie} = await seedSession(DB, "buyer", "buyer@example.com");
+  const origin = "https://flwr.space";
+  const req = new Request(origin+"/api/billing/checkout", {method:"POST", headers:{
+    cookie,origin,"X-Flwr-Account":"buyer","X-Flwr-Price":"inr:29900"
+  }});
+  req.cf = {country:"IN"};
+  const transport = t.mock.method(globalThis,"fetch",async function(url,opts){
+    if(this!==globalThis) throw new TypeError("Illegal invocation");
+    assert.equal(url,"https://api.polar.sh/v1/checkouts/");
+    assert.equal(opts.headers.Authorization,"Bearer test");
+    return Response.json({url:"https://polar.sh/checkout/test",currency:"inr",amount:29900});
+  });
+  const response = await handleBilling(req,{DB,POLAR_ACCESS_TOKEN:"test",POLAR_PRODUCT_ID:"lifetime"});
+  assert.equal(transport.mock.callCount(),1);
+  assert.equal(response.status,200);
+});

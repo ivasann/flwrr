@@ -253,7 +253,7 @@ function mapPolarEvent(event, env) {
   return { action: "revoke", userId, paymentRef, type };
 }
 
-export async function handleBilling(request, env, polarFetch = fetch) {
+export async function handleBilling(request, env, polarFetch = (url, options) => globalThis.fetch(url, options)) {
   const url = new URL(request.url);
 
   if (url.pathname === "/api/billing/entitlement") {
@@ -322,7 +322,10 @@ export async function handleBilling(request, env, polarFetch = fetch) {
         body: JSON.stringify(payload),
         signal: controller.signal
       }).finally(() => clearTimeout(timer));
-      if (!res.ok) return json({ error: "checkout_unavailable" }, 502);
+      if (!res.ok) {
+        console.warn("Polar checkout rejected", res.status);
+        return json({ error: "checkout_unavailable" }, 502);
+      }
       const checkout = await res.json();
       if (typeof checkout?.url !== "string") return json({ error: "checkout_unavailable" }, 502);
       if(url.origin==="https://flwr.space"&&(checkout.currency!==currency||checkout.amount!==amount))
