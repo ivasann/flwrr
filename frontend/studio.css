@@ -457,6 +457,7 @@
 #pricing .offer-close{border:1px solid #cfc7b8;color:inherit;border-radius:50%;width:42px;height:42px;font:300 28px/1 Arial;background:#ffffff35}
 #pricing .offer-intro{text-align:center;margin:-6px 0 25px}
 #pricing .offer-intro h2,#pricing .offer-tier h3,#pricing strong{font-family:'Crimson Pro',Georgia,serif;letter-spacing:-.025em;font-weight:500;line-height:1.08;margin:0}
+#pricing .offer-intro h2,#pricing .offer-tier h3{font-family:"DM Sans",system-ui,sans-serif;font-weight:550;letter-spacing:-.04em}
 #pricing .offer-intro h2{font-size:clamp(28px,4vw,38px);text-wrap:balance}
 #pricing .offer-intro p{font-size:15px;color:#72695f;margin:4px 0 0}
 #pricing .offer-grid{width:min(100%,1010px);margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
