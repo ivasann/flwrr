@@ -1173,7 +1173,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if (localStorage.getItem(STORAGE_KEY) !== lastSaved) { warnConflict(); return false; }
           for(const entry of state.entries){
             entry.profileId=Desk.id;
-            if(!isLive(entry))continue;
+            if(applyingCloud||!isLive(entry))continue;
             const old=prior.get(entry.id);
             if(old&&isLive(old)&&(entry.content!==old.content||entry.title!==old.title)){
               const {title,content,marks,updatedAt}=old;

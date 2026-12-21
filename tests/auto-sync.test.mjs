@@ -110,3 +110,16 @@ test('other tabs recheck identity on logout and lock on mismatch, not transient 
   await events.focus();
   assert.equal(locked,1);
 });
+
+test('applying a cloud edit preserves its exact revision history and timestamp',()=>{
+  const html=read('index.html');
+  const start=html.indexOf('for(const entry of state.entries){',html.indexOf('function commitEntries()'));
+  const end=html.indexOf('prior=new Map',start);
+  assert.ok(start>0&&end>start);
+  const apply=new Function('state','Desk','prior','applyingCloud','isLive',html.slice(start,end));
+  const previous={id:'a',title:'title',content:'first',updatedAt:1,profileId:'account-test'};
+  const remote={...previous,content:'second',updatedAt:2,revisions:[{content:'first',updatedAt:1}]};
+  const entries=[structuredClone(remote)];
+  apply({entries},{id:'account-test'},new Map([['a',previous]]),true,()=>true);
+  assert.deepEqual(entries,[remote]);
+});
