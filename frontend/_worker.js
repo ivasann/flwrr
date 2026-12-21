@@ -538,9 +538,12 @@ async function handleBilling(request, env, polarFetch = (url, options) => global
       const shown=request.headers.get("X-Flwr-Price");
       if ((url.origin==="https://flwr.space"||shown!==null)&&shown!==currency+":"+amount)
         return json({error:"price_changed"},409);
+      // Polar requires the organization default even when charging a local price.
+      const prices = [{amount_type:"fixed",price_currency:currency,price_amount:amount}];
+      if (currency !== "usd") prices.push({amount_type:"fixed",price_currency:"usd",price_amount:1200});
       const payload = {
         currency,allow_discount_codes:false,
-        prices:{[env.POLAR_PRODUCT_ID]:[{amount_type:"fixed",price_currency:currency,price_amount:amount}]},
+        prices:{[env.POLAR_PRODUCT_ID]:prices},
         products: [env.POLAR_PRODUCT_ID],
         external_customer_id: user.id,
         customer_email: user.email,

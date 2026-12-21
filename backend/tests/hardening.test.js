@@ -370,7 +370,10 @@ test("Production checkout binds the displayed price to Cloudflare country and Po
     assert.equal(sent,undefined);
     assert.equal((await run(quote,amount+1)).ok,false);
     assert.equal((await run(quote,amount)).status,200);
-    assert.deepEqual(sent.prices.lifetime,[{amount_type:"fixed",price_currency:currency,price_amount:amount}]);
+    assert.equal(sent.currency,currency);
+    const expected = [{amount_type:"fixed",price_currency:currency,price_amount:amount}];
+    if(currency!=="usd") expected.push({amount_type:"fixed",price_currency:"usd",price_amount:1200});
+    assert.deepEqual(sent.prices.lifetime,expected);
   }
 });
 
