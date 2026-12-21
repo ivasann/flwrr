@@ -117,7 +117,11 @@ export async function handleAuth(request,env,googleFetch=(url,options)=>globalTh
    stage="logout";
    if(request.headers.get("Origin")!==cfg.origin)return response({error:"forbidden"},403);
    const session=cookie(request,SESSION);
-   if(session)await q(env,"DELETE FROM sessions WHERE token_hash = ?",await hash(session)).run();
+   const account=request.headers.get("X-Flwr-Account");
+   if(session&&account!==null){
+    const result=await q(env,"DELETE FROM sessions WHERE token_hash = ? AND user_id = ?",await hash(session),account).run();
+    if(result.meta.changes!==1)return response({error:"session_changed"},403);
+   }else if(session)await q(env,"DELETE FROM sessions WHERE token_hash = ?",await hash(session)).run();
    return response({ok:true},200,{},[setCookie(SESSION,"",0)]);
   }
   stage="session_lookup";

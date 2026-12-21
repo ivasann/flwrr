@@ -87,3 +87,26 @@ test('unverified session cannot resume guest or select reserved account storage'
   assert.equal(desk.id,'default');
   assert.equal(desk.suffix,'');
 });
+
+test('other tabs recheck identity on logout and lock on mismatch, not transient outages',async()=>{
+  const events={};
+  const browser={addEventListener:(name,fn)=>events[name]=fn};
+  let identity='alice',locked=0;
+  const api=async path=>{
+    if(path==='/api/features')return Response.json({google:true});
+    if(!identity)throw new TypeError('offline');
+    return Response.json({user:{id:identity}});
+  };
+  const {Cloud,watchAccount}=new Function('window','location','fetch',src+';return {Cloud,watchAccount}')(browser,{search:''},api);
+  await Cloud.ready();
+  watchAccount(()=>locked++);
+  identity=null;
+  await events.focus();
+  assert.equal(locked,0);
+  identity='bob';
+  events.storage({key:'flwr-session-change'});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(locked,1);
+  await events.focus();
+  assert.equal(locked,1);
+});

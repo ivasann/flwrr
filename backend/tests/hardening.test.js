@@ -308,3 +308,42 @@ test("billing rejects stale or missing account binding and untrusted checkout UR
   assert.equal(calls,1);
   DB.sqlite.close();
 });
+
+test('two vault clients preserve offline edits, failed local apply, deletions and account boundaries',async t=>{
+ const DB=createFullD1();
+ t.after(()=>DB.sqlite.close());
+ DB.sqlite.exec(fs.readFileSync(new URL('0006_journal_vault.sql',migrationsDir),'utf8'));
+ const a=await seedSession(DB,'owner','owner@example.com');
+ const b=await seedSession(DB,'other','other@example.com');
+ const env={DB,GOOGLE_CLIENT_ID:'x',GOOGLE_CLIENT_SECRET:'y',GOOGLE_REDIRECT_URI:ORIGIN+'/auth/google/callback'};
+ const scripts=['vault.js','accounts.js'].map(f=>fs.readFileSync(new URL('../../frontend/'+f,import.meta.url),'utf8')).join('\n');
+ const call=(session,path,options={})=>worker.fetch(new Request(ORIGIN+path,{...options,headers:{Cookie:session.cookie,Origin:ORIGIN,...options.headers}}),env);
+ async function device(){
+   const client=Function('fetch','confirm',scripts+';return Cloud')(call.bind(null,a),()=>true);
+   await client.ready();
+   let key,rows=[];
+   return async(local=rows,apply=data=>{rows=data})=>{
+     await client.sync(key||'private test phrase',local,Array.isArray,apply,k=>{key=k});
+     return structuredClone(rows);
+   };
+ }
+ const A=await device(), B=await device();
+ const [draft]=await A([{id:'1',title:'secret',content:'original',updatedAt:1}]);
+ await B();
+ await A([{...draft,content:'newer',updatedAt:3}]);
+ await assert.rejects(B(undefined,()=>{throw Error('disk full')}),/disk full/);
+ assert.equal((await B())[0].content,'newer');
+ await A([{...draft,content:'left',updatedAt:4}]);
+ const both=await B([{...draft,content:'right',updatedAt:5}]);
+ assert.deepEqual(both.map(e=>e.content).sort(),['left','right']);
+ await A([{id:'1',deleted:true,deletedAt:new Date(6).toISOString()}]);
+ assert.ok((await B()).find(e=>e.id==='1').deleted);
+ assert.ok((await (await device())()).find(e=>e.id==='1').deleted);
+ const headers={'X-Flwr-Account':'owner'};
+ assert.equal((await call(b,'/api/journal-vault',{headers})).status,403);
+ assert.equal((await call(b,'/auth/logout',{headers,method:'POST'})).status,403);
+ assert.equal((await call(b,'/auth/me')).status,200);
+ assert.equal((await call(a,'/auth/logout',{headers,method:'POST'})).status,200);
+ assert.equal((await call(a,'/api/journal-vault',{headers})).status,401);
+ assert.doesNotMatch(DB.sqlite.prepare('SELECT envelope FROM journal_vaults').get().envelope,/secret|original|private test phrase/);
+});

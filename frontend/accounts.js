@@ -81,21 +81,54 @@ const Cloud=(()=>{
      }
    }
    if(!active())return;
-   baseline=new Map(merged.map(e=>[e.id,JSON.stringify(e)]));
-   await apply(merged);
+   // A failed or skipped local commit is not a shared baseline.
+   const synced=new Map(merged.map(e=>[e.id,JSON.stringify(e)]));
+   const applied=await apply(merged);
+   if(active()&&applied!==false)baseline=synced;
    return 'Synced '+merged.filter(e=>e.deleted!==true).length+' entries. '+conflicts+' alternate versions preserved.';
  }
  return {ready,checkout,sync,api,forget:()=>baseline.clear(),get identityKnown(){return identityKnown},get user(){return user},get google(){return !!features.google},get billing(){return !!features.billing&&!!features.google},get premium(){return premium}};
 })();
 function activeAccount(){return Cloud.user}
+function watchAccount(lock){
+ if(!Cloud.user)return;
+ let checking=false,leaving=false;
+ async function check(){
+   if(checking||leaving)return;
+   checking=true;
+   try{
+     const {user}=await Cloud.api('/auth/me');
+     if(user?.id!==Cloud.user.id)invalidate();
+   }catch(e){if(e.status===401||e.status===403)invalidate()}
+   finally{checking=false}
+ }
+ function invalidate(){
+   if(leaving)return;
+   leaving=true;
+   lock();
+ }
+ window.addEventListener('focus',check);
+ window.addEventListener('online',check);
+ window.addEventListener('pageshow',e=>{if(e.persisted)check()});
+ window.addEventListener('storage',e=>{if(e.key==='flwr-session-change')check()});
+ window.addEventListener('flwr-signed-out',invalidate);
+ if(new URLSearchParams(location.search).get('auth')==='ok')notifyAccountChange();
+}
+function notifyAccountChange(){
+ try{localStorage.setItem('flwr-session-change',crypto.randomUUID())}catch{}
+}
 function mountAccount(root){
  const get=id=>root.querySelector('#'+id),google=get('google'),status=get('account-status');
  google.hidden=!!Cloud.user||!Cloud.google;
  google.onclick=()=>location.assign('/auth/google');
  get('sign-out').hidden=!Cloud.user;
  get('sign-out').onclick=async()=>{
-   try{await Cloud.api('/auth/logout','POST');sessionStorage.removeItem('flwr_local_session_v1');location.replace('/#login')}
-   catch{alert('Could not sign out. Reconnect and retry.')}
+   try{
+     await Cloud.api('/auth/logout','POST');
+     notifyAccountChange();
+     window.dispatchEvent(new Event('flwr-signed-out'));
+   }
+   catch(e){if(e.status===403)window.dispatchEvent(new Event('flwr-signed-out'));else alert('Could not sign out. Reconnect and retry.')}
  };
  if(!Cloud.identityKnown)status.textContent='Account unavailable. Continue as guest to use local storage only.';
  else if(new URLSearchParams(location.search).get('auth')==='error')status.textContent='Google sign-in failed. Try again or continue locally.';
@@ -124,7 +157,11 @@ function vaultQueue(run,status,report){
      report(result);
    }catch(e){
      if(epoch!==current)return;
-     if(e.status===401||e.status===403)lock();
+     if(e.status===401||e.status===403){
+       lock();
+       window.dispatchEvent(new Event('flwr-signed-out'));
+       return;
+     }
      const network=e instanceof TypeError||['TimeoutError','AbortError'].includes(e.name)||e.status>=500;
      status(navigator.onLine?'Saved locally':'Offline — will sync');
      report(e.message);

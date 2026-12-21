@@ -994,6 +994,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const seen=new Set();
         return entries.every(entry=>{
           if(!entry||typeof entry.id!=='string'||!entry.id.trim()||seen.has(entry.id)||typeof entry.title!=='string'||typeof entry.content!=='string'||typeof entry.dateISO!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(entry.dateISO))return false;
+          if(entry.deleted===true&&!Number.isFinite(Date.parse(entry.deletedAt)))return false;
           const [year,month,day]=entry.dateISO.split('-').map(Number);
           if(year<1||month<1||month>12||day<1)return false;
           const leap=year%4===0&&(year%100!==0||year%400===0);
@@ -1076,6 +1077,30 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }
       let lastSaved = null, unsaved = false, storageConflict = false;
       const newId = () => globalThis.crypto?.randomUUID?.() || 'entry-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      // Rebuild the document on identity changes, including hash-only logout.
+      async function onAccountChange(){
+        cloudQueue?.lock();
+        document.body.hidden=true;
+        document.body.style.display='none';
+        try{sessionStorage.removeItem('flwr_local_session_v1')}catch{}
+        flushPendingSave();await queue;
+        if(unsaved||storageConflict){
+          const recover=document.createElement('button');
+          recover.textContent='Unsaved edits. Sign back into the original account in another tab, then click here to recover.';
+          document.documentElement.append(recover);
+          recover.onclick=async()=>{
+            try{
+              if((await Cloud.api('/auth/me')).user?.id!==Cloud.user.id)return;
+              recover.remove();document.body.hidden=false;document.body.style.display='';
+              watchAccount(onAccountChange);
+              showToast('Export a backup before reloading.');
+            }catch{}
+          };
+          return;
+        }
+        location.replace('/?signedout='+crypto.randomUUID()+'#login');
+      }
+      watchAccount(onAccountChange);
       function loadEntries() {
         try {
           const raw = lastSaved = localStorage.getItem(STORAGE_KEY);
@@ -1388,7 +1413,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
           card.addEventListener('click', (event) => {
             state.activeId = entry.id;
-            try{sessionStorage.setItem('flwr_active_page_v1',entry.id)}catch{}
+            try{sessionStorage.setItem('flwr_active_page_v1'+Desk.suffix,entry.id)}catch{}
             // Keep the same DOM target through both clicks and preserve list scroll.
             el.entriesList.dispatchEvent(new Event('flwr:selection'));
             renderEditor();
@@ -1447,7 +1472,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
         state.activeId = entry.id;
         if(innerWidth >= 768 || !el.editorPane.classList.contains('hidden')) {
-          try{sessionStorage.setItem('flwr_active_page_v1',entry.id)}catch{}
+          try{sessionStorage.setItem('flwr_active_page_v1'+Desk.suffix,entry.id)}catch{}
         }
         el.editorDateHeader.textContent = formatFullEditorialDate(entry.dateISO);
         if (el.editorTitle.value !== entry.title) el.editorTitle.value = entry.title;
@@ -1515,7 +1540,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           el.editorPane.classList.add('flex');
         }
 
-        try{sessionStorage.setItem('flwr_active_page_v1',newEntry.id)}catch{}
+        try{sessionStorage.setItem('flwr_active_page_v1'+Desk.suffix,newEntry.id)}catch{}
         el.entriesList.scrollTop = 0;
         if(typeof seed==='string'&&seed){el.editorBody.focus();el.editorBody.setSelectionRange(seed.length,seed.length)}else el.editorTitle.focus();
       }
@@ -1754,7 +1779,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.mobileBackdrop.addEventListener('click', closeMobileDrawer);
 
         el.mobileListBtn.addEventListener('click', () => {
-          try{sessionStorage.removeItem('flwr_active_page_v1')}catch{}
+          try{sessionStorage.removeItem('flwr_active_page_v1'+Desk.suffix)}catch{}
           if(state.focusMode)toggleFocusMode();
           el.editorPane.classList.add('hidden');
           el.editorPane.classList.remove('flex');
@@ -2431,7 +2456,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           resetFilters();
           if(destination==='resume'||destination==='journal'){
             try{
-              const id=sessionStorage.getItem('flwr_active_page_v1');
+              const id=sessionStorage.getItem('flwr_active_page_v1'+Desk.suffix);
               if(visibleEntries().some(e=>e.id===id)) state.activeId=id;
             }catch{}
           }
@@ -2445,7 +2470,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(destination==='resume'){
           if(visibleEntries().length && innerWidth<768 && !state.storageReadFailed){
             try{
-              const id=sessionStorage.getItem('flwr_active_page_v1');
+              const id=sessionStorage.getItem('flwr_active_page_v1'+Desk.suffix);
               const card=[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===(id||state.activeId))||el.entriesList.querySelector('.fm-card');
               if(card)card.click();
             }catch{}
@@ -3471,7 +3496,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             if(!active()||unsaved||storageConflict||state.storageReadFailed)throw Error('Save your journal first.');
             const start=JSON.stringify(state.entries);
             return await Cloud.sync(pass,JSON.parse(start),validEntries,async entries=>{
-              if(!active()||start!==JSON.stringify(state.entries))return;
+              if(!active()||start!==JSON.stringify(state.entries))return false;
               if(storageConflict||localStorage.getItem(STORAGE_KEY)!==lastSaved)throw Error('Local journal changed. Sync again.');
               if(JSON.stringify(entries)===start)return;
               const old=state.entries;state.entries=entries;
@@ -3488,7 +3513,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(!unsaved&&!storageConflict&&!state.storageReadFailed)el.saveStatusText.textContent=text;
           result.textContent=text;
         },message=>{result.textContent=message});
-        by('sign-out').addEventListener('click',cloudQueue.lock);
+        // Sign-out controls are mounted dynamically. watchAccount locks the queue.
         button.onclick=()=>{
           const pass=by('cloud-pass').value;
           if(!pass&&!cloudQueue.unlocked){result.textContent='Enter your cloud passphrase to unlock sync.';return}
