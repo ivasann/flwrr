@@ -505,3 +505,18 @@
  #pricing .offer-premium ul{padding:0}
  #pricing .offer-foot{font-size:12px}
 }
+
+/* One ink mask across paper colours. Short headers show only the lettering. */
+.flwr-wordmark {
+  display:block; width:156px; aspect-ratio:1048/602;
+  background:currentColor;
+  -webkit-mask:url('./icons/flwr.svg') top center / 100% auto no-repeat;
+  mask:url('./icons/flwr.svg') top center / 100% auto no-repeat;
+}
+#fx-auth .flwr-wordmark {color:var(--type)}
+#brand-reset .flwr-wordmark {width:134px}
+:is(#fm-mobile-brand,#pricing,.cover-footer) .flwr-wordmark {width:82px;aspect-ratio:1048/488}
+#fm-mobile-brand .flwr-wordmark {width:68px}
+@media(max-width:740px),(max-height:730px){
+  .cover-logo .flwr-wordmark {width:128px}
+}
