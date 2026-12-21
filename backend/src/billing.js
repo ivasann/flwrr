@@ -131,6 +131,7 @@ export async function handleBilling(request, env, polarFetch = fetch) {
     try {
       const { user } = await verifySession(request, env);
       if (!user) return json({ error: "unauthenticated" }, 401);
+      if (request.headers.get("X-Flwr-Account") !== user.id) return json({ error: "session_changed" }, 403);
       const row = await env.DB.prepare(
         "SELECT status, source, granted_at, expires_at FROM entitlements WHERE user_id = ? AND feature = 'premium'"
       ).bind(user.id).first();
@@ -161,6 +162,7 @@ export async function handleBilling(request, env, polarFetch = fetch) {
     try {
       const { user } = await verifySession(request, env);
       if (!user) return json({ error: "unauthenticated" }, 401);
+      if (request.headers.get("X-Flwr-Account") !== user.id) return json({ error: "session_changed" }, 403);
       const apiBase = env.POLAR_API_BASE || "https://api.polar.sh";
       const payload = {
         products: [env.POLAR_PRODUCT_ID],
@@ -169,21 +171,23 @@ export async function handleBilling(request, env, polarFetch = fetch) {
         metadata: { flwr_user_id: user.id },
         success_url: `${url.origin}/?billing=success&checkout_id={CHECKOUT_ID}`
       };
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
       const res = await polarFetch(`${apiBase}/v1/checkouts/`, {
         method: "POST",
-        redirect: "error",
+        redirect: "manual",
         headers: {
           Authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}`,
           "Content-Type": "application/json"
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(10000)
-      });
+        signal: controller.signal
+      }).finally(() => clearTimeout(timer));
       if (!res.ok) return json({ error: "checkout_unavailable" }, 502);
       const checkout = await res.json();
       if (typeof checkout?.url !== "string") return json({ error: "checkout_unavailable" }, 502);
       const parsed = new URL(checkout.url);
-      if (parsed.protocol !== "https:") return json({ error: "checkout_unavailable" }, 502);
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password || !["polar.sh", "buy.polar.sh", "checkout.polar.sh"].includes(parsed.host)) return json({ error: "checkout_unavailable" }, 502);
       return json({ url: parsed.href });
     } catch {
       return json({ error: "checkout_unavailable" }, 503);

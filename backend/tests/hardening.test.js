@@ -214,7 +214,7 @@ test("Polar checkout ignores client-supplied user IDs and webhook fails closed o
   const rCheckout = await handleBilling(
     new Request(ORIGIN + "/api/billing/checkout", {
       method: "POST",
-      headers: { Cookie: cookie, Origin: ORIGIN, "Content-Type": "application/json" },
+      headers: { Cookie: cookie, Origin: ORIGIN, "X-Flwr-Account": "u_buyer", "Content-Type": "application/json" },
       body: JSON.stringify({ userId: "attacker_id", external_customer_id: "attacker_id" })
     }),
     env,
@@ -282,7 +282,29 @@ test('Cloud client encryption, wrong passphrase, account isolation and racing up
  assert.deepEqual(await (await call(url,{headers})).json(),first);
  await sync('secret test pass',[]);
  assert.equal(rows[0].content,'private text');
+ assert.equal((await (await call(url,{headers})).json()).revision,1,'unchanged sync must skip PUT');
+ await sync('secret test pass',[{...rows[0],content:'new text',updatedAt:2}]);
+ assert.equal((await (await call(url,{headers})).json()).revision,2);
  const write=body=>call(url,{method:'PUT',headers:{...headers,'If-Match':'2'},body});
  assert.equal((await write(first.envelope.slice(0,-5))).status,400);
  assert.deepEqual((await Promise.all([write(first.envelope),write(first.envelope)])).map(r=>r.status).sort(),[200,409]);
+});
+
+test("billing rejects stale or missing account binding and untrusted checkout URLs", async () => {
+  const DB = createFullD1();
+  const {cookie} = await seedSession(DB, "buyer", "buyer@example.com");
+  const env = {DB, POLAR_ACCESS_TOKEN:"test", POLAR_PRODUCT_ID:"product"};
+  let calls = 0;
+  const mock = async () => {calls++;return Response.json({url:"https://polar.sh.example.com/"})};
+  const request = (path, account) => new Request(ORIGIN + "/api/billing/" + path, {
+    method:path==="checkout"?"POST":"GET",
+    headers:{Cookie:cookie,Origin:ORIGIN,...(account?{"X-Flwr-Account":account}:{})}
+  });
+  for(const path of ["checkout","entitlement"])for(const id of [null,"someone_else"]){
+    assert.equal((await handleBilling(request(path,id),env,mock)).status,403);
+  }
+  assert.equal(calls,0);
+  assert.equal((await handleBilling(request("checkout","buyer"),env,mock)).status,502);
+  assert.equal(calls,1);
+  DB.sqlite.close();
 });

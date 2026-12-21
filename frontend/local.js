@@ -1,6 +1,8 @@
 function openDesk(){
   let id='default';
   try{id=sessionStorage.getItem('flwr-profile')||id}catch{}
+  // A guest profile selector must never resolve to an account's storage key.
+  if(id.startsWith('account-'))id='default';
   if(Cloud.user)id="account-"+Cloud.user.id;
   const suffix=id==='default'?'':':'+id;
   function tag(book){
@@ -25,12 +27,5 @@ function openDesk(){
   }
   const get=k=>op('meta','readonly',s=>s.get(id+':'+k));
   const put=(k,v)=>op('meta','readwrite',s=>s.put(v,id+':'+k));
-  function weekly(run){
-    const attempt=async()=>{
-      if(document.hidden||document.activeElement.matches('input,textarea,[contenteditable]'))return setTimeout(attempt,3000);
-      await run();
-    };
-    setTimeout(()=>attempt().catch(console.warn),600);
-  }
-  return {id,suffix,tag,get,put,op,weekly};
+  return {id,suffix,tag,get,put,op};
 }

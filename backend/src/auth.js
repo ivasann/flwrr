@@ -38,13 +38,19 @@ function diagnostic(event,status) {
  console.info(JSON.stringify(status===undefined?{component:"flwr-auth",event}:{component:"flwr-auth",event,status}));
 }
 const fail=(event,status)=>{diagnostic(event,status);return redirect("/?auth=error",[setCookie(ATTEMPT,"",0)])};
-export async function handleAuth(request,env,googleFetch=fetch) {
+export async function handleAuth(request,env,googleFetch=(url,options)=>globalThis.fetch(url,options.body ? {...options,body:options.body.toString()} : options)) {
  const url=new URL(request.url);
  const methods={"/auth/google":"GET","/auth/google/callback":"GET","/auth/me":"GET","/auth/logout":"POST"};
  if(!Object.hasOwn(methods,url.pathname))return response({error:"not_found"},404);
  if(request.method!==methods[url.pathname])return response({error:"method_not_allowed"},405,{Allow:methods[url.pathname]});
  const cfg=config(request,env);
  if(!cfg||!env.DB){diagnostic("configuration_unavailable",503);return response({error:"auth_unavailable"},503)}
+ const timedFetch=async(url,options)=>{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
+  try{return await googleFetch(url,{...options,signal:controller.signal})}
+  finally{clearTimeout(timer)}
+ };
  let stage="request";
  try {
   if(url.pathname==="/auth/google"){
@@ -76,14 +82,14 @@ export async function handleAuth(request,env,googleFetch=fetch) {
    const code=url.searchParams.get("code");
    if(!code||code.length>4096)return fail("authorization_code_missing_or_invalid");
    stage="token_exchange";
-   const tr=await googleFetch("https://oauth2.googleapis.com/token",{method:"POST",redirect:"error",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:cfg.callback,grant_type:"authorization_code",code_verifier:attempt.verifier}),signal:AbortSignal.timeout(10000)});
+   const tr=await timedFetch("https://oauth2.googleapis.com/token",{method:"POST",redirect:"manual",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({code,client_id:env.GOOGLE_CLIENT_ID,client_secret:env.GOOGLE_CLIENT_SECRET,redirect_uri:cfg.callback,grant_type:"authorization_code",code_verifier:attempt.verifier})});
    if(!tr.ok)return fail("token_exchange_failed",tr.status);
    const token=await tr.json();
    if(typeof token.access_token!=="string"||!token.access_token||String(token.token_type).toLowerCase()!=="bearer")return fail("token_response_invalid");
    diagnostic("token_exchange_succeeded");
    stage="userinfo";
    // Identity comes directly from Google's authenticated UserInfo endpoint, not an unverified JWT.
-   const ur=await googleFetch("https://openidconnect.googleapis.com/v1/userinfo",{redirect:"error",headers:{Authorization:"Bearer "+token.access_token},signal:AbortSignal.timeout(10000)});
+   const ur=await timedFetch("https://openidconnect.googleapis.com/v1/userinfo",{redirect:"manual",headers:{Authorization:"Bearer "+token.access_token}});
    if(!ur.ok)return fail("userinfo_failed",ur.status);
    const identity=await ur.json();
    if(typeof identity.sub!=="string"||!identity.sub||identity.sub.length>255||identity.email_verified!==true||typeof identity.email!=="string"||!identity.email.includes("@")||identity.email.length>320)return fail("identity_invalid_or_unverified");

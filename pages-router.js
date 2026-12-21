@@ -3,6 +3,7 @@ export default {
   const {origin,pathname:path}=new URL(request.url);
   if(!/^\/(api|auth)\//.test(path)&&path!=='/health')return env.ASSETS.fetch(request);
   const prod=origin==='https://flwr.space';
+  env={...env,GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID?.trim(),GOOGLE_CLIENT_SECRET:env.GOOGLE_CLIENT_SECRET?.trim()};
   const google=!!(prod&&env.DB&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
   const billing=!!(google&&env.BILLING_ENABLED==='true'&&env.POLAR_ORGANIZATION_ID&&env.POLAR_PRODUCT_ID&&env.POLAR_BENEFIT_ID&&env.POLAR_ACCESS_TOKEN&&env.POLAR_WEBHOOK_SECRET);
   if(path==='/api/features')return json({google,billing});

@@ -612,7 +612,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
         <label class="desk" style="display:block">Import Markdown<input id="import-md" type="file" accept=".md,.markdown"></label>
         <section class="desk" id="cloud-panel" hidden>
           <h4>Encrypted cloud sync</h4><p id="cloud-user"></p>
-          <p>Sync now merges this account’s entries across devices. Guest writing and PDFs stay local. Deleted entries can return. Use the same cloud passphrase on every device. It cannot be recovered.</p>
+          <p>Enter your cloud passphrase and choose Sync now to enable automatic sync in this tab until you close the journal or reload. Guest writing and PDFs stay local. Use the same passphrase on every device. It cannot be recovered.</p>
           <input id="cloud-pass" aria-label="Cloud passphrase" type="password" autocomplete="off" placeholder="Cloud passphrase">
           <button id="cloud-sync">Sync now</button><p role="status" id="cloud-result"></p>
         </section>
@@ -767,7 +767,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           <summary>Privacy policy</summary>
           <p>Updated 20 December 2026. FLWR stores entries, revision history, settings, local profiles and your PDF library in this browser. Guest writing requires no account. Google sign-in uses a session cookie and a separate journal on this device. Only Sync now sends an encrypted copy of your account entries to Cloudflare. Deleting a device copy does not remove the cloud copy. Polar processes checkout using your account ID and email. Signing out does not remove or lock local entries. Cloudflare serves the site and may process request details such as your IP address. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noreferrer" style="text-decoration:underline">Cloudflare privacy policy</a></p>
           <p>Profiles organise writing on a shared device. Optional encryption protects saved journal entries and new full backups. PDF files and annotations in the browser, profile names, preferences, Markdown and exported PDFs remain readable. FLWR cannot recover your passphrase.</p>
-          <p>FLWR requests a backup download on first open and when the last request is over seven days old. Check Downloads. Optional folder sync writes encrypted entries and changes to your chosen folder. Choose a local folder outside any cloud drive. Clear site data to remove browser copies. Remove downloads and folder copies separately.</p>
+          <p>Download a backup manually in Settings &amp; backup. Optional folder sync writes encrypted entries and changes to your chosen folder. Choose a local folder outside any cloud drive. Clear site data to remove browser copies. Remove downloads and folder copies separately.</p>
         </details>
         <details>
           <summary>Terms of use</summary>
@@ -981,6 +981,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }, 2400);
       }
 
+      // Persist and sync the full array. Only live entries reach the UI and exports.
+      const isLive = entry => entry.deleted !== true;
+      const visibleEntries = () => state.entries.filter(isLive);
+      function tombstone(entry) {
+        return {id:entry.id, dateISO:entry.dateISO, title:'', content:'',
+          deleted:true, deletedAt:new Date().toISOString()};
+      }
+
       function validEntries(entries) {
         if(!Array.isArray(entries))return false;
         const seen=new Set();
@@ -1042,6 +1050,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.saveDot.classList.add('bg-red-500');
       }
 
+      let cloudQueue,applyingCloud=false;
+      const localStatus=()=>cloudQueue?.unlocked&&!navigator.onLine?'Offline — will sync':'Saved locally';
       let prior=new Map();
       let vault=null,opened=null,queue=Promise.resolve(),pending=0,migrating=false;
       const exclusive=fn=>navigator.locks?navigator.locks.request(STORAGE_KEY,fn):fn();
@@ -1054,12 +1064,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           await exclusive(()=>{
             if(localStorage.getItem(STORAGE_KEY)!==lastSaved)throw Error('Changed in another tab');
             localStorage.setItem(STORAGE_KEY,encoded);
-            lastSaved=encoded;recordCount(JSON.parse(snapshot).length);
+            lastSaved=encoded;recordCount(JSON.parse(snapshot).filter(isLive).length);
             protectStorage();
           });
           if(pending===1&&state.saveTimer===null){
             unsaved=false;
-            el.saveStatusText.textContent='Encrypted on this device';
+            el.saveStatusText.textContent=localStatus();
           }
         }).catch(e=>{unsaved=true;markSaveError('Unsaved — '+e.message)}).finally(()=>pending--);
         return true;
@@ -1074,7 +1084,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             const parsed = opened?opened.value:JSON.parse(raw);
             if (!validEntries(parsed)) throw new Error('Invalid stored journal format');
             state.entries = parsed;prior=new Map(structuredClone(parsed).map(e=>[e.id,e]));
-            state.activeId = parsed[0]?.id || null;
+            state.activeId = parsed.find(isLive)?.id || null;
             return;
           }
         } catch (err) {
@@ -1107,7 +1117,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const active = state.activeId;
         loadEntries();
         if (state.storageReadFailed) return;
-        if (state.entries.some(e => e.id === active)) state.activeId = active;
+        if (visibleEntries().some(e => e.id === active)) state.activeId = active;
         renderEntriesList(); renderEditor(); renderGarden();
       });
       window.addEventListener('beforeunload', ev => {
@@ -1127,6 +1137,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         try{localStorage.setItem('flwr:guestEntryCount'+Desk.suffix,String(count))}catch{}
       }
       function commitEntries() {
+        const delayed=state.saveTimer!==null;
         clearTimeout(state.saveTimer);
         state.saveTimer = null;
         if (state.storageReadFailed) {
@@ -1137,8 +1148,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if (localStorage.getItem(STORAGE_KEY) !== lastSaved) { warnConflict(); return false; }
           for(const entry of state.entries){
             entry.profileId=Desk.id;
+            if(!isLive(entry))continue;
             const old=prior.get(entry.id);
-            if(old&&(entry.content!==old.content||entry.title!==old.title)){
+            if(old&&isLive(old)&&(entry.content!==old.content||entry.title!==old.title)){
               const {title,content,marks,updatedAt}=old;
               entry.revisions=[...(Array.isArray(entry.revisions)?entry.revisions:[]),{title,content,marks,updatedAt}].slice(-5);
             }
@@ -1146,9 +1158,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }
           prior=new Map(structuredClone(state.entries).map(e=>[e.id,e]));
           const snapshot = JSON.stringify(state.entries);
+          if(!delayed&&!applyingCloud&&snapshot!==lastSaved)cloudQueue?.edited();
           if(vault)return saveEncrypted(snapshot);
           if (snapshot !== lastSaved){localStorage.setItem(STORAGE_KEY, snapshot);protectStorage()}
-          lastSaved = snapshot;recordCount(state.entries.length);
+          lastSaved = snapshot;recordCount(visibleEntries().length);
           storageConflict = false;
           unsaved = false;
         } catch (err) {
@@ -1156,7 +1169,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           markSaveError('Not saved — export a backup');
           return false;
         }
-        el.saveStatusText.textContent = 'Saved in this browser';
+        el.saveStatusText.textContent = localStatus();
         el.saveDot.classList.remove('bg-amber-500', 'bg-red-500');
         el.saveDot.classList.add('bg-flwr-forest');
         return true;
@@ -1174,6 +1187,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.saveDot.classList.add('bg-amber-500');
         clearTimeout(state.saveTimer);
         if (immediate) return commitEntries();
+        cloudQueue?.edited();
         state.saveTimer = setTimeout(commitEntries, 320);
       }
 
@@ -1206,7 +1220,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 
         // Map entry word counts by dateISO
         const wordsByDate = Object.create(null);
-        state.entries.forEach(entry => {
+        visibleEntries().forEach(entry => {
           const wc = countWords(entry.content);
           wordsByDate[entry.dateISO] = (wordsByDate[entry.dateISO] || 0) + wc;
         });
@@ -1271,7 +1285,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // FILTERING & MIDDLE ENTRIES LIST RENDERER
       // =========================================================
       function getFilteredEntries() {
-        let list = [...state.entries];
+        let list = visibleEntries();
 
         if (state.filterMode === 'date') list = list.filter(e => e.dateISO === state.selectedDate);
         if (state.filterMode === 'favourites') {
@@ -1296,7 +1310,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       function renderEntriesList() {
         libraryBackup?.search(state.searchQuery).catch(console.warn);
         const filtered = getFilteredEntries();
-        el.mobileEntryCount.textContent = state.entries.length;
+        el.mobileEntryCount.textContent = visibleEntries().length;
         el.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
         el.resetDemoBtn.disabled = state.storageReadFailed || backupRunning;
 
@@ -1328,7 +1342,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         if (filtered.length === 0) {
           const empty = document.createElement('div');
           empty.className = 'px-3 py-10 text-center';
-          const noEntries = !state.entries.length;
+          const noEntries = !visibleEntries().length;
           const title = state.storageReadFailed ? 'Storage unavailable' : noEntries ? 'Your first page' :
             state.filterMode === 'favourites' ? 'No favourites yet' : 'No matching entries';
           const help = state.storageReadFailed ? 'Open Settings to restore a backup.' : noEntries ? 'Start with a line about today.' :
@@ -1405,7 +1419,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       // RIGHT EDITOR PANE RENDERER
       // =========================================================
       function getActiveEntry() {
-        return state.entries.find(e => e.id === state.activeId) || state.entries[0] || null;
+        return state.entries.find(e => isLive(e) && e.id === state.activeId) || state.entries.find(isLive) || null;
       }
 
       function renderEditor() {
@@ -1782,25 +1796,22 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         });
 
         // Export All JSON
-        async function backup(auto=false){
+        async function backup(){
           if(backupRunning||state.storageReadFailed||!libraryBackup)throw Error('Backup unavailable. Check storage.');
-          if(auto&&Date.now()-(await Desk.get('lastBackupAt')||0)<=604800000)return;
-          const entries=structuredClone(state.entries);
+          const entries=structuredClone(visibleEntries());
           if(!validEntries(entries))throw Error('Journal contains invalid entries');
           const library=await libraryBackup.exportAll();
           const data={format:'flwr-backup',version:2,entries,library};
           const payload=vault?await Vault.seal(vault,data,'backup'):JSON.stringify(data);
           downloadFile('flwr-full-backup.json',payload,'application/json');
-          await Desk.put('lastBackupAt',Date.now());
-          if(!auto)backupFeedback('Backup requested. Check Downloads.');
+          backupFeedback('Backup requested. Check Downloads.');
         }
-        const runBackup=auto=>navigator.locks?navigator.locks.request('backup:'+Desk.id,()=>backup(auto)):backup(auto);
-        el.exportJsonBtn.onclick=()=>runBackup(false).catch(e=>backupFeedback(e.message));
-        Desk.weekly(()=>runBackup(true).catch(()=>showToast('Automatic backup unavailable. Check Settings.')));
+        const runBackup=()=>navigator.locks?navigator.locks.request('backup:'+Desk.id,()=>backup()):backup();
+        el.exportJsonBtn.onclick=()=>runBackup().catch(e=>backupFeedback(e.message));
 
         // Export All Markdown
         el.exportAllMdBtn.addEventListener('click', () => {
-          const bundle=JournalMD.write(state.entries);
+          const bundle=JournalMD.write(visibleEntries());
           downloadFile('flwr-journal-archive.md', bundle, 'text/markdown;charset=utf-8');
           el.modalFeedback.textContent = 'Archive downloaded as flwr-journal-archive.md';
           el.modalFeedback.classList.remove('hidden');
@@ -1853,7 +1864,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             if (oldRaw !== lastSaved) throw Error('Another tab changed the journal. Reload before restoring.');
             const wasUnsaved=unsaved;
             clearTimeout(state.saveTimer);state.saveTimer=null;
-            state.entries=imported.entries;state.activeId=imported.entries[0]?.id||null;state.storageReadFailed=false;
+            state.entries=imported.entries;state.activeId=imported.entries.find(isLive)?.id||null;state.storageReadFailed=false;
             if(!commitEntries()){state.entries=oldEntries;state.activeId=oldActive;state.storageReadFailed=oldFailure;throw Error('Journal could not be saved; existing library unchanged')}
             await queue;
             if(unsaved){state.entries=oldEntries;state.activeId=oldActive;throw Error('Journal write failed')}
@@ -1867,7 +1878,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             resetFilters();
             document.dispatchEvent(new Event('flwr:restored'));
             renderEntriesList();renderEditor();renderGarden();
-            backupFeedback('Restored '+imported.entries.length+' entries'+(imported.library===null?' (library unchanged)':' and '+imported.library.length+' PDFs')+'.');
+            backupFeedback('Restored '+imported.entries.filter(isLive).length+' entries'+(imported.library===null?' (library unchanged)':' and '+imported.library.length+' PDFs')+'.');
           }catch(err){backupFeedback('Restore not completed: '+String(err.message||err))}
           finally{e.target.value='';backupLock(false)}
         });
@@ -2061,7 +2072,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  window.addEventListener('pointermove',e=>{if(!drag||drag.pid!==e.pointerId)return;const d=drag;if(!d.card.isConnected){drag=null;el.entriesList.classList.remove('fx-reordering');return}if(!d.start&&Math.abs(e.clientY-d.y)<7)return;if(!d.start){d.start=true;el.entriesList.classList.add('fx-reordering');d.card.classList.add('fm-lift');d.slots=[...el.entriesList.querySelectorAll('.fm-card')].filter(c=>!state.entries.find(n=>n.id===c.dataset.entryId)?.pinned).map(c=>{const wrap=c.closest('.fx-wrap')||c,r=wrap.getBoundingClientRect();return {card:c,wrap,mid:r.top+r.height/2,height:r.height}});el.entriesList.setPointerCapture(e.pointerId)}const slots=d.slots,from=slots.findIndex(s=>s.card===d.card);if(from<0)return;const y=slots[from].mid+e.clientY-d.y;let target=from;while(target>0&&y<slots[target-1].mid)target--;while(target<slots.length-1&&y>slots[target+1].mid)target++;d.to=state.entries.findIndex(n=>n.id===slots[target].card.dataset.entryId);slots.forEach((s,i)=>{const shift=i===from?e.clientY-d.y:from<target&&i>from&&i<=target?-slots[from].height:from>target&&i>=target&&i<from?slots[from].height:0;s.wrap.style.transform='translateY('+shift+'px)'+(i===from?' scale(1.025)':'');s.wrap.style.transition=i===from||reduce.matches?'none':'transform .3s cubic-bezier(.2,1.2,.4,1)';if(i===from)s.wrap.style.zIndex='20'})});
  function drop(e,cancel=false){if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;el.entriesList.classList.remove('fx-reordering');if(el.entriesList.hasPointerCapture(e.pointerId))el.entriesList.releasePointerCapture(e.pointerId);if(!d.start)return;suppressClick=true;setTimeout(()=>suppressClick=false,100);if(!cancel)reorder(d.id,d.to);renderEntriesList()}
  window.addEventListener('pointerup',e=>drop(e));window.addEventListener('pointercancel',e=>drop(e,true));el.entriesList.addEventListener('lostpointercapture',e=>drop(e,true));el.entriesList.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation()}},true);
- el.entriesList.addEventListener('keydown',e=>{const c=e.target.closest('.fm-card');if(!c||!allowed()||!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const normal=state.entries.filter(n=>!n.pinned),i=normal.findIndex(n=>n.id===c.dataset.entryId);if(i<0)return;const target=normal[i+(e.key==='ArrowUp'?-1:1)];if(target)reorder(c.dataset.entryId,state.entries.indexOf(target));[...el.entriesList.querySelectorAll('.fm-card')].find(n=>n.dataset.entryId===c.dataset.entryId)?.focus()});
+ el.entriesList.addEventListener('keydown',e=>{const c=e.target.closest('.fm-card');if(!c||!allowed()||!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const normal=state.entries.filter(n=>isLive(n)&&!n.pinned),i=normal.findIndex(n=>n.id===c.dataset.entryId);if(i<0)return;const target=normal[i+(e.key==='ArrowUp'?-1:1)];if(target)reorder(c.dataset.entryId,state.entries.indexOf(target));[...el.entriesList.querySelectorAll('.fm-card')].find(n=>n.dataset.entryId===c.dataset.entryId)?.focus()});
  // Desktop wrapper only: mobile keeps the existing drawer and editor.
  const panel=document.createElement('div');panel.id='fm-panel';const content=document.createElement('div');content.id='fm-panel-content';el.leftSidebar.before(panel);panel.append(content);content.append(el.leftSidebar,el.entriesPane);
  const rail=document.createElement('div');rail.id='fm-panel-rail';panel.append(rail);
@@ -2121,7 +2132,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         let undoItems=[],timer=0,pending=new Set();const undo=document.createElement('div');undo.className='fx-undo';undo.hidden=true;undo.setAttribute('role','status');undo.innerHTML='<span>Entry deleted</span><button type="button">Undo</button>';document.body.append(undo);
         document.addEventListener('flwr:restored',()=>{undoItems=[];undo.hidden=true;clearTimeout(timer)});
         function change(next,active=state.activeId){const old=state.entries,oldId=state.activeId;state.entries=next;state.activeId=active;if(!commitEntries()){state.entries=old;state.activeId=oldId;showToast('Changes not saved');return false}renderEntriesList();renderEditor();renderGarden();return true}
-        const find=id=>state.entries.find(e=>e.id===id),cardFor=id=>[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===id);
+        const find=id=>state.entries.find(e=>isLive(e)&&e.id===id),cardFor=id=>[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===id);
         function edit(id,fn){if(state.storageReadFailed||pending.has(id)||!find(id))return false;return change(state.entries.map(e=>e.id===id?fn({...e}):e))}
         function duplicate(id){let e=find(id);if(!e||state.storageReadFailed)return;let copy={...JSON.parse(JSON.stringify(e)),id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2),title:getCleanCardTitle(e.title)+' (Copy)',pinned:false};if(change([copy,...state.entries],copy.id)){resetFilters();renderEntriesList();el.entriesList.scrollTop=0;showToast('Entry duplicated')}}
         function exportOne(id){let e=find(id);if(!e)return;let slug=e.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');downloadFile((slug||'entry')+'.md','# '+(e.title||'A fresh page')+'\n*'+formatFullEditorialDate(e.dateISO)+'*\n\n'+e.content+'\n','text/markdown;charset=utf-8')}
@@ -2131,9 +2142,18 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if (original.content!==oldContent || original.title!==oldTitle) {
             pending.delete(id);renderEntriesList();showToast('Kept entry because it changed');return;
           }
-          const at=state.entries.findIndex(e=>e===original);if(at>=0){const item=JSON.parse(JSON.stringify(state.entries[at])),next=state.entries.filter(e=>e.id!==id);if(change(next,state.activeId===id?([...next].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))[0]?.id||null):state.activeId)){undoItems.push({item,at});undo.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{undoItems=[];undo.hidden=true},15000)}else renderEntriesList()}pending.delete(id);if(wrap?.isConnected){wrap.getAnimations().forEach(a=>a.cancel());renderEntriesList()}
+          const at=state.entries.findIndex(e=>e===original);if(at>=0){const item=JSON.parse(JSON.stringify(state.entries[at])),next=state.entries.map(e=>e===original?tombstone(e):e);if(change(next,state.activeId===id?(next.filter(isLive).sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned))[0]?.id||null):state.activeId)){undoItems.push({item,deletedAt:next[at].deletedAt});undo.hidden=false;clearTimeout(timer);timer=setTimeout(()=>{undoItems=[];undo.hidden=true},15000)}else renderEntriesList()}pending.delete(id);if(wrap?.isConnected){wrap.getAnimations().forEach(a=>a.cancel());renderEntriesList()}
         }
-        undo.querySelector('button').onclick=()=>{let x=undoItems.at(-1);if(!x)return;let next=[...state.entries];if(next.some(e=>e.id===x.item.id))return;next.splice(Math.min(x.at,next.length),0,x.item);if(change(next,state.activeId||x.item.id)){undoItems.pop();undo.hidden=!undoItems.length}};
+        undo.querySelector('button').onclick=()=>{
+          const x=undoItems.at(-1);if(!x)return;
+          const next=[...state.entries];
+          const at=next.findIndex(e=>e.id===x.item.id&&e.deleted===true&&e.deletedAt===x.deletedAt);
+          if(at>=0){
+            next[at]={...x.item,updatedAt:Math.max(Date.now(),Date.parse(x.deletedAt)+1)};
+            if(!change(next,state.activeId||x.item.id))return;
+          }
+          undoItems.pop();undo.hidden=!undoItems.length;
+        };
         function rename(id,wrap){
           const e=find(id),card=cardFor(id);
           if(!e||!card||state.storageReadFailed||pending.has(id)||wrap.querySelector('.fx-rename'))return;
@@ -2347,7 +2367,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         ];
         const palette=[['#444841','#987653','#718466','#617397','#886b98','#bc7e89'],['#d8dcd5','#d5af8d','#afc77f','#a4b9ed','#cba2df','#e7a1bc']],names=['Graphite','Sepia','Moss','Indigo','Plum','Dusty Rose'];
         let index=0,pigment=2,profile='',drag=false,seen=new Set(),marks=passages.map(()=>new Map()),sessionOpen=false;
-        try{profile=localStorage.getItem('flwr_local_profile_v1')||'';sessionOpen=sessionStorage.getItem('flwr_local_session_v1')==='open'}catch{}
+        try{profile=localStorage.getItem('flwr_local_profile_v1')||'';sessionOpen=sessionStorage.getItem('flwr_local_session_v1')===Desk.id&&Cloud.identityKnown}catch{}
         const read=k=>{try{return localStorage.getItem('flwr:'+k+Desk.suffix)||''}catch{return ''}};
         const remember=(k,v)=>{try{if(v)localStorage.setItem('flwr:'+k+Desk.suffix,String(v));else localStorage.removeItem('flwr:'+k+Desk.suffix)}catch{}};
         profile=read('lastName')||(Desk.id==='default'?profile:'');
@@ -2365,7 +2385,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         smallPhone.addEventListener('change',positionSettings);
         positionSettings();
         const mobileExit=document.createElement('button');mobileExit.type='button';mobileExit.className='fx-signout';mobileExit.textContent='Close journal';mobileExit.title='Return to welcome screen';el.moreDropdown.append(mobileExit);
-        function closeJournal(){if(!commitEntries()){showToast('Journal is not saved. Export a backup before closing.');return}el.moreDropdown.classList.add('hidden');try{sessionStorage.removeItem('flwr_local_session_v1')}catch{}sessionOpen=false;
+        function closeJournal(){cloudQueue?.lock();if(!commitEntries()){showToast('Journal is not saved. Export a backup before closing.');return}el.moreDropdown.classList.add('hidden');try{sessionStorage.removeItem('flwr_local_session_v1')}catch{}sessionOpen=false;
           document.dispatchEvent(new Event('flwr:close-journal'));
           closeMobileDrawer();
           if(state.focusMode)toggleFocusMode();
@@ -2401,7 +2421,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
         function enter(destination='journal'){
           stopPencil(); watch?.disconnect();
-          try{sessionStorage.setItem('flwr_local_session_v1','open')}catch{}
+          try{sessionStorage.setItem('flwr_local_session_v1',Desk.id)}catch{}
           sessionOpen=true;
           if(dialog.open)dialog.close();
           unmountScenes?.();
@@ -2412,7 +2432,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           if(destination==='resume'||destination==='journal'){
             try{
               const id=sessionStorage.getItem('flwr_active_page_v1');
-              if(state.entries.some(e=>e.id===id)) state.activeId=id;
+              if(visibleEntries().some(e=>e.id===id)) state.activeId=id;
             }catch{}
           }
           renderEntriesList();renderEditor();renderGarden();
@@ -2423,7 +2443,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }
           if(destination==='settings'){el.settingsBtn.click();return}
           if(destination==='resume'){
-          if(state.entries.length && innerWidth<768 && !state.storageReadFailed){
+          if(visibleEntries().length && innerWidth<768 && !state.storageReadFailed){
             try{
               const id=sessionStorage.getItem('flwr_active_page_v1');
               const card=[...el.entriesList.querySelectorAll('.fm-card')].find(c=>c.dataset.entryId===(id||state.activeId))||el.entriesList.querySelector('.fm-card');
@@ -2432,7 +2452,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }
           return;
         }
-          if(!state.entries.length && !state.storageReadFailed){
+          if(!visibleEntries().length && !state.storageReadFailed){
             createNewEntry();
             return;
           }
@@ -2448,7 +2468,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           profile=method='';account=null;fresh=true;show();
         }
         function greeting(){
-          const count=state.entries.length||(!lastSaved&&Math.max(0,parseInt(read('guestEntryCount'),10)||0))||0;
+          const count=visibleEntries().length||(!lastSaved&&Math.max(0,parseInt(read('guestEntryCount'),10)||0))||0;
           const returning=!fresh&&!!(profile||method||count);
           const heading=$('fx-heading'),box=heading.closest('.signin'),guest=$('fx-enter');
           box.dataset.visit=account?'signed':returning?'return':'first';
@@ -2478,14 +2498,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
         function startGuest(){
           if(!account&&!state.storageReadFailed){fresh=false;method='guest';remember('lastMethod',method)}
-          enter(state.storageReadFailed?'settings':state.entries.length?'resume':'journal');
+          enter(state.storageReadFailed?'settings':visibleEntries().length?'resume':'journal');
         }
         function show(){
           stopPencil();watch?.disconnect();
           dialog.replaceChildren(document.getElementById('welcome-content').content.cloneNode(true));
           unmountScenes?.();
           unmountScenes=mountScenes(dialog.querySelector('.scenery'));
-          $('fx-enter').querySelector('span').textContent=state.storageReadFailed?'Recover journal':state.entries.length?'Open journal':'Start writing';
+          $('fx-enter').querySelector('span').textContent=state.storageReadFailed?'Recover journal':visibleEntries().length?'Open journal':'Start writing';
           account=activeAccount();
           mountAccount(dialog,{remember,read,onLogin:()=>{account=activeAccount();enter('resume')},onLogout:resetIdentity});
           if(location.hash==='#login')history.replaceState(null,'',location.pathname+location.search);
@@ -2713,8 +2733,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
         function refreshEntriesPicker(){
           entryPicker.replaceChildren();
-          if(!state.entries.length){const o=document.createElement('option');o.textContent='No entry';o.value='';entryPicker.append(o)}
-          for(const entry of state.entries){const o=document.createElement('option');o.value=entry.id;o.textContent=entry.title||'A fresh page';entryPicker.append(o)}
+          if(!visibleEntries().length){const o=document.createElement('option');o.textContent='No entry';o.value='';entryPicker.append(o)}
+          for(const entry of visibleEntries()){const o=document.createElement('option');o.value=entry.id;o.textContent=entry.title||'A fresh page';entryPicker.append(o)}
           entryPicker.value=getActiveEntry()?.id||'';
         }
         entryPicker.onchange=()=>{flushPendingSave();state.activeId=entryPicker.value;renderEditor();renderEntriesList();document.dispatchEvent(new Event('flwr:open-entry'))};
@@ -3177,6 +3197,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
       };
       async function lock(){
+        cloudQueue?.lock();
         flushPendingSave();await queue;
         if(unsaved||state.saveTimer!==null)return showToast('Save your changes before locking.');
         location.reload();
@@ -3210,7 +3231,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             status.textContent='Preparing key…';
             const key=await Vault.create(secret);
             if(cancel)return;
-            status.textContent='Encrypting '+state.entries.length+' entries…';
+            status.textContent='Encrypting '+visibleEntries().length+' entries…';
             const raw=await Vault.seal(key,JSON.parse(snapshot));
             const verification=await Vault.open(secret,raw);
             if(JSON.stringify(verification.value)!==snapshot)throw Error();
@@ -3441,27 +3462,39 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       if(Cloud.user){
         by('cloud-panel').hidden=false;
         by('cloud-user').textContent=Cloud.user.email;
-        by('cloud-sync').onclick=async()=>{
-          if(syncing)return;
-          const result=by('cloud-result'),pass=by('cloud-pass').value;
-          by('cloud-pass').value='';
-          syncing=true;by('cloud-sync').disabled=true;
-          result.textContent='Syncing…';
+        const button=by('cloud-sync'),result=by('cloud-result');
+        cloudQueue=vaultQueue(async(pass,unlock,active)=>{
+          if(syncing)throw Error('Folder sync in progress. Retry shortly.');
+          syncing=true;button.disabled=true;
           try{
             flushPendingSave();await queue;
-            if(unsaved||storageConflict||state.storageReadFailed)throw Error('Save your journal first.');
+            if(!active()||unsaved||storageConflict||state.storageReadFailed)throw Error('Save your journal first.');
             const start=JSON.stringify(state.entries);
-            result.textContent=await Cloud.sync(pass,JSON.parse(start),validEntries,async entries=>{
-              if(storageConflict||start!==JSON.stringify(state.entries)||localStorage.getItem(STORAGE_KEY)!==lastSaved)throw Error('Local journal changed. Sync again.');
+            return await Cloud.sync(pass,JSON.parse(start),validEntries,async entries=>{
+              if(!active()||start!==JSON.stringify(state.entries))return;
+              if(storageConflict||localStorage.getItem(STORAGE_KEY)!==lastSaved)throw Error('Local journal changed. Sync again.');
               if(JSON.stringify(entries)===start)return;
               const old=state.entries;state.entries=entries;
-              if(!commitEntries()){state.entries=old;throw Error('Could not save merge. Retry sync.')}
+              applyingCloud=true;
+              try{if(!commitEntries()){state.entries=old;throw Error('Could not save merge. Retry sync.')}}
+              finally{applyingCloud=false}
               await queue;
               if(unsaved)throw Error('Merge not saved. Export a backup.');
+              state.activeId=getActiveEntry()?.id||null;
               renderEntriesList();renderEditor();renderGarden();
-            });
-          }catch(e){result.textContent=e.message}
-          finally{syncing=false;by('cloud-sync').disabled=false}
+            },unlock,active);
+          }finally{syncing=false;button.disabled=false}
+        },text=>{
+          if(!unsaved&&!storageConflict&&!state.storageReadFailed)el.saveStatusText.textContent=text;
+          result.textContent=text;
+        },message=>{result.textContent=message});
+        by('sign-out').addEventListener('click',cloudQueue.lock);
+        button.onclick=()=>{
+          const pass=by('cloud-pass').value;
+          if(!pass&&!cloudQueue.unlocked){result.textContent='Enter your cloud passphrase to unlock sync.';return}
+          if(!navigator.onLine){result.textContent='Offline — reconnect to sync.';return}
+          by('cloud-pass').value='';
+          cloudQueue.trigger(pass);
         };
       }
       const folderState=by('folder-status');
