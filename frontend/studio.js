@@ -5,7 +5,7 @@ const Studio=(()=>{
   const root=document.documentElement;
   const names=['paper','ink','muted','rule','nav','list','picked','poppy'];
   const themes={...{"yuki": ["Yuki & Momi", "fffcf4 333831 655f58 ddd9cf f2f2e9 fffcf4 dbe5e1 426557", "1d302a fffcf4 c3cec5 405448 17251f 192c24 426557 f0a59b"], "nanten": ["Nanten & Mochi", "fff8e9 453935 655f58 ddd9cf f7eee4 fff8e9 f1d7d2 b75a48", "362728 fff8e9 f1d7d2 594044 2a2021 312526 684346 f4aea1"], "akari": ["Akari & Kane", "fffae9 49352b 655f58 ddd9cf f8f0dc fffae9 efc46e cf9540", "322922 fffae9 e5d0b1 594836 25221b 2a251e 60412e efc46e"], "hatsu": ["Hatsuhinode", "fcfdfe 2e3541 655f58 ddd9cf eff2f3 fcfdfe f4b18e 586b85", "242c39 fcfdfe ccd4df 48536a 1b2230 202937 495a74 f4b18e"], "kado": ["Kadomatsu & Yuzu", "fffbed 414632 655f58 ddd9cf f3f0df fffbed dfe6cd 829669", "292e22 fffbed dce6c9 484d38 20241b 242a1f 46563d e9b544"], "joya": ["Joya & Hoshi", "f9f5e8 102a28 526970 dbdfd8 e4eae4 f2f0e9 d9dfda 904846", "1b3935 f9f5e8 d3dfda 526970 102a28 15322f 31524d f2c472"]},
-    paper:['Paper','fffdf8 42352f 776259 eadfd5 f6eee6 fbf6ef f1e2d6 9b5146','29232a f7ede3 ccbcb9 50434b 201b22 251f26 42333a f2bcae'],
+    paper:['Warm Paper','fdfcfa 2b2420 746b63 e5ddd3 f6f3ee f6f3ee ece4dc 8e5a4a','29232a f7ede3 ccbcb9 50434b 201b22 251f26 42333a f2bcae'],
     pine:['Christmas','fffdf6 34423c 5d6d64 dfe7da eaf1e6 f4f7ed d8e8db 8b4c48','21302e f8f1e4 bccfc5 445651 192725 1c2c29 354a40 f2b9a9'],
     midnight:['New Year','fffbf9 443b54 70667c e4deec f2ebf7 faf4f8 eee0f2 805776','2b283d f9f0e8 cfc1d9 4c455d 211e31 262236 433b59 ebc795'],
     tokyo:['Tokyo Night','fffcff 3b4059 676881 e0deed eceaf8 f5f3fc e0def2 68558d','27293e f5f1fc c4c2de 474762 1e2033 232539 3c405c c0bbf9'],

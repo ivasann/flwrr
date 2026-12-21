@@ -81,7 +81,7 @@ const Bundles=(()=>{
     const $=q=>dialog.querySelector(q);
     dialog.innerHTML=`
       <div class="offer-top">
-        <div class="offer-brand"><svg viewBox="0 0 48 74" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M24 72Q20 42 29 21M23 60Q16 51 5 49Q13 59 23 60ZM24 49Q31 37 43 33Q39 45 24 49ZM23 53Q24 35 10 28Q10 41 23 53ZM24 62Q27 53 38 50Q35 58 24 62ZM20 34L11 19"/><g transform="translate(29 16)"><circle r="3"/>${Array.from({length:8},(_,i)=>'<ellipse cy="-8" rx="3.4" ry="5.8" transform="rotate('+i*45+')"/>').join('')}</g><path d="M11 20Q3 21 3 10L7 12L8 7L11 11L14 8Q18 17 11 20Z"/></svg><div>flwr.<small lang="te">దినచర్య</small></div></div>
+        <div class="offer-brand"></div>
         <button class="offer-close" aria-label="Close pricing">×</button>
       </div>
       <div class="offer-intro"><h2 id="plans-heading">Stop renting your thoughts.</h2><p>One simple payment. Yours forever.</p></div>
@@ -116,6 +116,7 @@ const Bundles=(()=>{
       (navigator.onLine?'Payments are not open yet.':'Reconnect to see your price.'):
       (Cloud.user?'Secure checkout with Polar':'Sign in with Google to purchase')+' · Taxes may apply';
     function open(){
+      $('.offer-brand').innerHTML=document.getElementById('brand-reset').innerHTML;
       if(!dialog.open)dialog.showModal();
       dialog.scrollTop=0;
       if(location.protocol.startsWith('http')&&!location.hash)history.replaceState(null,'','#pricing');
