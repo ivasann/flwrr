@@ -1,6 +1,138 @@
 import { verifySession } from "./auth.js";
 import { json } from "./json.js";
 
+// Fixed launch prices in Polar minor units. US$12 converted once using the
+// 2026-12-21 ExchangeRate-API snapshot (https://www.exchangerate-api.com).
+// India has a separate price. No IPs or visitor data go to a rates service.
+const offers=new Map();
+for(const [countries,currency,amount,scale] of [
+  ["AE","aed",4407,100],
+  ["AL","all",100387,100],
+  ["AM","amd",429969,100],
+  ["AO","aoa",1107106,100],
+  ["AR","ars",1947532,100],
+  ["AU CC CX HM KI NF NR TV","aud",1856,100],
+  ["AW","awg",2148,100],
+  ["AZ","azn",2043,100],
+  ["BA","bam",2197,100],
+  ["BB","bbd",2400,100],
+  ["BD","bdt",150015,100],
+  ["BI","bif",36145,1],
+  ["BM","bmd",1200,100],
+  ["BN","bnd",1562,100],
+  ["BO","bob",14179,100],
+  ["BR","brl",6812,100],
+  ["BS","bsd",1200,100],
+  ["BW","bwp",17328,100],
+  ["BZ","bzd",2400,100],
+  ["CA","cad",1730,100],
+  ["CD","cdf",2765255,100],
+  ["CH LI","chf",1042,100],
+  ["CL","clp",12178,1],
+  ["CN","cny",8050,100],
+  ["CO","cop",4150706,100],
+  ["CR","crc",531533,100],
+  ["CV","cve",123859,100],
+  ["CZ","czk",27522,100],
+  ["DJ","djf",2133,1],
+  ["DK FO GL","dkk",8388,100],
+  ["DO","dop",73756,100],
+  ["DZ","dzd",168356,100],
+  ["EG","egp",64909,100],
+  ["ET","etb",194270,100],
+  ["AD AT AX BE BG BL CY DE EA EE ES EU FI FR GF GP GR HR IC IE IT LT LU LV MC ME MF MQ MT NL PM PT RE SI SK SM TF VA XK YT","eur",1123,100],
+  ["FJ","fjd",2821,100],
+  ["FK","fkp",939,100],
+  ["GB GG GS IM JE TA","gbp",939,100],
+  ["GE","gel",3107,100],
+  ["GI","gip",939,100],
+  ["GM","gmd",89761,100],
+  ["GN","gnf",106528,1],
+  ["GT","gtq",9201,100],
+  ["GY","gyd",251635,100],
+  ["HK","hkd",9402,100],
+  ["HN","hnl",32310,100],
+  ["HT","htg",157469,100],
+  ["HU","huf",410928,100],
+  ["ID","idr",22110658,100],
+  ["IL PS","ils",3982,100],
+  ["IN","inr",29900,100],
+  ["JM","jmd",190874,100],
+  ["JP","jpy",1940,1],
+  ["KE","kes",156453,100],
+  ["KG","kgs",104973,100],
+  ["KH","khr",4896169,100],
+  ["KM","kmf",5526,1],
+  ["KR","krw",16107,1],
+  ["KY","kyd",1000,100],
+  ["KZ","kzt",557174,100],
+  ["LA","lak",27006649,100],
+  ["LK","lkr",399590,100],
+  ["LR","lrd",194557,100],
+  ["EH MA","mad",12421,100],
+  ["MD","mdl",22426,100],
+  ["MG","mga",55521,1],
+  ["MK","mkd",68918,100],
+  ["MN","mnt",4347722,100],
+  ["MO","mop",9684,100],
+  ["MU","mur",56592,100],
+  ["MV","mvr",18538,100],
+  ["MW","mwk",2082695,100],
+  ["MX","mxn",24116,100],
+  ["MY","myr",5023,100],
+  ["MZ","mzn",76592,100],
+  ["NG","ngn",1661111,100],
+  ["NI","nio",44225,100],
+  ["BV NO SJ","nok",11982,100],
+  ["NP","npr",177792,100],
+  ["CK NU NZ PN TK","nzd",2240,100],
+  ["PA","pab",1200,100],
+  ["PE","pen",4173,100],
+  ["PG","pgk",5479,100],
+  ["PH","php",76984,100],
+  ["PK","pkr",332040,100],
+  ["PL","pln",4981,100],
+  ["PY","pyg",75077,1],
+  ["QA","qar",4368,100],
+  ["RO","ron",5996,100],
+  ["RS","rsd",132071,100],
+  ["RW","rwf",17750,1],
+  ["SA","sar",4500,100],
+  ["SB","sbd",9872,100],
+  ["SC","scr",17535,100],
+  ["SE","sek",12642,100],
+  ["SG","sgd",1563,100],
+  ["AC SH","shp",939,100],
+  ["SO","sos",685508,100],
+  ["SR","srd",45051,100],
+  ["SZ","szl",21294,100],
+  ["TH","thb",41087,100],
+  ["TJ","tjs",11130,100],
+  ["TO","top",2921,100],
+  ["TR","try",61662,100],
+  ["TT","ttd",8157,100],
+  ["TW","twd",39735,100],
+  ["TZ","tzs",3313969,100],
+  ["UA","uah",54369,100],
+  ["UY","uyu",50151,100],
+  ["UZ","uzs",14788847,100],
+  ["VN","vnd",312682,1],
+  ["VU","vuv",1485,1],
+  ["WS","wst",3402,100],
+  ["CF CG CM GA GQ TD","xaf",7368,1],
+  ["AG AI DM GD KN LC MS VC","xcd",3240,100],
+  ["CW SX","xcg",2148,100],
+  ["BF BJ CI GW ML NE SN TG","xof",7368,1],
+  ["NC PF WF","xpf",1340,1],
+  ["YE","yer",284285,100],
+  ["LS NA ZA","zar",21295,100],
+  ["ZM","zmw",26474,100],
+ ])for(const country of countries.split(" "))offers.set(country,{currency,amount,scale});
+
+export function regionalPrice(request){
+  return offers.get(request.cf?.country) || {currency:"usd",amount:1200,scale:100};
+}
+
 const MAX_WEBHOOK_BYTES = 256 * 1024;
 const MAX_TIMESTAMP_SKEW_SEC = 300;
 const utf8 = new TextEncoder();
@@ -164,7 +296,14 @@ export async function handleBilling(request, env, polarFetch = fetch) {
       if (!user) return json({ error: "unauthenticated" }, 401);
       if (request.headers.get("X-Flwr-Account") !== user.id) return json({ error: "session_changed" }, 403);
       const apiBase = env.POLAR_API_BASE || "https://api.polar.sh";
+      const quote=regionalPrice(request);
+      const {currency,amount}=quote;
+      const shown=request.headers.get("X-Flwr-Price");
+      if ((url.origin==="https://flwr.space"||shown!==null)&&shown!==currency+":"+amount)
+        return json({error:"price_changed"},409);
       const payload = {
+        currency,allow_discount_codes:false,
+        prices:{[env.POLAR_PRODUCT_ID]:[{amount_type:"fixed",price_currency:currency,price_amount:amount}]},
         products: [env.POLAR_PRODUCT_ID],
         external_customer_id: user.id,
         customer_email: user.email,
@@ -186,6 +325,8 @@ export async function handleBilling(request, env, polarFetch = fetch) {
       if (!res.ok) return json({ error: "checkout_unavailable" }, 502);
       const checkout = await res.json();
       if (typeof checkout?.url !== "string") return json({ error: "checkout_unavailable" }, 502);
+      if(url.origin==="https://flwr.space"&&(checkout.currency!==currency||checkout.amount!==amount))
+        return json({error:"price_mismatch"},502);
       const parsed = new URL(checkout.url);
       if (parsed.protocol !== "https:" || parsed.username || parsed.password || !["polar.sh", "buy.polar.sh", "checkout.polar.sh"].includes(parsed.host)) return json({ error: "checkout_unavailable" }, 502);
       return json({ url: parsed.href });

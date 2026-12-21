@@ -347,3 +347,29 @@ test('two vault clients preserve offline edits, failed local apply, deletions an
  assert.equal((await call(a,'/api/journal-vault',{headers})).status,401);
  assert.doesNotMatch(DB.sqlite.prepare('SELECT envelope FROM journal_vaults').get().envelope,/secret|original|private test phrase/);
 });
+
+test("Production checkout binds the displayed price to Cloudflare country and Polar amount", async () => {
+  const DB = createFullD1();
+  const {cookie} = await seedSession(DB,"buyer","buyer@example.com");
+  const origin = "https://flwr.space";
+  const env = {DB,POLAR_ACCESS_TOKEN:"test",POLAR_PRODUCT_ID:"lifetime"};
+  for (const [country,currency,amount] of [["IN","inr",29900],["KR","krw",16107],["US","usd",1200],[undefined,"usd",1200]]) {
+    let sent;
+    const run = (shown, billed) => {
+      const req = new Request(origin+"/api/billing/checkout",{method:"POST",headers:{
+        cookie,origin,"X-Flwr-Account":"buyer","X-Flwr-Price":shown,"CF-IPCountry":"IN"
+      }});
+      req.cf = {country};
+      return handleBilling(req,env,async (_,opts)=>{
+        sent = JSON.parse(opts.body);
+        return Response.json({url:"https://polar.sh/checkout/test",currency,amount:billed});
+      });
+    };
+    const quote = currency+":"+amount;
+    assert.equal((await run("usd:1",amount)).status,409);
+    assert.equal(sent,undefined);
+    assert.equal((await run(quote,amount+1)).ok,false);
+    assert.equal((await run(quote,amount)).status,200);
+    assert.deepEqual(sent.prices.lifetime,[{amount_type:"fixed",price_currency:currency,price_amount:amount}]);
+  }
+});

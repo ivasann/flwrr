@@ -17,8 +17,9 @@ const Cloud=(()=>{
    if(user&&features.billing)try{premium=(await api('/api/billing/entitlement')).premium===true}catch{}
  }
  async function checkout(){
-   if(!user){location.assign('/auth/google');return}
-   const target=new URL((await api('/api/billing/checkout','POST')).url);
+   if(!user){sessionStorage.setItem('flwr-return-pricing','yes');location.assign('/auth/google');return}
+   const {currency,amount}=features.price;
+   const target=new URL((await api('/api/billing/checkout','POST',undefined,{'X-Flwr-Price':currency+':'+amount})).url);
    if(target.protocol!=='https:'||!['polar.sh','buy.polar.sh','checkout.polar.sh'].includes(target.hostname))throw Error('Invalid checkout address');
    location.assign(target.href);
  }
@@ -87,7 +88,7 @@ const Cloud=(()=>{
    if(active()&&applied!==false)baseline=synced;
    return 'Synced '+merged.filter(e=>e.deleted!==true).length+' entries. '+conflicts+' alternate versions preserved.';
  }
- return {ready,checkout,sync,api,forget:()=>baseline.clear(),get identityKnown(){return identityKnown},get user(){return user},get google(){return !!features.google},get billing(){return !!features.billing&&!!features.google},get premium(){return premium}};
+ return {ready,checkout,sync,api,forget:()=>baseline.clear(),get identityKnown(){return identityKnown},get user(){return user},get google(){return !!features.google},get price(){return features.price},get billing(){return !!features.billing&&!!features.google},get premium(){return premium}};
 })();
 function activeAccount(){return Cloud.user}
 function watchAccount(lock){

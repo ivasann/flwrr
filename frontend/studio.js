@@ -111,7 +111,7 @@ const Studio=(()=>{
       $('.theme-grid').append(button);
     }
     meadow=mountMeadow(document.getElementById('meadow'));
-    let checkout='';
+
     function applyBundle(preset){
       if(!entitled)return;
       for(const {values,keys,storage} of groups){
@@ -124,7 +124,14 @@ const Studio=(()=>{
       palette();
     }
     stationery=Stationery.install(options);
-    entitled=true;
+    entitled=Cloud.premium;
+    if(!entitled){
+      options.disabled=true;
+      const upgrade=document.createElement('button');
+      upgrade.type='button';upgrade.textContent='View Premium themes →';
+      upgrade.onclick=()=>document.getElementById('pricing-btn').click();
+      options.before(upgrade);
+    }
     bundles=Bundles.install({settings,options,isPreview,colors,pulse,active:()=>true,currentTheme:()=>theme,applyBundle});
     document.dispatchEvent(new Event('flwr:premium'));
     palette();

@@ -1,7 +1,7 @@
 /* Only cache the public UI and reader code. No journal, PDF, auth, API, or
    arbitrary query-string response is written to Cache Storage. */
 "use strict";
-const CACHE = "flwr-shell-cloud-v25";
+const CACHE = "flwr-shell-cloud-v26";
 const BASE = new URL(self.registration.scope);
 const SHELL = [
   "./", "accounts.js", "fonts/PlayfairDisplay_400Regular.ttf", "icons/hatsu.svg", "icons/akari.svg", "icons/joya-tile.svg", "icons/flower.svg", "icons/mushroom.svg", "icons/akari-tile.svg", "icons/monogram.svg", "icons/yuki-tile.svg", "icons/nanten.svg", "icons/joya.svg", "icons/kado.svg", "icons/hatsu-tile.svg", "icons/initial.svg", "icons/kado-tile.svg", "icons/yuki.svg", "icons/nanten-tile.svg", "scenes.js", "bundles.js", "stationery.js", "md.js", "folder.js", "studio.js", "YAML.js", "meadow.js", "vault.js", "local.js", "config.js", "PDFLib.js", "manifest.webmanifest", "base.css", "fonts.css", "journal.css", "welcome.css",
@@ -11,7 +11,7 @@ const SHELL = [
   "fonts/dm-sans.woff2", "fonts/dm-mono.woff2"
 ].map(file => new URL(file, BASE).href);
 const scenes = [
-  "scenes/desk.jpg","scenes/page.jpg",
+  "scenes/pricing.webp","scenes/desk.jpg","scenes/page.jpg",
   "scenes/home-day.webp", "scenes/home-night.webp", "scenes/dock-day.webp", "scenes/dock-night.webp", "scenes/window-day.webp", "scenes/window-night.webp"
 ].map(file => new URL(file,BASE).href);
 const optional = new URL("pdfjs-6.5.438/",BASE).href;

@@ -590,7 +590,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="font-serif text-xl font-medium text-flwr-ink">Settings &amp; backup</h3>
-          <p class="text-xs text-flwr-muted mt-0.5">Saved in this browser. Export a backup before clearing site data.</p>
+          <p class="text-xs text-flwr-muted mt-0.5">Back up your journal before clearing browser data.</p>
         </div>
         <button id="close-settings-btn" aria-label="Close settings" class="p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/5">
           ✕
@@ -598,28 +598,12 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
       </div>
 
       <div class="space-y-3 mt-5">
-        <section class="desk">
-          <h4>Privacy on this device</h4>
-          <p>PDFs and annotations remain unencrypted on this device. Previous downloads and Markdown exports remain readable.</p>
-          <div id="setup-key">
-            <p>Keep your passphrase safe. It cannot be reset.</p>
-            <input type="password" id="new-key" placeholder="New passphrase" aria-label="New passphrase" autocomplete="new-password">
-            <button id="encrypt">Encrypt and lock</button><button hidden id="cancel-encryption">Cancel</button>
-            <p role="status" id="migration"></p>
-          </div>
-          <div id="locked-tools" hidden><label>Lock after <input type="number" id="minutes" min="1" max="240"> minutes</label><button id="lock-now">Lock now</button></div>
-        </section>
-        <label class="desk" style="display:block">Import Markdown<input id="import-md" type="file" accept=".md,.markdown"></label>
         <section class="desk" id="cloud-panel" hidden>
           <h4>Encrypted cloud sync</h4><p id="cloud-user"></p>
-          <p>Enter your cloud passphrase and choose Sync now to enable automatic sync in this tab until you close the journal or reload. Guest writing and PDFs stay local. Use the same passphrase on every device. It cannot be recovered.</p>
+          <p>Use the same passphrase on each device. Sync now unlocks auto-sync until you close or reload. Passphrases cannot be reset. Guest entries and PDFs stay local.</p>
           <input id="cloud-pass" aria-label="Cloud passphrase" type="password" autocomplete="off" placeholder="Cloud passphrase">
           <button id="cloud-sync">Sync now</button><p role="status" id="cloud-result"></p>
         </section>
-        <section class="desk"><input type="password" aria-label="Existing folder passphrase" placeholder="Other folder passphrase" id="folder-pass"><button id="folder">Sync to folder</button><button id="disconnect" hidden>Disconnect</button>
-          <p id="folder-status" role="status">Encrypted profiles only. Use a dedicated local folder per journal. Entries only. Deletions stay local and may return.</p></section>
-        <details class="desk" id="history-panel"><summary>Earlier drafts of this entry</summary><div id="drafts"></div></details>
-        <p id="quota" class="desk">Browser storage estimate unavailable</p>
         <!-- Export JSON -->
         <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
           <div>
@@ -631,6 +615,32 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </button>
         </div>
 
+        <details class="desk"><summary>Restore a backup</summary>
+        <label class="desk"><input type="checkbox" id="merge-restore" checked> Merge backup · keep both conflicting entries and add PDFs as copies</label>
+        <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[13.5px] font-medium text-flwr-ink">Restore from backup</p>
+            <p class="text-[11.5px] text-flwr-muted">Use a FLWR backup. Turning merge off replaces current data.</p>
+          </div>
+          <label class="px-3.5 py-2 rounded-xl border border-flwr-forest/30 hover:bg-flwr-sageCard/50 text-flwr-ink text-xs font-medium shrink-0 cursor-pointer transition">
+            Import JSON
+            <input id="import-json-input" type="file" accept=".json,application/json" class="sr-only" />
+          </label>
+        </div>
+
+        </details>
+        <details class="desk"><summary>Device encryption</summary>
+          <p>Protect local entries with a passphrase. PDFs, annotations and Markdown exports stay readable.</p>
+          <div id="setup-key">
+            <p>Keep your passphrase safe. It cannot be reset.</p>
+            <input type="password" id="new-key" placeholder="New passphrase" aria-label="New passphrase" autocomplete="new-password">
+            <button id="encrypt">Encrypt and lock</button><button hidden id="cancel-encryption">Cancel</button>
+            <p role="status" id="migration"></p>
+          </div>
+          <div id="locked-tools" hidden><label>Lock after <input type="number" id="minutes" min="1" max="240"> minutes</label><button id="lock-now">Lock now</button></div>
+        </details>
+        <details class="desk" id="history-panel"><summary>Earlier drafts of this entry</summary><div id="drafts"></div></details>
+        <details class="desk"><summary>More data tools</summary>
         <!-- Export All Markdown -->
         <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
           <div>
@@ -642,18 +652,10 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           </button>
         </div>
 
-        <label class="desk"><input type="checkbox" id="merge-restore" checked> Merge backup · keep both conflicting entries and add PDFs as copies</label>
-        <div class="p-3.5 rounded-xl bg-flwr-list border border-flwr-listBorder flex items-center justify-between gap-3">
-          <div>
-            <p class="text-[13.5px] font-medium text-flwr-ink">Restore from backup</p>
-            <p class="text-[11.5px] text-flwr-muted">Restore journal and library from a full backup, or import an older journal-only backup.</p>
-          </div>
-          <label class="px-3.5 py-2 rounded-xl border border-flwr-forest/30 hover:bg-flwr-sageCard/50 text-flwr-ink text-xs font-medium shrink-0 cursor-pointer transition">
-            Import JSON
-            <input id="import-json-input" type="file" accept=".json,application/json" class="sr-only" />
-          </label>
-        </div>
-
+        <label class="desk" style="display:block">Import Markdown<input id="import-md" type="file" accept=".md,.markdown"></label>
+        <section class="desk"><input type="password" aria-label="Existing folder passphrase" placeholder="Other folder passphrase" id="folder-pass"><button id="folder">Sync to folder</button><button id="disconnect" hidden>Disconnect</button>
+          <p id="folder-status" role="status">Encrypted profiles only. Use a dedicated local folder per journal. Entries only. Deletions stay local and may return.</p></section>
+        <p id="quota" class="desk">Browser storage estimate unavailable</p>
         <!-- Reset to Sample Entries -->
         <div class="pt-3 border-t border-flwr-divider flex items-center justify-between">
           <span class="text-xs text-flwr-muted">Add the four sample entries to this journal?</span>
@@ -661,6 +663,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
             Add samples
           </button>
         </div>
+        </details>
       </div>
 
       <!-- Inline notification toast inside modal -->

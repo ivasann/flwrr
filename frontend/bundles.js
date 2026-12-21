@@ -47,7 +47,7 @@ const Bundles=(()=>{
         return p.theme===currentTheme()&&fields.every(k=>Number(controls[k].value)===p[k]);
       });
     }
-    let chosen='akari';
+
     const group=document.createElement('div');
     group.className='bundle-bank';
     group.innerHTML='<div class="bundle-label">Writing bundles <small></small></div><div class="bundle-tiles">'+tiles()+'</div><p></p>';
@@ -80,135 +80,45 @@ const Bundles=(()=>{
     document.body.append(dialog);
     const $=q=>dialog.querySelector(q);
     dialog.innerHTML=`
-      <div class="plan-top"><span>flwr. <i> / </i> Pricing</span><button class="plans-close" aria-label="Close pricing">×</button></div>
-      <div class="plan-body">
-        <section class="plan-gallery">
-          <h2 id="plans-heading">Your little <em>world.</em></h2>
-          <p>Twelve writing bundles. One lifetime plan.</p>
-          <div class="collections"><button data-set="winter">Winter</button><button data-set="classic">Originals</button><a href="./winter.png" target="_blank" rel="noopener">Palette sheet →</a></div>
-          <div class="bundle-tiles" role="radiogroup" aria-label="Explore writing bundles">${tiles()}</div>
-          <div class="bundle-review">
-            <div class="bundle-sample">
-              <div class="sample-bar">
-                <span>SUNDAY · 20 DEC<i class="sample-ink" aria-hidden="true"></i></span>
-                <button type="button" class="sample-toggle"></button>
-              </div>
-              <div class="sample-line">
-                <input aria-label="Try typing in this bundle" placeholder="The little things I love…" maxlength="120" autocomplete="off" spellcheck="false">
-                <span class="sample-pal" aria-hidden="true"></span>
-              </div>
-            <button class="try-live">Try in my journal →</button></div>
-            <div aria-live="polite"><h3></h3><p></p></div>
-            <details><summary>Explore bundle details</summary><dl></dl></details>
-          </div>
+      <div class="offer-top">
+        <div class="offer-brand"><svg viewBox="0 0 48 74" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M24 72Q20 42 29 21M23 60Q16 51 5 49Q13 59 23 60ZM24 49Q31 37 43 33Q39 45 24 49ZM23 53Q24 35 10 28Q10 41 23 53ZM24 62Q27 53 38 50Q35 58 24 62ZM20 34L11 19"/><g transform="translate(29 16)"><circle r="3"/>${Array.from({length:8},(_,i)=>'<ellipse cy="-8" rx="3.4" ry="5.8" transform="rotate('+i*45+')"/>').join('')}</g><path d="M11 20Q3 21 3 10L7 12L8 7L11 11L14 8Q18 17 11 20Z"/></svg><div>flwr.<small lang="te">దినచర్య</small></div></div>
+        <button class="offer-close" aria-label="Close pricing">×</button>
+      </div>
+      <div class="offer-intro"><h2 id="plans-heading">Stop renting your thoughts.</h2><p>One simple payment. Yours forever.</p></div>
+      <div class="offer-grid">
+        <section class="offer-tier">
+          <h3>Free forever</h3><strong data-free>$0</strong>
+          <p>Everything you need to write.</p>
+          <ul><li>Unlimited entries on this device</li><li>Classic light and dark themes</li><li>PDF notes and offline backups</li><li>Optional encrypted journal sync</li></ul>
+          <button class="offer-action" data-start>Start writing free</button>
         </section>
-        <section class="plan-cards" aria-label="Plans">
-          <div class="plan-free"><h3>Free forever <span>$0 USD</span></h3>
-            <p>Unlimited writing, offline access, PDF notes and backups.</p>
-            <button class="use-free">Start free — upgrade only if you want the extras →</button>
-          </div>
-          <div class="plan-paid">
-            <div class="lake"><div class="pal-float" aria-hidden="true"></div></div><h3>Premium <span>$9 USD</span></h3>
-            <p>Planned lifetime price for all twelve bundles.</p>
-            <ul><li>Twelve themes, yours to mix and match</li><li>Custom paper, motion and typing</li><li>Animated pixel garden and desk pals</li></ul>
-            <small class="plan-value">One payment of $9. No subscription. Yours forever.</small>
-            <button class="plan-try">Try this bundle free →</button><small class="plan-note">Checkout preview · No charge</small><small class="plan-note privacy-note">No account required to start. Your journal stays on this device.</small>
-          </div>
+        <section class="offer-tier offer-premium">
+          <span class="offer-tag">Lifetime access</span>
+          <div class="offer-art" role="img" aria-label="Writing by lamplight beside a moonlit lake"></div>
+          <h3>Own flwr.</h3><div class="offer-amount"><strong data-price></strong> <span>once</span></div>
+          <ul><li>All 12 writing themes</li><li>Animated pixel garden and desk pals</li><li>Custom paper, motion and typing sounds</li><li>One payment, no subscriptions</li></ul>
+          <button class="offer-action" data-buy></button><small role="status" class="offer-status"></small>
         </section>
-      </div>`;
-    const sample=$('.bundle-sample'),line=$('.sample-line input'),mode=$('.sample-toggle');
-    const trace=$('.sample-ink'),motion=matchMedia('(prefers-reduced-motion: reduce)');
-    let night=false,stroke;
-    function cancelStroke(){stroke?.cancel();stroke=null}
-    function play(){
-      if(stroke?.playState==='running')return;
-      const preset=presets[chosen];
-      stroke=pulse(trace,preset.typing,preset.speed);
+      </div>
+      <p class="offer-foot"><svg width="15" height="17" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="8" width="14" height="10" rx="2"/><path d="M5 8V5a4 4 0 0 1 8 0v3"/></svg> Your journal stays on this device unless you enable sync.</p>`;
+    const quote=Cloud.price;
+    function money(value){
+      const currency=quote.currency.toUpperCase();
+      return new Intl.NumberFormat(currency==='USD'?'en-US':currency==='INR'?'en-IN':navigator.language,
+        {style:'currency',currency,minimumFractionDigits:0,maximumFractionDigits:2}).format(value/quote.scale);
     }
-    function paintSample(){
-      const p=presets[chosen];
-      const [paper,ink,muted,rule,nav,,,accent]=colors(p.theme,night);
-      for(const [key,tone] of Object.entries({paper,ink,muted,rule,nav,poppy:accent})){
-        sample.style.setProperty('--'+key,tone);
-      }
-      mode.innerHTML=(night?
-        '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>Light':
-        '<svg viewBox="0 0 24 24"><path d="M20.6 14.1A9.2 9.2 0 0 1 9.9 3.4a8.9 8.9 0 1 0 10.7 10.7Z"/></svg>Dark');
-      mode.setAttribute('aria-label',night?'Preview light palette':'Preview dark palette');
-      sample.dataset.mode=night?'dark':'light';
-      $('.sample-pal').innerHTML=Stationery.drawing(Stationery.defaultPal(p.theme));
-      $('.pal-float').innerHTML=$('.sample-pal').innerHTML;cancelStroke();
-      if(dialog.open)play();
-    }
-    mode.onclick=()=>{night=!night;paintSample()};
-    line.addEventListener('input',e=>{if(!e.isComposing&&e.inputType==='insertText')play()});
-    line.addEventListener('compositionstart',cancelStroke);
-    motion.addEventListener('change',cancelStroke);
-    dialog.addEventListener('close',()=>{cancelStroke();line.value=''});
-    function showBundle(key){
-      const seasonal=!!winter[key];
-      for(const b of dialog.querySelectorAll('[data-bundle]'))b.hidden=!!winter[b.dataset.bundle]!==seasonal;
-      for(const b of dialog.querySelectorAll('[data-set]'))b.setAttribute('aria-pressed',String((b.dataset.set==='winter')===seasonal));
-      if(key==='joya')night=true;
-      else if(chosen==='joya')night=document.documentElement.classList.contains('fm-night');
-      $('.plan-top>span').innerHTML=seasonal?winterBrand(key):'flwr. / Pricing';
-
-      chosen=key;
-      paintSample();
-      const p=presets[key];
-      for(const button of cards){
-        const checked=button.dataset.bundle===key;
-        button.setAttribute('aria-checked',String(checked));
-        button.setAttribute('aria-label',presets[button.dataset.bundle].name+(checked?', Selected':''));
-        button.tabIndex=checked?0:-1;
-      }
-      $('.bundle-review h3').textContent=p.name;
-      $('.bundle-review p').textContent=winter[key]?.[2]||summary(p);
-      const list=$('dl');
-      list.replaceChildren();
-      for(const k of fields){
-        const term=document.createElement('dt'),desc=document.createElement('dd');
-        term.textContent=label(k);desc.textContent=value(p,k);
-        list.append(term,desc);
-      }
-    }
-    const cards=[...dialog.querySelectorAll('[data-bundle]')];
-    for(const button of cards){
-      button.setAttribute('role','radio');
-      button.removeAttribute('aria-pressed');
-      button.onclick=()=>showBundle(button.dataset.bundle);
-    }
-    $('.bundle-tiles').onkeydown=e=>{
-      const visible=cards.filter(b=>!b.hidden),i=visible.indexOf(e.target);
-      const next={ArrowLeft:i-1,ArrowUp:i-1,ArrowRight:i+1,ArrowDown:i+1,Home:0,End:visible.length-1}[e.key];
-      if(i<0||next===undefined)return;
-      e.preventDefault();
-      const target=visible[(next+visible.length)%visible.length];
-      target.click();target.focus();
-    };
-    const body=$('.plan-body');
-    function updateFade(){
-      body.classList.toggle('more-below',body.scrollHeight-body.clientHeight-body.scrollTop>2);
-    }
-    body.addEventListener('scroll',updateFade,{passive:true});
-    const resize=new ResizeObserver(updateFade);
-    for(const el of [body,...body.children])resize.observe(el);
-    function outside(e){
-      const r=dialog.getBoundingClientRect();
-      return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
-    }
-    let backdrop=false;
-    dialog.onpointerdown=e=>{backdrop=outside(e)};
-    dialog.onclick=e=>{if(backdrop&&outside(e))dialog.close();backdrop=false};
-    $('[data-set=winter]').onclick=()=>showBundle('yuki');
-    $('[data-set=classic]').onclick=()=>showBundle('apple');
+    const price=quote?money(quote.amount):'—',cta=$('[data-buy]'),note=$('.offer-status');
+    $('[data-free]').textContent=quote?money(0):'0';
+    $('[data-price]').textContent=price;
+    cta.disabled=!Cloud.premium&&(!Cloud.billing||!quote);
+    cta.textContent=Cloud.premium?'Premium unlocked':cta.disabled?'Checkout unavailable':'Unlock Lifetime — '+price+'  →';
+    note.textContent=Cloud.premium?'Your purchase is linked to this account.':cta.disabled?
+      (navigator.onLine?'Payments are not open yet.':'Reconnect to see your price.'):
+      (Cloud.user?'Secure checkout with Polar':'Sign in with Google to purchase')+' · Taxes may apply';
     function open(){
-      night=document.documentElement.classList.contains('fm-night');
-      showBundle(chosen);
-      dialog.showModal();
+      if(!dialog.open)dialog.showModal();
+      dialog.scrollTop=0;
       if(location.protocol.startsWith('http')&&!location.hash)history.replaceState(null,'','#pricing');
-      body.scrollTop=0;updateFade();
-      play();
     }
     dialog.addEventListener('close',()=>{
       if(location.hash==='#pricing')history.replaceState(null,'',location.pathname+location.search);
@@ -232,26 +142,22 @@ const Bundles=(()=>{
       if(document.querySelector('#fx-auth[open]'))document.getElementById('fx-enter').click();
       else if(!document.getElementById('settings-modal').classList.contains('hidden'))document.getElementById('close-settings-btn').click();
     };
-    $('.use-free').onclick=exit;
-    $('.plans-close').onclick=()=>dialog.close();
-
-    $('.plan-try').onclick=$('.try-live').onclick=()=>{use(chosen);exit()};
-    if(Cloud.billing){
-      const cta=$('.plan-try'),note=$('.plan-note');
-      $('.plan-paid p').textContent='All twelve bundles. One lifetime purchase.';
-      if(Cloud.premium){
-        cta.textContent='Apply this bundle';note.textContent='Premium unlocked';
-      }else{
-        $('.try-live').hidden=true;
-        cta.textContent=Cloud.user?'Unlock all twelve · $9':'Sign in with Google to unlock · $9';
-        note.textContent=Cloud.user?'Secure checkout with Polar':'Sign in first to link your purchase.';
-        cta.onclick=async()=>{
-          cta.disabled=true;
-          try{await Cloud.checkout()}catch{note.textContent='Checkout unavailable. Please try again later.';cta.disabled=false}
-        };
+    $('[data-start]').onclick=exit;
+    $('.offer-close').onclick=()=>dialog.close();
+    cta.onclick=async()=>{
+      if(Cloud.premium){exit();return}
+      cta.disabled=true;
+      try{await Cloud.checkout()}catch(e){
+        note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':'Checkout unavailable. Please try again later.';
+        cta.disabled=false;
       }
-    }
-    dialog.addEventListener('cancel',()=>cancelStroke());
+    };
+    try{
+      if(Cloud.user&&sessionStorage.getItem('flwr-return-pricing')){
+        sessionStorage.removeItem('flwr-return-pricing');
+        queueMicrotask(open);
+      }
+    }catch{}
     window.addEventListener('hashchange',()=>{if(location.hash==='#pricing'&&!dialog.open)open()});
     return {refresh};
   }
