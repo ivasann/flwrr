@@ -1153,10 +1153,8 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       let persistenceAsked=false;
       async function protectStorage(){
         if(persistenceAsked)return; persistenceAsked=true;
-        try{if(await navigator.storage?.persist?.())return}catch{}
-        const warning=document.createElement("button");warning.textContent="Data may be evicted — export a backup";
-        warning.style="display:block;background:#ffeac5;color:#492f1e;padding:5px;font-size:12px;width:100%";
-        warning.onclick=()=>el.settingsBtn.click();el.saveStatusText.closest("header").after(warning);
+        // Persistence is best-effort. Actual write failures still use markSaveError.
+        try{await navigator.storage?.persist?.()}catch{}
       }
       function recordCount(count){
         try{localStorage.setItem('flwr:guestEntryCount'+Desk.suffix,String(count))}catch{}
