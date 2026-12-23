@@ -1,14 +1,20 @@
 {
-  "name": "flwr. — Journal",
-  "short_name": "flwr.",
+  "name": "flwr — a space for notes",
+  "short_name": "flwr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F9F8F4",
-  "theme_color": "#E7E6E1",
+  "background_color": "#FFFFFF",
+  "theme_color": "#111315",
   "icons": [
     {
-      "src": "icons/flwr-tab.svg?v=cloud34",
+      "src": "brand/icon-squircle.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "brand/icon-squircle-light.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

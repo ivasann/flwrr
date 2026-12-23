@@ -1,0 +1,18 @@
+/* flwr. — Brand & UI Tokens supplied with the FLWR brand pack.
+   Kept as a reference stylesheet; the live journal theme remains unchanged. */
+:root {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, monospace;
+  --bg-outer: #E5E7E9;
+  --bg-rail: linear-gradient(180deg, #E7EFEE 0%, #EFF3F2 48%, #F4F5F5 100%);
+  --bg-canvas: #FFFFFF;
+  --border-subtle: #ECEEEF;
+  --ink-primary: #111315;
+  --ink-secondary: #5C6166;
+  --ink-muted: #9A9FA5;
+  --tint-lavender: #E6DCFA;
+  --tint-blue: #DDF1FC;
+  --tint-periwinkle: #C8D1FC;
+  --tint-peach: #FDECCF;
+  --tint-mint: #C9F2DB;
+}
