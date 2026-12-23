@@ -56,9 +56,9 @@ function createMockDB() {
                   granted_at: new Date().toISOString(),
                   expires_at: null
                 });
-              } else if (sql.includes("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND payment_reference = ?")) {
+              } else if (sql.includes("UPDATE entitlements SET status = 'revoked'")) {
                 for (const row of entitlements.values()) {
-                  if (row.payment_reference === args[0]) row.status = "revoked";
+                  if (row.payment_reference === args[0] && (!sql.includes("source = 'polar'") || row.source === "polar")) row.status = "revoked";
                 }
               } else if (sql.includes("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND user_id = ?")) {
                 const row = entitlements.get(args[0]);
@@ -385,4 +385,106 @@ test("Dodo grant never replaces an already active premium entitlement from anoth
   assert.equal((await postDodoWebhook(db, "dodo_evt_preserve", event)).status, 200);
   assert.equal(db.entitlements.get("user_abc").source, "polar");
   assert.equal(db.entitlements.get("user_abc").payment_reference, "old_polar_order");
+});
+
+function createCheckoutMockDB() {
+  const user = {
+    id: "user_abc", email: "user@example.com", display_name: "FLWR Test",
+    expires_at: Math.floor(Date.now() / 1000) + 7 * 86400,
+    created_at: Math.floor(Date.now() / 1000)
+  };
+  const orders = [];
+  return {
+    orders,
+    prepare(sql) {
+      return { bind(...args) {
+        return {
+          async first() {
+            if (sql.includes("FROM sessions JOIN users")) return { ...user };
+            if (sql.includes("FROM entitlements WHERE user_id = ?")) return null;
+            return null;
+          },
+          async run() {
+            if (sql.includes("INSERT INTO dodo_payments")) orders.push({ provider: "dodo", args });
+            if (sql.includes("INSERT INTO razorpay_orders")) orders.push({ provider: "razorpay", args });
+            return { success: true, meta: { changes: 1 } };
+          }
+        };
+      }};
+    }
+  };
+}
+
+async function checkoutRequest(country, price) {
+  const token = "a".repeat(64);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+  const request = new Request("https://flwr.space/api/billing/checkout", {
+    method: "POST",
+    headers: {
+      Origin: "https://flwr.space",
+      Cookie: "__Host-flwr_session=" + token,
+      "X-Flwr-Account": "user_abc",
+      "X-Flwr-Price": price
+    }
+  });
+  Object.defineProperty(request, "cf", { value: { country } });
+  return request;
+}
+
+test("Razorpay test-mode checkout creates a ₹299 INR order and remains separately gated", async () => {
+  const db = createCheckoutMockDB();
+  let sent;
+  const response = await handleBilling(
+    await checkoutRequest("IN", "inr:29900"),
+    { DB: db, RAZORPAY_PAYMENTS_ENABLED: "true", RAZORPAY_KEY_ID: "rzp_test_key", RAZORPAY_KEY_SECRET: "test_secret", RAZORPAY_WEBHOOK_SECRET: "test_webhook" },
+    async (url, options) => {
+      assert.equal(url, "https://api.razorpay.com/v1/orders");
+      sent = JSON.parse(options.body);
+      return new Response(JSON.stringify({ id: "order_test_flwr", amount: 29900, currency: "INR", status: "created" }), { status: 200 });
+    }
+  );
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.provider, "razorpay");
+  assert.equal(result.amount, 29900);
+  assert.equal(result.currency, "INR");
+  assert.equal(sent.amount, 29900);
+  assert.equal(db.orders[0].provider, "razorpay");
+
+  const disabled = await handleBilling(
+    await checkoutRequest("IN", "inr:29900"),
+    { DB: db, RAZORPAY_KEY_ID: "rzp_test_key", RAZORPAY_KEY_SECRET: "test_secret", RAZORPAY_WEBHOOK_SECRET: "test_webhook" },
+    async () => { throw new Error("disabled checkout must not call provider"); }
+  );
+  assert.equal(disabled.status, 503);
+});
+
+test("Dodo test-mode checkout creates a product-cart session without pinning Adaptive Currency", async () => {
+  const db = createCheckoutMockDB();
+  let target, payload;
+  const response = await handleBilling(
+    await checkoutRequest("US", "usd:1200"),
+    {
+      DB: db, DODO_PAYMENTS_API_KEY: "dodo_test_mock", DODO_PRODUCT_ID: PRODUCT_ID,
+      DODO_PAYMENTS_WEBHOOK_KEY: SECRET, DODO_PAYMENTS_ENABLED: "true"
+    },
+    async (url, options) => {
+      target = url;
+      payload = JSON.parse(options.body);
+      assert.equal(options.headers.Authorization, "Bearer dodo_test_mock");
+      return new Response(JSON.stringify({
+        session_id: "cks_test_flwr",
+        checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr"
+      }), { status: 200 });
+    }
+  );
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.provider, "dodo");
+  assert.equal(target, "https://test.dodopayments.com/checkouts");
+  assert.deepEqual(payload.product_cart, [{ product_id: PRODUCT_ID, quantity: 1 }]);
+  assert.equal(payload.metadata.flwr_user_id, "user_abc");
+  assert.equal(payload.billing_currency, undefined);
+  assert.equal(db.orders[0].provider, "dodo");
 });
