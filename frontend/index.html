@@ -299,6 +299,124 @@ body{font-family:'DM Mono',ui-monospace,monospace}
 .fm-night #fm-panel-button:hover {background:#1E1E1E!important}
 .fm-night #fm-panel-rail button:hover {background:#1E1E1E!important}
 
+
+/* Fix 1: flatten all dark editor surfaces into one matte sheet. */
+.fm-night #editor-pane > header,
+.fm-night #editor-pane > #leaf-writing-bar,
+.fm-night #editor-pane > .flex-1,
+.fm-night #editor-pane > footer {
+  background-color:#171717!important;
+  box-shadow:none!important;
+}
+.fm-night #editor-pane > header {border-bottom:0!important}
+.fm-night #editor-pane > #leaf-writing-bar {
+  border-bottom:0!important;
+  color:#D0D0D0!important;
+}
+.fm-night #editor-pane > .flex-1 > div {
+  background-color:transparent!important;
+  box-shadow:none!important;
+  border-bottom:0!important;
+}
+.fm-night #editor-pane > footer > div {
+  background-color:transparent!important;
+  border-top-color:transparent!important;
+  box-shadow:none!important;
+}
+.fm-night #editor-pane > #leaf-writing-bar select {
+  background:#222222!important;
+  color:#D0D0D0!important;
+  border-color:#2E2E2E!important;
+}
+.fm-night #editor-pane > [role="toolbar"] {
+  background:#171717!important;
+  border-bottom:0!important;
+  box-shadow:none!important;
+}
+
+/* Fix 2: cycle note cards by entry wrapper, excluding pinned/section labels. */
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+1 of .fx-wrap) > .fm-card {
+  background:#E6DCFA!important;background-image:none!important;color:#352C4F!important;
+}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+1 of .fx-wrap) > .fm-card h3 {color:#352C4F!important}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+1 of .fx-wrap) > .fm-card > div:nth-child(2),
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+1 of .fx-wrap) > .fm-card p {color:#6F658B!important}
+
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+2 of .fx-wrap) > .fm-card {
+  background:#DDF1FC!important;background-image:none!important;color:#254152!important;
+}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+2 of .fx-wrap) > .fm-card h3 {color:#254152!important}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+2 of .fx-wrap) > .fm-card > div:nth-child(2),
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+2 of .fx-wrap) > .fm-card p {color:#5C7D91!important}
+
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+3 of .fx-wrap) > .fm-card {
+  background:#C8D1FC!important;background-image:none!important;color:#283157!important;
+}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+3 of .fx-wrap) > .fm-card h3 {color:#283157!important}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+3 of .fx-wrap) > .fm-card > div:nth-child(2),
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+3 of .fx-wrap) > .fm-card p {color:#59648F!important}
+
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+4 of .fx-wrap) > .fm-card {
+  background:#FDECCF!important;background-image:none!important;color:#544024!important;
+}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+4 of .fx-wrap) > .fm-card h3 {color:#544024!important}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+4 of .fx-wrap) > .fm-card > div:nth-child(2),
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+4 of .fx-wrap) > .fm-card p {color:#8A7452!important}
+
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+5 of .fx-wrap) > .fm-card {
+  background:#C9F2DB!important;background-image:none!important;color:#214732!important;
+}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+5 of .fx-wrap) > .fm-card h3 {color:#214732!important}
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+5 of .fx-wrap) > .fm-card > div:nth-child(2),
+:root:not(.fm-night) #entries-list > .fx-wrap:nth-child(5n+5 of .fx-wrap) > .fm-card p {color:#4F7B62!important}
+
+.fm-night #entries-list > .fx-wrap:nth-child(5n+1 of .fx-wrap) > .fm-card {
+  background:#252036!important;background-image:none!important;color:#E4DCFA!important;
+}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+1 of .fx-wrap) > .fm-card h3 {color:#E4DCFA!important}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+1 of .fx-wrap) > .fm-card > div:nth-child(2),
+.fm-night #entries-list > .fx-wrap:nth-child(5n+1 of .fx-wrap) > .fm-card p {color:#ABA0CC!important}
+
+.fm-night #entries-list > .fx-wrap:nth-child(5n+2 of .fx-wrap) > .fm-card {
+  background:#1A2B36!important;background-image:none!important;color:#CBEAFF!important;
+}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+2 of .fx-wrap) > .fm-card h3 {color:#CBEAFF!important}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+2 of .fx-wrap) > .fm-card > div:nth-child(2),
+.fm-night #entries-list > .fx-wrap:nth-child(5n+2 of .fx-wrap) > .fm-card p {color:#87B3CC!important}
+
+.fm-night #entries-list > .fx-wrap:nth-child(5n+3 of .fx-wrap) > .fm-card {
+  background:#1E233A!important;background-image:none!important;color:#D2DAFF!important;
+}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+3 of .fx-wrap) > .fm-card h3 {color:#D2DAFF!important}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+3 of .fx-wrap) > .fm-card > div:nth-child(2),
+.fm-night #entries-list > .fx-wrap:nth-child(5n+3 of .fx-wrap) > .fm-card p {color:#929ED1!important}
+
+.fm-night #entries-list > .fx-wrap:nth-child(5n+4 of .fx-wrap) > .fm-card {
+  background:#33291B!important;background-image:none!important;color:#FCE6BE!important;
+}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+4 of .fx-wrap) > .fm-card h3 {color:#FCE6BE!important}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+4 of .fx-wrap) > .fm-card > div:nth-child(2),
+.fm-night #entries-list > .fx-wrap:nth-child(5n+4 of .fx-wrap) > .fm-card p {color:#C4A97B!important}
+
+.fm-night #entries-list > .fx-wrap:nth-child(5n+5 of .fx-wrap) > .fm-card {
+  background:#182E23!important;background-image:none!important;color:#C7F2DA!important;
+}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+5 of .fx-wrap) > .fm-card h3 {color:#C7F2DA!important}
+.fm-night #entries-list > .fx-wrap:nth-child(5n+5 of .fx-wrap) > .fm-card > div:nth-child(2),
+.fm-night #entries-list > .fx-wrap:nth-child(5n+5 of .fx-wrap) > .fm-card p {color:#7DB898!important}
+
+/* Keep the pastel fill; distinguish only the selected card with its outline. */
+:root:not(.fm-night) #entries-list > .fx-wrap > .fm-card[data-selected="true"],
+:root:not(.fm-night) #entries-list .entry-card.active {
+  border:1.5px solid #111315!important;
+  box-shadow:none!important;
+}
+.fm-night #entries-list > .fx-wrap > .fm-card[data-selected="true"],
+.fm-night #entries-list .entry-card.active {
+  border:1.5px solid #F2F2F2!important;
+  box-shadow:none!important;
+}
+
 </style>
 <style id="fx-entry-css">
 :root{--fx-paper:#FFFFFF;--fx-ink:#111315;--fx-line:#ECEEEF;--fx-list:#F3F4F5;--fx-accent:#111315;--fx-muted:#7F868C;--fx-nav:#E7EFEE}

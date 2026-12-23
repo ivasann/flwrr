@@ -16,7 +16,7 @@
 }
 :root.fm-night {
   --outer:#0A0A0A; --paper:#171717; --ink:#F2F2F2; --muted:#8A8A8A; --rule:#262626;
-  --nav:#101010; --list:#141414; --picked:#222222; --poppy:#F2F2F2; --hover:#1E1E1E; --toolbar:#1B1B1B; --toolbar-border:#262626;
+  --nav:#101010; --list:#141414; --picked:#222222; --poppy:#F2F2F2; --hover:#1E1E1E; --toolbar:#171717; --toolbar-border:#262626;
   --sidebar-rail:linear-gradient(180deg,#101010 0%,#111111 48%,#131313 100%);
   --inactive-nav:#D0D0D0; --muted-icon:#949494; --section:#6E6E6E; --metadata:#8A8A8A; --timestamp:#8A8A8A;
   --filter-bg:#222222; --filter-ink:#A3A3A3; --shortcut-bg:#222222; --shortcut-ink:#9E9E9E;
