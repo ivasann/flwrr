@@ -229,3 +229,26 @@ test("GET /api/billing/entitlement fails closed when unauthenticated", async () 
   }), { DB: db });
   assert.equal(r.status, 401);
 });
+
+test("Dodo Standard Webhooks signature is verified over the original body and timestamp", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const body = JSON.stringify({ type: "payment.succeeded", data: { payment_id: "pay_test_123" } });
+  const sig = await sign("dodo_evt_1", String(now), body);
+  const headers = new Headers({
+    "webhook-id": "dodo_evt_1",
+    "webhook-timestamp": String(now),
+    "webhook-signature": sig
+  });
+  assert.equal(await verifyDodoWebhookSignature(body, headers, SECRET, now), true);
+  assert.equal(await verifyDodoWebhookSignature(body + " ", headers, SECRET, now), false);
+  assert.equal(await verifyDodoWebhookSignature(body, headers, SECRET, now - 600), false);
+});
+
+test("Dodo webhook fails closed when its dedicated signing secret is absent", async () => {
+  const r = await handleBilling(new Request("https://flwr.space/api/billing/webhooks/dodo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type: "payment.succeeded", data: {} })
+  }), { DB: createMockDB(), DODO_PAYMENTS_API_KEY: "dodo_test_fake", DODO_PRODUCT_ID: PRODUCT_ID });
+  assert.equal(r.status, 503);
+});
