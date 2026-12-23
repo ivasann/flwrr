@@ -58,7 +58,7 @@ const Cloud=(()=>{
      });
    }
    const target=new URL(checkout.url);
-   if(target.protocol!=='https:'||!['polar.sh','buy.polar.sh','checkout.polar.sh','checkout.dodopayments.com','test.checkout.dodopayments.com'].includes(target.hostname))throw Error('Invalid checkout address');
+   if(target.protocol!=='https:'||!['checkout.dodopayments.com','test.checkout.dodopayments.com'].includes(target.hostname))throw Error('Invalid checkout address');
    location.assign(target.href);
  }
  let baseline=new Map();
