@@ -238,136 +238,12 @@ const {handleBilling,regionalPrice}=(()=>{
 
 
 
-// Fixed launch prices in Polar minor units. US$12 converted once using the
-// 2026-12-21 ExchangeRate-API snapshot (https://www.exchangerate-api.com).
-// India has a separate price. No IPs or visitor data go to a rates service.
-const offers=new Map();
-for(const [countries,currency,amount,scale] of [
-  ["AE","aed",4407,100],
-  ["AL","all",100387,100],
-  ["AM","amd",429969,100],
-  ["AO","aoa",1107106,100],
-  ["AR","ars",1947532,100],
-  ["AU CC CX HM KI NF NR TV","aud",1856,100],
-  ["AW","awg",2148,100],
-  ["AZ","azn",2043,100],
-  ["BA","bam",2197,100],
-  ["BB","bbd",2400,100],
-  ["BD","bdt",150015,100],
-  ["BI","bif",36145,1],
-  ["BM","bmd",1200,100],
-  ["BN","bnd",1562,100],
-  ["BO","bob",14179,100],
-  ["BR","brl",6812,100],
-  ["BS","bsd",1200,100],
-  ["BW","bwp",17328,100],
-  ["BZ","bzd",2400,100],
-  ["CA","cad",1730,100],
-  ["CD","cdf",2765255,100],
-  ["CH LI","chf",1042,100],
-  ["CL","clp",12178,1],
-  ["CN","cny",8050,100],
-  ["CO","cop",4150706,100],
-  ["CR","crc",531533,100],
-  ["CV","cve",123859,100],
-  ["CZ","czk",27522,100],
-  ["DJ","djf",2133,1],
-  ["DK FO GL","dkk",8388,100],
-  ["DO","dop",73756,100],
-  ["DZ","dzd",168356,100],
-  ["EG","egp",64909,100],
-  ["ET","etb",194270,100],
-  ["AD AT AX BE BG BL CY DE EA EE ES EU FI FR GF GP GR HR IC IE IT LT LU LV MC ME MF MQ MT NL PM PT RE SI SK SM TF VA XK YT","eur",1123,100],
-  ["FJ","fjd",2821,100],
-  ["FK","fkp",939,100],
-  ["GB GG GS IM JE TA","gbp",939,100],
-  ["GE","gel",3107,100],
-  ["GI","gip",939,100],
-  ["GM","gmd",89761,100],
-  ["GN","gnf",106528,1],
-  ["GT","gtq",9201,100],
-  ["GY","gyd",251635,100],
-  ["HK","hkd",9402,100],
-  ["HN","hnl",32310,100],
-  ["HT","htg",157469,100],
-  ["HU","huf",410928,100],
-  ["ID","idr",22110658,100],
-  ["IL PS","ils",3982,100],
-  ["IN","inr",29900,100],
-  ["JM","jmd",190874,100],
-  ["JP","jpy",1940,1],
-  ["KE","kes",156453,100],
-  ["KG","kgs",104973,100],
-  ["KH","khr",4896169,100],
-  ["KM","kmf",5526,1],
-  ["KR","krw",16107,1],
-  ["KY","kyd",1000,100],
-  ["KZ","kzt",557174,100],
-  ["LA","lak",27006649,100],
-  ["LK","lkr",399590,100],
-  ["LR","lrd",194557,100],
-  ["EH MA","mad",12421,100],
-  ["MD","mdl",22426,100],
-  ["MG","mga",55521,1],
-  ["MK","mkd",68918,100],
-  ["MN","mnt",4347722,100],
-  ["MO","mop",9684,100],
-  ["MU","mur",56592,100],
-  ["MV","mvr",18538,100],
-  ["MW","mwk",2082695,100],
-  ["MX","mxn",24116,100],
-  ["MY","myr",5023,100],
-  ["MZ","mzn",76592,100],
-  ["NG","ngn",1661111,100],
-  ["NI","nio",44225,100],
-  ["BV NO SJ","nok",11982,100],
-  ["NP","npr",177792,100],
-  ["CK NU NZ PN TK","nzd",2240,100],
-  ["PA","pab",1200,100],
-  ["PE","pen",4173,100],
-  ["PG","pgk",5479,100],
-  ["PH","php",76984,100],
-  ["PK","pkr",332040,100],
-  ["PL","pln",4981,100],
-  ["PY","pyg",75077,1],
-  ["QA","qar",4368,100],
-  ["RO","ron",5996,100],
-  ["RS","rsd",132071,100],
-  ["RW","rwf",17750,1],
-  ["SA","sar",4500,100],
-  ["SB","sbd",9872,100],
-  ["SC","scr",17535,100],
-  ["SE","sek",12642,100],
-  ["SG","sgd",1563,100],
-  ["AC SH","shp",939,100],
-  ["SO","sos",685508,100],
-  ["SR","srd",45051,100],
-  ["SZ","szl",21294,100],
-  ["TH","thb",41087,100],
-  ["TJ","tjs",11130,100],
-  ["TO","top",2921,100],
-  ["TR","try",61662,100],
-  ["TT","ttd",8157,100],
-  ["TW","twd",39735,100],
-  ["TZ","tzs",3313969,100],
-  ["UA","uah",54369,100],
-  ["UY","uyu",50151,100],
-  ["UZ","uzs",14788847,100],
-  ["VN","vnd",312682,1],
-  ["VU","vuv",1485,1],
-  ["WS","wst",3402,100],
-  ["CF CG CM GA GQ TD","xaf",7368,1],
-  ["AG AI DM GD KN LC MS VC","xcd",3240,100],
-  ["CW SX","xcg",2148,100],
-  ["BF BJ CI GW ML NE SN TG","xof",7368,1],
-  ["NC PF WF","xpf",1340,1],
-  ["YE","yer",284285,100],
-  ["LS NA ZA","zar",21295,100],
-  ["ZM","zmw",26474,100],
- ])for(const country of countries.split(" "))offers.set(country,{currency,amount,scale});
-
-function regionalPrice(request){
-  return offers.get(request.cf?.country) || {currency:"usd",amount:1200,scale:100};
+// FLWR lifetime pricing: Razorpay is fixed at INR 299 for India.
+// International product price is USD 12; Dodo Adaptive Currency converts at checkout.
+function regionalPrice(request) {
+  return request.cf?.country === "IN"
+    ? { currency: "inr", amount: 29900, scale: 100 }
+    : { currency: "usd", amount: 1200, scale: 100 };
 }
 
 const MAX_WEBHOOK_BYTES = 256 * 1024;
@@ -394,7 +270,7 @@ function constantTimeEqual(a, b) {
   return diff === 0;
 }
 
-// Polar webhook secrets created on/after 2026-09-08 use Standard Webhooks:
+// Dodo and current Polar webhooks use Standard Webhooks:
 // `whsec_<base64>` where the HMAC key is the base64-decoded bytes.
 // Legacy secrets (pre-2026-09-08) used the raw UTF-8 bytes of the full string.
 function decodeWebhookSecret(secret, legacyRaw = false) {
@@ -465,6 +341,36 @@ async function verifyRazorpayWebhookSignature(rawBody, signature, secret) {
   if (typeof rawBody !== "string" || typeof signature !== "string" || typeof secret !== "string" || !secret) return false;
   if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
   return constantTimeHexEqual(await razorpayHmac(secret, rawBody), signature.toLowerCase());
+}
+
+
+function dodoMode(env) {
+  const key = typeof env.DODO_PAYMENTS_API_KEY === "string" ? env.DODO_PAYMENTS_API_KEY.trim() : "";
+  if (key.startsWith("dodo_test_")) return "test_mode";
+  if (key.startsWith("dodo_live_")) return "live_mode";
+  return ["test_mode", "live_mode"].includes(env.DODO_PAYMENTS_ENVIRONMENT)
+    ? env.DODO_PAYMENTS_ENVIRONMENT : null;
+}
+
+function dodoBaseUrl(env) {
+  const mode = dodoMode(env);
+  return mode === "test_mode" ? "https://test.dodopayments.com"
+    : mode === "live_mode" ? "https://live.dodopayments.com" : null;
+}
+
+function dodoReady(env) {
+  return Boolean(
+    env.DODO_PAYMENTS_ENABLED === "true" &&
+    env.DB &&
+    env.DODO_PAYMENTS_API_KEY &&
+    env.DODO_PRODUCT_ID &&
+    env.DODO_PAYMENTS_WEBHOOK_KEY &&
+    dodoBaseUrl(env)
+  );
+}
+
+async function verifyDodoWebhookSignature(rawBody, headers, secret, nowSec = Math.floor(Date.now() / 1000)) {
+  return (await verifyPolarSignature(rawBody, headers, secret, nowSec)).ok;
 }
 
 function razorpayAuthorization(env) {
@@ -605,7 +511,7 @@ async function handleBilling(request, env, polarFetch = (url, options) => global
       await env.DB.batch([
         env.DB.prepare("INSERT INTO webhook_events (event_id, provider, event_type, payload_sha256, processed_at) VALUES (?, 'razorpay', 'payment.verified', ?, ?)").bind(eventKey, digest, now),
         env.DB.prepare("UPDATE razorpay_orders SET status = 'paid', payment_id = ?, updated_at = ? WHERE order_id = ? AND user_id = ? AND status = 'created'").bind(paymentId, now, order.order_id, user.id),
-        env.DB.prepare("INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'razorpay', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'razorpay', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL").bind(crypto.randomUUID(), user.id, paymentId)
+        env.DB.prepare("INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'razorpay', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'razorpay', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL WHERE entitlements.status != 'active' OR (entitlements.expires_at IS NOT NULL AND entitlements.expires_at <= CURRENT_TIMESTAMP)").bind(crypto.randomUUID(), user.id, paymentId)
       ]);
       return json({ ok: true, premium: true });
     } catch {
@@ -666,7 +572,7 @@ async function handleBilling(request, env, polarFetch = (url, options) => global
         statements.push(env.DB.prepare("INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'razorpay', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'razorpay', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL").bind(crypto.randomUUID(), order.user_id, paymentEntity.id));
       } else if (action === "revoke" && order) {
         statements.push(env.DB.prepare("UPDATE razorpay_orders SET status = 'refunded', updated_at = ? WHERE order_id = ?").bind(now, order.order_id));
-        statements.push(env.DB.prepare("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND payment_reference = ?").bind(refundEntity.payment_id));
+        statements.push(env.DB.prepare("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND source = 'razorpay' AND payment_reference = ?").bind(refundEntity.payment_id));
       }
       await env.DB.batch(statements);
       return json({ ok: true, action });
@@ -683,7 +589,8 @@ async function handleBilling(request, env, polarFetch = (url, options) => global
     }
     if (request.headers.get("origin") !== url.origin) return json({ error: "forbidden" }, 403);
     const razorpayReady = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET && env.DB);
-    if ((!env.POLAR_ACCESS_TOKEN || !env.POLAR_PRODUCT_ID) && !razorpayReady) {
+    const dodoIsReady = dodoReady(env);
+    if ((request.cf?.country === "IN" && !razorpayReady) || (request.cf?.country !== "IN" && !dodoIsReady)) {
       return json({ error: "billing_unavailable" }, 503);
     }
     try {
@@ -720,45 +627,167 @@ async function handleBilling(request, env, polarFetch = (url, options) => global
         ).bind(created.id, user.id, amount, now, now).run();
         return json({ provider: "razorpay", keyId: env.RAZORPAY_KEY_ID, orderId: created.id, amount, currency: "INR", email: user.email, name: user.display_name || user.name || "" });
       }
-      if (!env.POLAR_ACCESS_TOKEN || !env.POLAR_PRODUCT_ID) return json({ error: "billing_unavailable" }, 503);
-      const apiBase = env.POLAR_API_BASE || "https://api.polar.sh";
-      // Polar requires the organization default even when charging a local price.
-      const prices = [{amount_type:"fixed",price_currency:currency,price_amount:amount}];
-      if (currency !== "usd") prices.push({amount_type:"fixed",price_currency:"usd",price_amount:1200});
+      if (!dodoIsReady || currency !== "usd" || amount !== 1200) return json({ error: "billing_unavailable" }, 503);
+      const already = await env.DB.prepare("SELECT status, expires_at FROM entitlements WHERE user_id = ? AND feature = 'premium'").bind(user.id).first();
+      if (already?.status === "active" && (!already.expires_at || Date.parse(already.expires_at) > Date.now())) {
+        return json({ error: "already_premium" }, 409);
+      }
+      const orderId = crypto.randomUUID();
+      const now = Math.floor(Date.now() / 1000);
+      await env.DB.prepare(
+        "INSERT INTO dodo_payments (order_id, user_id, product_id, amount, currency, status, created_at, updated_at) VALUES (?, ?, ?, 1200, 'USD', 'created', ?, ?)"
+      ).bind(orderId, user.id, env.DODO_PRODUCT_ID, now, now).run();
+
       const payload = {
-        currency,allow_discount_codes:false,
-        prices:{[env.POLAR_PRODUCT_ID]:prices},
-        products: [env.POLAR_PRODUCT_ID],
-        external_customer_id: user.id,
-        customer_email: user.email,
-        metadata: { flwr_user_id: user.id },
-        success_url: `${url.origin}/?billing=success&checkout_id={CHECKOUT_ID}`
+        product_cart: [{ product_id: env.DODO_PRODUCT_ID, quantity: 1 }],
+        customer: { email: user.email, name: user.display_name || user.name || "" },
+        return_url: `${url.origin}/?billing=success`,
+        metadata: { flwr_order_id: orderId, flwr_user_id: user.id, flwr_product_id: env.DODO_PRODUCT_ID }
+        // Intentionally omit billing_currency: Dodo Adaptive Currency selects local currency.
       };
+      const base = dodoBaseUrl(env);
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10000);
-      const res = await polarFetch(`${apiBase}/v1/checkouts/`, {
-        method: "POST",
-        redirect: "manual",
-        headers: {
-          Authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload),
-        signal: controller.signal
-      }).finally(() => clearTimeout(timer));
-      if (!res.ok) {
-        console.warn("Polar checkout rejected", res.status);
+      let response;
+      try {
+        response = await polarFetch(base + "/checkouts", {
+          method: "POST",
+          redirect: "error",
+          headers: { Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+      } finally { clearTimeout(timer); }
+      if (!response.ok) {
+        await env.DB.prepare("UPDATE dodo_payments SET status = 'failed', updated_at = ? WHERE order_id = ? AND status = 'created'").bind(Math.floor(Date.now() / 1000), orderId).run();
         return json({ error: "checkout_unavailable" }, 502);
       }
-      const checkout = await res.json();
-      if (typeof checkout?.url !== "string") return json({ error: "checkout_unavailable" }, 502);
-      if(url.origin==="https://flwr.space"&&(checkout.currency!==currency||checkout.amount!==amount))
-        return json({error:"price_mismatch"},502);
-      const parsed = new URL(checkout.url);
-      if (parsed.protocol !== "https:" || parsed.username || parsed.password || !["polar.sh", "buy.polar.sh", "checkout.polar.sh"].includes(parsed.host)) return json({ error: "checkout_unavailable" }, 502);
-      return json({ provider: "polar", url: parsed.href });
+      const checkout = await response.json();
+      if (typeof checkout?.session_id !== "string" || typeof checkout?.checkout_url !== "string") {
+        return json({ error: "checkout_unavailable" }, 502);
+      }
+      const parsed = new URL(checkout.checkout_url);
+      const allowedHosts = dodoMode(env) === "test_mode"
+        ? ["test.checkout.dodopayments.com"]
+        : ["checkout.dodopayments.com"];
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password || !allowedHosts.includes(parsed.hostname)) {
+        return json({ error: "checkout_unavailable" }, 502);
+      }
+      await env.DB.prepare("UPDATE dodo_payments SET checkout_session_id = ?, updated_at = ? WHERE order_id = ? AND status = 'created'")
+        .bind(checkout.session_id, Math.floor(Date.now() / 1000), orderId).run();
+      return json({ provider: "dodo", url: parsed.href });
     } catch {
       return json({ error: "checkout_unavailable" }, 503);
+    }
+  }
+
+  if (url.pathname === "/api/billing/webhooks/dodo") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    if (!env.DB || !env.DODO_PAYMENTS_API_KEY || !env.DODO_PRODUCT_ID || !env.DODO_PAYMENTS_WEBHOOK_KEY || !dodoBaseUrl(env)) {
+      return json({ error: "billing_unavailable" }, 503);
+    }
+    if (Number(request.headers.get("content-length")) > MAX_WEBHOOK_BYTES) return json({ error: "payload_too_large" }, 413);
+    let rawBody;
+    try { rawBody = await request.text(); } catch { return json({ error: "invalid_request" }, 400); }
+    if (utf8.encode(rawBody).byteLength > MAX_WEBHOOK_BYTES) return json({ error: "payload_too_large" }, 413);
+    const signature = await verifyPolarSignature(rawBody, request.headers, env.DODO_PAYMENTS_WEBHOOK_KEY);
+    if (!signature.ok) return json({ error: "invalid_signature" }, 403);
+    let event;
+    try { event = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
+
+    const eventType = String(event?.type || "unknown");
+    const data = event?.data || {};
+    if (!["payment.succeeded", "payment.failed", "payment.cancelled", "refund.succeeded"].includes(eventType)) {
+      return json({ ok: true, ignored: true });
+    }
+    const eventKey = "dodo:" + signature.eventId;
+    try {
+      const seen = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventKey).first();
+      if (seen) return json({ ok: true, duplicate: true });
+
+      let order = null, action = "ignored", paymentId = null;
+      if (eventType === "payment.succeeded") {
+        paymentId = typeof data.payment_id === "string" ? data.payment_id : null;
+        const metadata = data.metadata || {};
+        const orderId = typeof metadata.flwr_order_id === "string" ? metadata.flwr_order_id : null;
+        const userId = typeof metadata.flwr_user_id === "string" ? metadata.flwr_user_id : null;
+        const cart = Array.isArray(data.product_cart) ? data.product_cart : [];
+        const productMatches = cart.some(item => item?.product_id === env.DODO_PRODUCT_ID && item?.quantity === 1);
+        const amount = data.total_amount;
+        const currencyCode = typeof data.currency === "string" ? data.currency.toUpperCase() : "";
+        if (!paymentId || !orderId || !userId || !productMatches ||
+            data.status !== "succeeded" || !Number.isSafeInteger(amount) || amount <= 0 ||
+            !/^[A-Z]{3}$/.test(currencyCode)) {
+          return json({ error: "invalid_payment_event" }, 400);
+        }
+        order = await env.DB.prepare(
+          "SELECT order_id, user_id, product_id, checkout_session_id, status, payment_id FROM dodo_payments WHERE order_id = ? AND user_id = ? AND product_id = ?"
+        ).bind(orderId, userId, env.DODO_PRODUCT_ID).first();
+        if (!order) return json({ error: "order_not_found" }, 404);
+        if (order.status === "refunded") return json({ error: "order_refunded" }, 409);
+        if (order.payment_id && order.payment_id !== paymentId) return json({ error: "order_already_paid" }, 409);
+        if (data.checkout_session_id && order.checkout_session_id &&
+            data.checkout_session_id !== order.checkout_session_id) return json({ error: "checkout_session_mismatch" }, 409);
+        action = "grant";
+      } else if (eventType === "refund.succeeded") {
+        paymentId = typeof data.payment_id === "string" ? data.payment_id : null;
+        if (!paymentId || data.status !== "succeeded") return json({ error: "invalid_refund_event" }, 400);
+        if (data.is_partial !== false) return json({ ok: true, action: "partial_refund_ignored" });
+        order = await env.DB.prepare(
+          "SELECT order_id, user_id, product_id, status, payment_id FROM dodo_payments WHERE payment_id = ? AND product_id = ?"
+        ).bind(paymentId, env.DODO_PRODUCT_ID).first();
+        if (!order) return json({ error: "order_not_found" }, 404);
+        action = "revoke";
+      } else {
+        const metadata = data.metadata || {};
+        const orderId = typeof metadata.flwr_order_id === "string" ? metadata.flwr_order_id : null;
+        const userId = typeof metadata.flwr_user_id === "string" ? metadata.flwr_user_id : null;
+        if (orderId && userId) {
+          order = await env.DB.prepare(
+            "SELECT order_id, user_id, product_id, status, payment_id FROM dodo_payments WHERE order_id = ? AND user_id = ? AND product_id = ?"
+          ).bind(orderId, userId, env.DODO_PRODUCT_ID).first();
+          if (order && order.status === "created") action = eventType === "payment.failed" ? "failed" : "cancelled";
+        }
+      }
+
+      const now = Math.floor(Date.now() / 1000);
+      const digest = await sha256Hex(rawBody);
+      const statements = [
+        env.DB.prepare("INSERT INTO webhook_events (event_id, provider, event_type, payload_sha256, processed_at) VALUES (?, 'dodo', ?, ?, ?)")
+          .bind(eventKey, eventType, digest, now)
+      ];
+      if (action === "grant" && order) {
+        statements.push(env.DB.prepare(
+          "UPDATE dodo_payments SET status = 'paid', payment_id = ?, amount = ?, currency = ?, updated_at = ? WHERE order_id = ? AND user_id = ? AND status IN ('created','paid')"
+        ).bind(paymentId, data.total_amount, data.currency.toUpperCase(), now, order.order_id, order.user_id));
+        statements.push(env.DB.prepare(
+          `INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at)
+           VALUES (?, ?, 'premium', 'dodo', ?, 'active', CURRENT_TIMESTAMP, NULL)
+           ON CONFLICT(user_id, feature) DO UPDATE SET
+             source = 'dodo', payment_reference = excluded.payment_reference,
+             status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL
+           WHERE entitlements.status != 'active'
+              OR (entitlements.expires_at IS NOT NULL AND entitlements.expires_at <= CURRENT_TIMESTAMP)`
+        ).bind(crypto.randomUUID(), order.user_id, paymentId));
+      } else if (action === "revoke" && order) {
+        statements.push(env.DB.prepare("UPDATE dodo_payments SET status = 'refunded', updated_at = ? WHERE order_id = ? AND payment_id = ?")
+          .bind(now, order.order_id, paymentId));
+        statements.push(env.DB.prepare("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND source = 'dodo' AND payment_reference = ?")
+          .bind(paymentId));
+      } else if ((action === "failed" || action === "cancelled") && order) {
+        statements.push(env.DB.prepare("UPDATE dodo_payments SET status = ?, updated_at = ? WHERE order_id = ? AND status = 'created'")
+          .bind(action, now, order.order_id));
+      }
+      try {
+        await env.DB.batch(statements);
+      } catch (error) {
+        const duplicate = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventKey).first();
+        if (duplicate) return json({ ok: true, duplicate: true });
+        throw error;
+      }
+      return json({ ok: true, action });
+    } catch {
+      return json({ error: "unavailable" }, 503);
     }
   }
 
@@ -830,7 +859,9 @@ async function handleBilling(request, env, polarFetch = (url, options) => global
                    payment_reference = COALESCE(excluded.payment_reference, entitlements.payment_reference),
                    status = 'active',
                    granted_at = CURRENT_TIMESTAMP,
-                   expires_at = NULL`
+                   expires_at = NULL
+                 WHERE entitlements.status != 'active'
+                    OR (entitlements.expires_at IS NOT NULL AND entitlements.expires_at <= CURRENT_TIMESTAMP)`
               ).bind(crypto.randomUUID(), mapped.userId, mapped.paymentRef)
             );
           }
@@ -839,7 +870,7 @@ async function handleBilling(request, env, polarFetch = (url, options) => global
         if (mapped.paymentRef) {
           statements.push(
             env.DB.prepare(
-              "UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND payment_reference = ?"
+              "UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND source = 'polar' AND payment_reference = ?"
             ).bind(mapped.paymentRef)
           );
         } else if (mapped.userId) {
@@ -870,28 +901,31 @@ export default {
   const prod=origin==='https://flwr.space';
   env={...env,GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID?.trim(),GOOGLE_CLIENT_SECRET:env.GOOGLE_CLIENT_SECRET?.trim()};
   const google=!!(prod&&env.DB&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
-  for(const k of ['POLAR_PRODUCT_ID','POLAR_ORGANIZATION_ID','POLAR_BENEFIT_ID','POLAR_ACCESS_TOKEN','POLAR_WEBHOOK_SECRET','RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET'])
+  for(const k of ['POLAR_PRODUCT_ID','POLAR_ORGANIZATION_ID','POLAR_BENEFIT_ID','POLAR_ACCESS_TOKEN','POLAR_WEBHOOK_SECRET','RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET','DODO_PAYMENTS_API_KEY','DODO_PRODUCT_ID','DODO_PAYMENTS_WEBHOOK_KEY','DODO_PAYMENTS_ENVIRONMENT','DODO_PAYMENTS_ENABLED'])
     env[k]=env[k]?.trim();
-  const polarReady=!!(env.BILLING_ENABLED==='true'&&env.POLAR_ORGANIZATION_ID&&env.POLAR_PRODUCT_ID&&env.POLAR_BENEFIT_ID&&env.POLAR_ACCESS_TOKEN&&env.POLAR_WEBHOOK_SECRET);
   const razorpayReady=!!(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET&&env.RAZORPAY_WEBHOOK_SECRET&&env.DB);
+  const dodoMode=env.DODO_PAYMENTS_API_KEY?.startsWith('dodo_test_')?'test_mode':env.DODO_PAYMENTS_API_KEY?.startsWith('dodo_live_')?'live_mode':env.DODO_PAYMENTS_ENVIRONMENT;
+  const dodoReady=!!(env.DODO_PAYMENTS_ENABLED==='true'&&env.DODO_PAYMENTS_API_KEY&&env.DODO_PRODUCT_ID&&env.DODO_PAYMENTS_WEBHOOK_KEY&&env.DB&&['test_mode','live_mode'].includes(dodoMode));
   const price=regionalPrice(request);
-  const provider=request.cf?.country==='IN'&&price.currency==='inr'&&razorpayReady?'razorpay':polarReady?'polar':null;
+  const provider=request.cf?.country==='IN'&&price.currency==='inr'&&razorpayReady?'razorpay':request.cf?.country!=='IN'&&dodoReady?'dodo':null;
   const billing=!!(google&&provider);
-  if(path==='/api/features')return json({google,billing,razorpay:razorpayReady,polar:polarReady,provider,price});
+  if(path==='/api/features')return json({google,billing,razorpay:razorpayReady,dodo:dodoReady,polar:false,provider,price});
   if(path==='/health'||path==='/api/health'){
-   if(!prod)return json({service:'flwr-pages',status:'isolated',release:25});
+   if(!prod)return json({service:'flwr-pages',status:'isolated',release:26});
    try{
-    const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('users','oauth_attempts','sessions','account_deletions','journal_vaults','entitlements','webhook_events','razorpay_orders')").first();
-    if(r.n===8)return json({service:'flwr-pages',database:'connected',release:25});
+    const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('users','oauth_attempts','sessions','account_deletions','journal_vaults','entitlements','webhook_events','razorpay_orders','dodo_payments')").first();
+    if(r.n===9)return json({service:'flwr-pages',database:'connected',release:26});
    }catch{}
    return json({error:'database_unavailable'},503);
   }
   if(!google)return json({error:'unavailable'},503);
   if(path.startsWith('/auth/'))return handleAuth(request,{DB:env.DB,GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET:env.GOOGLE_CLIENT_SECRET,GOOGLE_REDIRECT_URI:origin+'/auth/google/callback'});
   if(path==='/api/journal-vault')return journalVault(request,env);
-  if(prod&&env.DB&&env.POLAR_PRODUCT_ID&&env.POLAR_WEBHOOK_SECRET&&path==='/api/billing/webhooks/polar')
-    return handleBilling(request,env);
   if(prod&&env.DB&&env.RAZORPAY_WEBHOOK_SECRET&&path==='/api/billing/webhooks/razorpay')
+    return handleBilling(request,env);
+  if(prod&&env.DB&&env.DODO_PAYMENTS_WEBHOOK_KEY&&path==='/api/billing/webhooks/dodo')
+    return handleBilling(request,env);
+  if(prod&&env.DB&&env.POLAR_PRODUCT_ID&&env.POLAR_WEBHOOK_SECRET&&path==='/api/billing/webhooks/polar')
     return handleBilling(request,env);
   if(billing&&path.startsWith('/api/billing/'))return handleBilling(request,env);
   return json({error:'not_found'},404);
