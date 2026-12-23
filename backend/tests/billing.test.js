@@ -325,7 +325,7 @@ async function postDodoWebhook(db, eventId, event, secret = SECRET) {
     body
   }), {
     DB: db, DODO_PAYMENTS_API_KEY: "dodo_test_example", DODO_PRODUCT_ID: PRODUCT_ID,
-    DODO_WEBHOOK_SECRET: secret, DODO_PAYMENTS_MODE: "test_mode"
+    DODO_PAYMENTS_WEBHOOK_KEY: secret, DODO_PAYMENTS_ENVIRONMENT: "test_mode"
   });
 }
 
