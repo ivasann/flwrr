@@ -85,3 +85,14 @@
 #entries-list[data-appearance="12"] .fm-card:after,#entries-list[data-appearance="13"] .fm-card:after {position:absolute;content:"";width:31px;height:33px;bottom:9px;right:11px;pointer-events:none;background:no-repeat center/contain}
 #entries-list[data-appearance="12"] .fm-card:after {transform:rotate(-10deg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Crect x='2' y='5' width='36' height='25' rx='3' fill='%23fff3df' stroke='%239d665d' stroke-width='1.5'/%3E%3Cpath d='M3 29 17 16M37 29 23 16M2 7 20 20 38 7' fill='none' stroke='%23b9847c' stroke-width='1.4'/%3E%3Cpath fill='%23cf6c6d' d='M20 16c-6-7-12 1 0 8 12-7 6-15 0-8'/%3E%3C/svg%3E")}
 #entries-list[data-appearance="13"] .fm-card:after {background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 50'%3E%3Cpath d='M10 48Q22 33 25 15M16 38Q13 22 5 23Q5 34 16 38M18 35Q34 34 36 25Q21 24 18 35' stroke='%236e9367' stroke-width='2' fill='%23a1b998'/%3E%3Cg fill='%23dc948e' stroke='%23ae6553' stroke-width='.8'%3E%3Cellipse cx='25' cy='8' rx='5' ry='7'/%3E%3Cellipse cx='31' cy='16' rx='7' ry='5'/%3E%3Cellipse cx='19' cy='16' rx='7' ry='5'/%3E%3Cellipse cx='25' cy='22' rx='5' ry='7'/%3E%3C/g%3E%3Ccircle cx='25' cy='15' r='4' fill='%23ffcf77'/%3E%3C/svg%3E")}
+
+/* Keep the existing New Entry style; neutralize only its light-mode colors. */
+:root:not(.fm-night) #app-shell #left-sidebar #new-entry-btn[data-style="0"] {
+  background:#111315!important;
+  color:#FFFFFF!important;
+  border-color:#111315!important;
+}
+:root:not(.fm-night) #app-shell #left-sidebar #new-entry-btn[data-style="0"]:hover {
+  background:#111315!important;
+  color:#FFFFFF!important;
+}

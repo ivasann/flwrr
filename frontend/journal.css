@@ -261,3 +261,34 @@ button:disabled {cursor:default}
 #entries-list[data-appearance="5"] .fm-card.fm-card p {color:var(--card-mint-subtitle)!important}
 #entries-list .fm-card :is(.status-badge,.badge,[data-status]) {background:var(--status-bg);color:var(--status-ink)}
 #entries-list .fm-card :is(.status-badge,.badge,[data-status]) :is(svg,[data-check]) {color:var(--status-check);fill:var(--status-check)}
+
+/* Final light-mode neutral color corrections. Dark mode remains governed by .fm-night. */
+:root:not(.fm-night) #entries-pane {
+  background:#FFFFFF!important;
+  border-left-color:#ECEEEF!important;
+  border-right-color:#ECEEEF!important;
+}
+:root:not(.fm-night) #left-sidebar nav button.active {
+  background:#FFFFFF!important;
+  color:#111315!important;
+}
+:root:not(.fm-night) #left-sidebar nav button.active svg {
+  color:#111315!important;
+}
+:root:not(.fm-night) #entries-list[data-appearance] .fm-card[data-selected="true"],
+:root:not(.fm-night) #entries-list .entry-card.active {
+  background:#F3F4F5!important;
+  border-color:#ECEEEF!important;
+}
+:root:not(.fm-night) #fm-seed:before {
+  background:#ECEEEF!important;
+}
+:root:not(.fm-night) #fm-seed i {
+  background:#111315!important;
+}
+:root:not(.fm-night) #editor-pane>footer>div {
+  border-color:#ECEEEF!important;
+}
+:root:not(.fm-night) #save-dot {
+  background-color:#111315!important;
+}
