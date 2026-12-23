@@ -546,10 +546,10 @@
 }
 #fx-auth .cover-logo .flwr-tagline-lockup { width:min(112px, 28vw); }
 #fx-auth .cover-footer .flwr-tagline-lockup { display:none; }
-#fx-auth .flwr-tagline-lockup img { display:block; width:100%; height:100%; object-fit:contain; }
-#fx-auth .flwr-tagline-light { display:none; }
-.fm-night #fx-auth .flwr-tagline-dark { display:none; }
-.fm-night #fx-auth .flwr-tagline-light { display:block; }
+#fx-auth .flwr-tagline-lockup img { display:none; width:100%; height:100%; object-fit:contain; }
+#fx-auth .flwr-tagline-lockup img.flwr-tagline-dark { display:block; }
+.fm-night #fx-auth .flwr-tagline-lockup img.flwr-tagline-dark { display:none; }
+.fm-night #fx-auth .flwr-tagline-lockup img.flwr-tagline-light { display:block; }
 #pricing .offer-brand img.flwr-tagline-lockup {
   display:block;
   flex:none;
