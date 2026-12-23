@@ -22,11 +22,11 @@
   --filter-bg:#222222; --filter-ink:#A3A3A3; --shortcut-bg:#222222; --shortcut-ink:#9E9E9E;
   --status-bg:#171717; --status-ink:#E8E8E8; --status-check:#2DC083; --primary-on:#121212;
   --quick-action-icon:#949494; --quick-action-one:#33291B; --quick-action-two:#1E233A; --quick-action-three:transparent;
-  --card-lavender-bg:#222222; --card-lavender-title:#F2F2F2; --card-lavender-subtitle:#8A8A8A;
-  --card-blue-bg:#222222; --card-blue-title:#F2F2F2; --card-blue-subtitle:#8A8A8A;
-  --card-periwinkle-bg:#222222; --card-periwinkle-title:#F2F2F2; --card-periwinkle-subtitle:#8A8A8A;
-  --card-peach-bg:#222222; --card-peach-title:#F2F2F2; --card-peach-subtitle:#8A8A8A;
-  --card-mint-bg:#222222; --card-mint-title:#F2F2F2; --card-mint-subtitle:#8A8A8A;
+  --card-lavender-bg:#252036; --card-lavender-title:#E4DCFA; --card-lavender-subtitle:#ABA0CC;
+  --card-blue-bg:#1A2B36; --card-blue-title:#CBEAFF; --card-blue-subtitle:#87B3CC;
+  --card-periwinkle-bg:#1E233A; --card-periwinkle-title:#D2DAFF; --card-periwinkle-subtitle:#929ED1;
+  --card-peach-bg:#33291B; --card-peach-title:#FCE6BE; --card-peach-subtitle:#C4A97B;
+  --card-mint-bg:#182E23; --card-mint-title:#C7F2DA; --card-mint-subtitle:#7DB898;
 }
 :root,:root.fm-night {
   --fm-bg:var(--paper); --fx-paper:var(--paper); --fm-ink:var(--ink); --fx-ink:var(--ink);
@@ -307,7 +307,7 @@ button:disabled {cursor:default}
   background:#101010!important;
 }
 .fm-night #left-sidebar nav button.active {
-  background:#222222!important;
+  background:#1A1A1A!important;
   color:#F2F2F2!important;
 }
 .fm-night #left-sidebar nav button.active svg {color:#F2F2F2!important}
@@ -340,9 +340,22 @@ button:disabled {cursor:default}
 .fm-night #pricing-btn .badge {background:#F2F2F2!important;color:#121212!important}
 
 /* Exact dark-mode colors for the two identified controls. */
-:root.fm-night #app-shell #left-sidebar #new-entry-btn,
+:root.fm-night #app-shell #left-sidebar #new-entry-btn {
+  background:#1B2421!important;
+  color:#DCEBE4!important;
+  border:1px solid #2B3B35!important;
+}
 :root.fm-night #app-shell #left-sidebar #new-entry-btn:hover {
-  background:#F2F2F2!important;
-  color:#101010!important;
-  border-color:#F2F2F2!important;
+  background:#222E2A!important;
+  color:#DCEBE4!important;
+  border:1px solid #2B3B35!important;
+}
+
+/* Dark-mode neutral styling for editor dropdowns and legacy profile selector. */
+:root.fm-night #editor-pane > #leaf-writing-bar select,
+:root.fm-night .profile-box select#profiles,
+:root.fm-night #gate-profiles {
+  background:#1C1C1C!important;
+  color:#D0D0D0!important;
+  border:1px solid #2A2A2A!important;
 }
