@@ -28,7 +28,7 @@
 #fx-heading {font:400 clamp(54px,7.75vw,129px)/1.01 var(--display); letter-spacing:-.064em; margin-left:-.045em}
 #fx-heading em {font:italic 380 1.11em/.75 "Crimson Pro",Georgia,serif; letter-spacing:-.055em; color:var(--poppy)}
 .start,#open-library {gap:10px; font-weight:550; min-height:54px; transition:color .2s, background-color .2s}
-.start {gap:22px; border-radius:40px; background:var(--type); color:var(--primary-on) padding:0 26px; justify-content:center}
+.start {gap:22px; border-radius:40px; background:var(--type); color:var(--primary-on); padding:0 26px; justify-content:center}
 .start:hover {background:var(--poppy);color:var(--primary-on)}
 .start svg {transition:transform .22s}
 .start:hover svg {transform:translateX(3px)}

@@ -1,7 +1,7 @@
 /* Paper and ink for the writing workspace. Keep system emoji and script fallbacks. */
 :root {
   --outer:#E5E7E9; --paper:#FFFFFF; --ink:#111315; --muted:#7F868C; --rule:#ECEEEF;
-  --nav:#E7EFEE; --list:#F3F4F5; --picked:#FFFFFF; --poppy:#111315; --hover:#ECEEEF;
+  --nav:#E7EFEE; --list:#F3F4F5; --picked:#FFFFFF; --poppy:#111315; --hover:#ECEEEF; --toolbar:#FFFFFF; --toolbar-border:#EAECEF;
   --sidebar-rail:linear-gradient(180deg,#E7EFEE 0%,#EFF3F2 48%,#F4F5F5 100%);
   --inactive-nav:#2B2F33; --muted-icon:#5A6066; --section:#9A9FA5; --metadata:#7F868C; --timestamp:#6E747A;
   --filter-bg:#F3F4F5; --filter-ink:#5C6166; --shortcut-bg:#E8ECEB; --shortcut-ink:#7D848A;
@@ -16,7 +16,7 @@
 }
 :root.fm-night {
   --outer:#0A0A0A; --paper:#171717; --ink:#F2F2F2; --muted:#8A8A8A; --rule:#262626;
-  --nav:#101010; --list:#1B1B1B; --picked:#222222; --poppy:#F2F2F2; --hover:#1A1A1A;
+  --nav:#101010; --list:#1B1B1B; --picked:#222222; --poppy:#F2F2F2; --hover:#1A1A1A; --toolbar:#1B1B1B; --toolbar-border:#2A2A2A;
   --sidebar-rail:linear-gradient(180deg,#101010 0%,#111111 48%,#131313 100%);
   --inactive-nav:#D0D0D0; --muted-icon:#949494; --section:#6E6E6E; --metadata:#8A8A8A; --timestamp:#969696;
   --filter-bg:#222222; --filter-ink:#A3A3A3; --shortcut-bg:#222222; --shortcut-ink:#9E9E9E;
@@ -112,7 +112,7 @@ button:disabled {cursor:default}
 .fm-night #delete-entry-btn {color:#ff9d86}
 .fm-night #delete-entry-btn:hover {background:#562f29}
 #entries-list .fx-rename {font-size:16px; margin-block:8px}
-#editor-pane>header {padding:20px clamp(18px,4cqw,46px) 10px; gap:8px; background-color:var(--paper)}
+#editor-pane>header {padding:20px clamp(18px,4cqw,46px) 10px; gap:8px; background-color:var(--toolbar); border-color:var(--toolbar-border)}
 #editor-pane>header>div:last-child {gap:3px}
 #editor-pane>header>div:last-child>button {height:38px; width:38px; border-radius:50%; justify-content:center; align-items:center; padding:10px}
 #editor-pane>header>div:last-child>button:hover {background-color:var(--hover)}

@@ -33,7 +33,7 @@
 .fm-night .scenery :is(.evening,canvas) {opacity:1}
 .scenery .picker,.scenery #pause {position:absolute;z-index:3;border-radius:40px;backdrop-filter:blur(12px)}
 .scenery .picker {bottom:16px;left:50%;transform:translateX(-50%);display:flex;background:var(--ink);border:1px solid #ffffffad;-webkit-backdrop-filter:blur(12px);padding:3px}
-.scenery .picker button {font-size:13px;font-weight:500;padding:0 15px;min-height:38px;color:white;border-radius:40px}
+.scenery .picker button {font-size:13px;font-weight:500;padding:0 15px;min-height:38px;color:var(--primary-on);border-radius:40px}
 .scenery .picker button[aria-pressed=true] {color:var(--ink);background:var(--paper)}
 .scenery #pause {top:16px;right:16px;width:44px;height:44px;background:var(--paper);color:var(--ink)}
 #fx-auth #pause svg {width:18px;height:18px;fill:currentColor;stroke:none}
