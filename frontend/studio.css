@@ -564,3 +564,93 @@ kbd,.kbd,.shortcut-key,.shortcut-badge {background:var(--shortcut-bg);color:var(
 #pricing-btn .badge {background:var(--ink);color:var(--primary-on)}
 
 .fm-night #pricing-btn .badge {background:#F2F2F2;color:#121212}
+
+
+/* Pricing/paywall palette only — light and dark themes. */
+:root:not(.fm-night) #pricing[open] {
+  background:#FFFFFF!important;
+  border-color:#ECEEEF!important;
+}
+:root.fm-night #pricing[open] {
+  background:#101010!important;
+  border-color:#242424!important;
+}
+.fm-night #pricing .offer-brand img.flwr-tagline-lockup {
+  filter:invert(1);
+}
+.fm-night #pricing .offer-close {
+  background:#1A1A1A!important;
+  border-color:#2B2B2B!important;
+  color:#F2F2F2!important;
+}
+:root:not(.fm-night) #pricing .offer-tier:not(.offer-premium) {
+  background:#FAFAFA!important;
+  border-color:#E6E8EA!important;
+}
+:root:not(.fm-night) #pricing .offer-tier:not(.offer-premium) ul {
+  border-top-color:#ECEEEF!important;
+}
+.fm-night #pricing .offer-tier:not(.offer-premium) {
+  background:#141414!important;
+  border-color:#262626!important;
+}
+.fm-night #pricing .offer-tier:not(.offer-premium) ul {
+  border-top-color:#262626!important;
+}
+.fm-night #pricing .offer-tier:not(.offer-premium) .offer-action {
+  background:transparent!important;
+  border-color:#333333!important;
+  color:#E6E6E6!important;
+}
+.fm-night #pricing .offer-premium {
+  background:#F6F1E7!important;
+  border-color:#E8DFCE!important;
+  color:#181614!important;
+}
+.fm-night #pricing .offer-premium :is(h3,p,strong,ul,li,.offer-amount span,.offer-status) {
+  color:#181614!important;
+}
+.fm-night #pricing .offer-premium li:before {
+  border-color:#A8762C!important;
+}
+.fm-night #pricing .offer-tag {
+  background:#181614!important;
+  color:#F6F1E7!important;
+  border-color:#2E2B26!important;
+}
+:root:not(.fm-night) #pricing .offer-premium {
+  background:#141615!important;
+  border-color:#141615!important;
+  color:#F6F1E7!important;
+}
+:root:not(.fm-night) #pricing .offer-premium :is(h3,p,strong,ul,li,.offer-amount span,.offer-status) {
+  color:#F6F1E7!important;
+}
+:root:not(.fm-night) #pricing .offer-premium li:before {
+  border-color:#D9A452!important;
+}
+:root:not(.fm-night) #pricing .offer-tag {
+  background:#F6F1E7!important;
+  color:#141615!important;
+  border-color:#E4DCCB!important;
+}
+:root:not(.fm-night) #pricing .offer-premium .offer-action,
+.fm-night #pricing .offer-premium .offer-action {
+  background:#D9A452!important;
+  color:#14120F!important;
+  border:0!important;
+}
+:root:not(.fm-night) #pricing .offer-premium .offer-action:hover:not(:disabled),
+.fm-night #pricing .offer-premium .offer-action:hover:not(:disabled) {
+  background:#C99340!important;
+  color:#14120F!important;
+}
+.fm-night #pricing .offer-premium .offer-action:disabled,
+:root:not(.fm-night) #pricing .offer-premium .offer-action:disabled {
+  background:#D9A452!important;
+  color:#14120F!important;
+}
+.fm-night #pricing .offer-close:hover {
+  background:#1A1A1A!important;
+  color:#F2F2F2!important;
+}
