@@ -16,8 +16,8 @@ export default {
   if(path==='/health'||path==='/api/health'){
    if(!prod)return json({service:'flwr-pages',status:'isolated',release:25});
    try{
-    const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('users','oauth_attempts','sessions','account_deletions','journal_vaults','entitlements','webhook_events')").first();
-    if(r.n===7)return json({service:'flwr-pages',database:'connected',release:25});
+    const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('users','oauth_attempts','sessions','account_deletions','journal_vaults','entitlements','webhook_events','razorpay_orders')").first();
+    if(r.n===8)return json({service:'flwr-pages',database:'connected',release:25});
    }catch{}
    return json({error:'database_unavailable'},503);
   }

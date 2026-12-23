@@ -1,10 +1,12 @@
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const worker=(await import('data:text/javascript;base64,'+readFileSync('frontend/_worker.js').toString('base64'))).default;
-const env={DB:{prepare:()=>({first:async()=>({n:7})})},GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock'};
+let healthSql='';
+const env={DB:{prepare:(sql)=>{healthSql=sql;return {first:async()=>({n:8})}}},GOOGLE_CLIENT_ID:'mock',GOOGLE_CLIENT_SECRET:'mock'};
 const req=(path,e=env,base='https://flwr.space')=>worker.fetch(new Request(base+path),e);
 assert.deepEqual(await(await req('/api/features')).json(),{google:true,billing:false,price:{currency:'usd',amount:1200,scale:100}});
 assert.equal((await req('/health')).status,200);
+assert.match(healthSql,/razorpay_orders/);
 assert.equal((await req('/api/health')).status,200);
 assert.equal((await req('/health',{})).status,503);
 assert.equal((await req('/auth/me')).status,401);
