@@ -8,8 +8,8 @@ export default {
   for(const k of ['POLAR_PRODUCT_ID','POLAR_ORGANIZATION_ID','POLAR_BENEFIT_ID','POLAR_ACCESS_TOKEN','POLAR_WEBHOOK_SECRET','RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET','DODO_PAYMENTS_API_KEY','DODO_PRODUCT_ID','DODO_WEBHOOK_SECRET','DODO_PAYMENTS_MODE','DODO_PAYMENTS_ENABLED'])
     env[k]=env[k]?.trim();
   const razorpayReady=!!(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET&&env.RAZORPAY_WEBHOOK_SECRET&&env.DB);
-  const dodoMode=env.DODO_PAYMENTS_API_KEY?.startsWith('dodo_test_')?'test':env.DODO_PAYMENTS_API_KEY?.startsWith('dodo_live_')?'live':env.DODO_PAYMENTS_MODE;
-  const dodoReady=!!(env.DODO_PAYMENTS_ENABLED==='true'&&env.DODO_PAYMENTS_API_KEY&&env.DODO_PRODUCT_ID&&env.DODO_WEBHOOK_SECRET&&env.DB&&['test','live'].includes(dodoMode));
+  const dodoMode=env.DODO_PAYMENTS_MODE;
+  const dodoReady=!!(env.DODO_PAYMENTS_ENABLED==='true'&&env.DODO_PAYMENTS_API_KEY&&env.DODO_PRODUCT_ID&&env.DODO_WEBHOOK_SECRET&&env.DB&&['test_mode','live_mode'].includes(dodoMode));
   const price=regionalPrice(request);
   const provider=request.cf?.country==='IN'&&price.currency==='inr'&&razorpayReady?'razorpay':request.cf?.country!=='IN'&&dodoReady?'dodo':null;
   const billing=!!(google&&provider);
@@ -25,8 +25,6 @@ export default {
   if(!google)return json({error:'unavailable'},503);
   if(path.startsWith('/auth/'))return handleAuth(request,{DB:env.DB,GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET:env.GOOGLE_CLIENT_SECRET,GOOGLE_REDIRECT_URI:origin+'/auth/google/callback'});
   if(path==='/api/journal-vault')return journalVault(request,env);
-  if(prod&&env.DB&&env.POLAR_PRODUCT_ID&&env.POLAR_WEBHOOK_SECRET&&path==='/api/billing/webhooks/polar')
-    return handleBilling(request,env);
   if(prod&&env.DB&&env.RAZORPAY_WEBHOOK_SECRET&&path==='/api/billing/webhooks/razorpay')
     return handleBilling(request,env);
   if(prod&&env.DB&&env.DODO_WEBHOOK_SECRET&&path==='/api/billing/webhooks/dodo')
