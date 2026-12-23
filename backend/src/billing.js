@@ -108,8 +108,11 @@ export async function verifyRazorpayWebhookSignature(rawBody, signature, secret)
 
 
 function dodoMode(env) {
-  return ["test_mode", "live_mode"].includes(env.DODO_PAYMENTS_MODE)
-    ? env.DODO_PAYMENTS_MODE : null;
+  const key = typeof env.DODO_PAYMENTS_API_KEY === "string" ? env.DODO_PAYMENTS_API_KEY.trim() : "";
+  if (key.startsWith("dodo_test_")) return "test_mode";
+  if (key.startsWith("dodo_live_")) return "live_mode";
+  return ["test_mode", "live_mode"].includes(env.DODO_PAYMENTS_ENVIRONMENT)
+    ? env.DODO_PAYMENTS_ENVIRONMENT : null;
 }
 
 function dodoBaseUrl(env) {
@@ -124,7 +127,7 @@ function dodoReady(env) {
     env.DB &&
     env.DODO_PAYMENTS_API_KEY &&
     env.DODO_PRODUCT_ID &&
-    env.DODO_WEBHOOK_SECRET &&
+    env.DODO_PAYMENTS_WEBHOOK_KEY &&
     dodoBaseUrl(env)
   );
 }
@@ -443,14 +446,14 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
 
   if (url.pathname === "/api/billing/webhooks/dodo") {
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
-    if (!env.DB || !env.DODO_PAYMENTS_API_KEY || !env.DODO_PRODUCT_ID || !env.DODO_WEBHOOK_SECRET || !dodoBaseUrl(env)) {
+    if (!env.DB || !env.DODO_PAYMENTS_API_KEY || !env.DODO_PRODUCT_ID || !env.DODO_PAYMENTS_WEBHOOK_KEY || !dodoBaseUrl(env)) {
       return json({ error: "billing_unavailable" }, 503);
     }
     if (Number(request.headers.get("content-length")) > MAX_WEBHOOK_BYTES) return json({ error: "payload_too_large" }, 413);
     let rawBody;
     try { rawBody = await request.text(); } catch { return json({ error: "invalid_request" }, 400); }
     if (utf8.encode(rawBody).byteLength > MAX_WEBHOOK_BYTES) return json({ error: "payload_too_large" }, 413);
-    const signature = await verifyPolarSignature(rawBody, request.headers, env.DODO_WEBHOOK_SECRET);
+    const signature = await verifyPolarSignature(rawBody, request.headers, env.DODO_PAYMENTS_WEBHOOK_KEY);
     if (!signature.ok) return json({ error: "invalid_signature" }, 403);
     let event;
     try { event = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
