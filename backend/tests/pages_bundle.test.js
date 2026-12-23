@@ -26,18 +26,20 @@ test('generated Pages Worker matches the build script inputs', () => {
     'Run python build-pages.py and commit the regenerated Pages Worker.');
 });
 
-test('source and generated health checks require all nine production tables', () => {
+test('source and generated health checks require eight base tables and gate Dodo schema on activation', () => {
   const tables = [
     'users', 'oauth_attempts', 'sessions', 'account_deletions',
-    'journal_vaults', 'entitlements', 'webhook_events', 'razorpay_orders', 'dodo_payments'
+    'journal_vaults', 'entitlements', 'webhook_events', 'razorpay_orders'
   ];
   for (const path of ['pages-router.js', 'frontend/_worker.js']) {
     const source = read(path);
     const match = source.match(/SELECT COUNT\(\*\) AS n FROM sqlite_master WHERE type='table' AND name IN \(([^)]*)\)/);
     assert.ok(match, `${path} must contain the production schema health query`);
     const actual = [...match[1].matchAll(/'([^']+)'/g)].map(value => value[1]);
-    assert.deepEqual(actual, tables, `${path} must guard the same nine production tables`);
-    assert.match(source, /r\.n===9/, `${path} must require all nine tables`);
+    assert.deepEqual(actual, tables, `${path} must guard the eight base tables`);
+    assert.match(source, /r\.n!==8/, `${path} must require the eight-table base schema`);
+    assert.match(source, /env\.DODO_PAYMENTS_ENABLED==='true'/, `${path} must gate Dodo schema readiness on activation`);
+    assert.match(source, /name='dodo_payments'/, `${path} must check Dodo table separately`);
   }
 });
 
