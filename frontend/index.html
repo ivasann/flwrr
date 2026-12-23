@@ -957,7 +957,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
   <script src="./meadow.js?v=cloud22"></script>
   <script src="./bundles.js?v=cloud22"></script>
   <script src="./stationery.js?v=cloud22"></script>
-  <dialog id="gate" class="desk" aria-label="Unlock journal"><form id="gate-form"><h2>Unlock your journal</h2><input type="password" id="pass" aria-label="Passphrase" autocomplete="current-password" required><button id="unlock">Unlock</button><p id="lock-msg" role="status"></p></form><select id="gate-profiles" aria-label="Choose local profile"></select></dialog>
+  <dialog id="gate" class="desk" aria-label="Unlock journal"><form id="gate-form"><h2>Unlock your journal</h2><input type="password" id="pass" aria-label="Passphrase" autocomplete="current-password" required><button id="unlock">Unlock</button><p id="lock-msg" role="status"></p></form></dialog>
   <script src="./YAML.js?v=cloud22"></script><script src="./md.js?v=cloud22"></script><script src="./vault.js?v=cloud22"></script><script src="./folder.js?v=cloud22"></script>
   <script src="./accounts.js?v=cloud22"></script><script src="./local.js?v=cloud22"></script><script src="./config.js?v=cloud22"></script><script src="./studio.js?v=cloud22"></script>
   <script>
@@ -3717,28 +3717,6 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       by('disconnect').onclick=async()=>{await Desk.put('folder',null);by('disconnect').hidden=true;folderState.textContent='Disconnected'};
       syncFolder(true);
       if(state.entries.some(e=>e.profileId!==Desk.id)&&!state.storageReadFailed)commitEntries();
-      const profileBox=document.createElement('div');
-      profileBox.className='profile-box';
-      profileBox.innerHTML='<select id="profiles" aria-label="Local journal profile"></select><button id="add-profile" aria-label="New local profile">＋</button>';
-      if(!Cloud.user)el.saveStatusText.closest('header').after(profileBox);
-      const profiles=profileBox.querySelector('select');
-      async function switchTo(id){
-        flushPendingSave();await queue;if(unsaved)return;
-        sessionStorage.setItem('flwr-profile',id);
-        location.reload();
-      }
-      Desk.op('profiles','readonly',s=>s.getAll()).then(rows=>{
-        for(const row of rows)profiles.add(new Option(row.name,row.id,false,row.id===Desk.id));
-        profiles.onchange=()=>switchTo(profiles.value);
-        document.getElementById('add-profile').onclick=async()=>{
-          const name=prompt('Name your local profile')?.trim();
-          if(!name||rows.some(r=>r.name===name))return;
-          const id=crypto.randomUUID();
-          await Desk.op('profiles','readwrite',s=>s.add({id,name}));
-          switchTo(id);
-        };
-      }).catch(()=>showToast('Local profiles unavailable'));
-
       if('serviceWorker' in navigator&&window.isSecureContext){
         navigator.serviceWorker.register('./sw.js').catch(()=>{console.warn('flwr offline cache could not initialize')});
       }
@@ -3760,11 +3738,6 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           }catch{by('lock-msg').textContent='Unable to unlock. Check the passphrase and file.';by('unlock').disabled=false;return}
           gate.close();initialize();opened=null;
         };
-        const choose=by('gate-profiles');if(Cloud.user)choose.hidden=true;
-        Desk.op('profiles','readonly',s=>s.getAll()).then(rows=>{
-          for(const row of rows)choose.add(new Option(row.name,row.id,false,row.id===Desk.id));
-          choose.onchange=()=>{sessionStorage.setItem('flwr-profile',choose.value);location.reload()};
-        }).catch(()=>choose.hidden=true);
       }else initialize();
     })();
   </script>

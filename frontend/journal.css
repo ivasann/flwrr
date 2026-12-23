@@ -239,7 +239,6 @@ button:disabled {cursor:default}
 #entries-list .fx-wrap:has(.fx-rename) .fx-touch {display:none}
 #editor-body,#editor-title,#search-input,.fx-rename,input[type=text] {-webkit-user-select:text}
 #left-sidebar,#entries-list,#mobile-header,button {-webkit-user-select:none;user-select:none}
-.profile-box{display:flex;align-items:center;gap:6px;padding:0 6% 4px;font:13px var(--ui);color:var(--muted)}.profile-box select{max-width:140px;background:var(--paper)}.profile-box button{padding:5px 9px}
 .desk{font:14px/1.55 var(--ui);color:var(--ink);background:var(--list);padding:15px;border:1px solid var(--rule);border-radius:16px}
 .desk :is(button,input,select){padding:8px 11px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);margin:4px 2px;max-width:100%}
 .desk p{font-size:13px;margin:6px 0}.desk h4{font:22px var(--display)}
@@ -346,9 +345,4 @@ button:disabled {cursor:default}
   background:#F2F2F2!important;
   color:#101010!important;
   border-color:#F2F2F2!important;
-}
-:root.fm-night #editor-pane .profile-box select#profiles {
-  background:#1C1C1C!important;
-  color:#D0D0D0!important;
-  border-color:#2A2A2A!important;
 }

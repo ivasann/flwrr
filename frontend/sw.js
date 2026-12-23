@@ -1,7 +1,7 @@
 /* Only cache the public UI and reader code. No journal, PDF, auth, API, or
    arbitrary query-string response is written to Cache Storage. */
 "use strict";
-const CACHE = "flwr-shell-brand-v44";
+const CACHE = "flwr-shell-brand-v45";
 const BASE = new URL(self.registration.scope);
 const SHELL = [
   "./", "accounts.js", "fonts/PlayfairDisplay_400Regular.ttf", "icons/hatsu.svg", "icons/akari.svg", "icons/joya-tile.svg", "icons/flwr.svg", "icons/flower.svg", "icons/mushroom.svg", "icons/akari-tile.svg", "icons/monogram.svg", "icons/yuki-tile.svg", "icons/nanten.svg", "icons/joya.svg", "icons/kado.svg", "icons/hatsu-tile.svg", "icons/flwr-tab.svg", "icons/kado-tile.svg", "icons/yuki.svg", "icons/nanten-tile.svg", "scenes.js", "bundles.js", "stationery.js", "md.js", "folder.js", "studio.js", "YAML.js", "meadow.js", "vault.js", "local.js", "config.js", "PDFLib.js", "manifest.webmanifest", "base.css", "fonts.css", "journal.css", "welcome.css",
