@@ -16,7 +16,9 @@ function createFullD1() {
     "0002_auth.sql",
     "0003_journal_sync.sql",
     "0004_e2ee_sync_billing.sql",
-    "0005_deletion_and_sessions.sql"
+    "0005_deletion_and_sessions.sql",
+    "0007_razorpay_orders.sql",
+    "0008_dodo_payments.sql"
   ]) {
     sqlite.exec(fs.readFileSync(new URL(f, migrationsDir), "utf8"));
   }
@@ -195,7 +197,7 @@ test("sliding session renewal extends expiring session and enforces 30-day absol
   assert.equal(db.sqlite.prepare("SELECT token_hash FROM sessions WHERE token_hash = ?").get(old.tokenHash), undefined);
 });
 
-test("Polar checkout ignores client-supplied user IDs and webhook fails closed on mismatched identifiers", async () => {
+test("Dodo checkout ignores client-supplied user IDs and legacy Polar webhook rejects mismatched identifiers", async () => {
   const db = createFullD1();
   const { cookie } = await seedSession(db, "u_buyer", "buyer@example.com");
   const secretRaw = "flwr-test-secret-bytes-32-chars!";
@@ -203,14 +205,17 @@ test("Polar checkout ignores client-supplied user IDs and webhook fails closed o
   let sentBody = null;
   const env = {
     DB: db,
-    POLAR_ACCESS_TOKEN: "tok",
+    DODO_PAYMENTS_API_KEY: "dodo_test_mock",
+    DODO_PRODUCT_ID: "prod_flwr",
+    DODO_PAYMENTS_WEBHOOK_KEY: secret,
+    DODO_PAYMENTS_ENABLED: "true",
     POLAR_PRODUCT_ID: "prod_flwr",
     POLAR_BENEFIT_ID: "ben_flwr",
     POLAR_ORGANIZATION_ID: "org_flwr",
     POLAR_WEBHOOK_SECRET: secret
   };
 
-  // Checkout must use authenticated u_buyer, NOT attacker_id
+  // Checkout metadata must come from the authenticated user, NOT attacker_id.
   const rCheckout = await handleBilling(
     new Request(ORIGIN + "/api/billing/checkout", {
       method: "POST",
@@ -218,15 +223,20 @@ test("Polar checkout ignores client-supplied user IDs and webhook fails closed o
       body: JSON.stringify({ userId: "attacker_id", external_customer_id: "attacker_id" })
     }),
     env,
-    async (_url, opts) => {
+    async (url, opts) => {
       sentBody = JSON.parse(opts.body);
-      return Response.json({ url: "https://polar.sh/checkout/test" });
+      assert.equal(url, "https://test.dodopayments.com/checkouts");
+      return Response.json({
+        session_id: "cks_test_flwr",
+        checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr"
+      });
     }
   );
   assert.equal(rCheckout.status, 200);
-  assert.equal(sentBody.external_customer_id, "u_buyer");
   assert.equal(sentBody.metadata.flwr_user_id, "u_buyer");
-  assert.deepEqual(sentBody.products, ["prod_flwr"]);
+  assert.equal(sentBody.metadata.flwr_product_id, "prod_flwr");
+  assert.equal(sentBody.metadata.flwr_order_id.length > 0, true);
+  assert.deepEqual(sentBody.product_cart, [{ product_id: "prod_flwr", quantity: 1 }]);
 
   // Webhook with conflicting external_id vs metadata.flwr_user_id must fail closed
   const ts = String(Math.floor(Date.now() / 1000));
@@ -290,12 +300,18 @@ test('Cloud client encryption, wrong passphrase, account isolation and racing up
  assert.deepEqual((await Promise.all([write(first.envelope),write(first.envelope)])).map(r=>r.status).sort(),[200,409]);
 });
 
-test("billing rejects stale or missing account binding and untrusted checkout URLs", async () => {
+test("billing rejects stale or missing account binding and untrusted Dodo checkout URLs", async () => {
   const DB = createFullD1();
   const {cookie} = await seedSession(DB, "buyer", "buyer@example.com");
-  const env = {DB, POLAR_ACCESS_TOKEN:"test", POLAR_PRODUCT_ID:"product"};
+  const env = {
+    DB, DODO_PAYMENTS_API_KEY:"dodo_test_mock", DODO_PRODUCT_ID:"product",
+    DODO_PAYMENTS_WEBHOOK_KEY:"whsec_dGVzdA==", DODO_PAYMENTS_ENABLED:"true"
+  };
   let calls = 0;
-  const mock = async () => {calls++;return Response.json({url:"https://polar.sh.example.com/"})};
+  const mock = async () => {
+    calls++;
+    return Response.json({session_id:"cks_test_1",checkout_url:"https://test.checkout.dodopayments.com/session/cks_test_1"});
+  };
   const request = (path, account) => new Request(ORIGIN + "/api/billing/" + path, {
     method:path==="checkout"?"POST":"GET",
     headers:{Cookie:cookie,Origin:ORIGIN,...(account?{"X-Flwr-Account":account}:{})}
@@ -304,7 +320,10 @@ test("billing rejects stale or missing account binding and untrusted checkout UR
     assert.equal((await handleBilling(request(path,id),env,mock)).status,403);
   }
   assert.equal(calls,0);
-  assert.equal((await handleBilling(request("checkout","buyer"),env,mock)).status,502);
+  assert.equal((await handleBilling(request("checkout","buyer"),env,async()=> {
+    calls++;
+    return Response.json({session_id:"cks_test_bad",checkout_url:"https://test.checkout.dodopayments.com.example.com/"});
+  })).status,502);
   assert.equal(calls,1);
   DB.sqlite.close();
 });
@@ -348,36 +367,54 @@ test('two vault clients preserve offline edits, failed local apply, deletions an
  assert.doesNotMatch(DB.sqlite.prepare('SELECT envelope FROM journal_vaults').get().envelope,/secret|original|private test phrase/);
 });
 
-test("Production checkout binds the displayed price to Cloudflare country and Polar amount", async () => {
+test("Production checkout enforces ₹299 India and $12 international base price", async () => {
   const DB = createFullD1();
   const {cookie} = await seedSession(DB,"buyer","buyer@example.com");
   const origin = "https://flwr.space";
-  const env = {DB,POLAR_ACCESS_TOKEN:"test",POLAR_PRODUCT_ID:"lifetime"};
-  for (const [country,currency,amount] of [["IN","inr",29900],["KR","krw",16107],["US","usd",1200],[undefined,"usd",1200]]) {
-    let sent;
-    const run = (shown, billed) => {
-      const req = new Request(origin+"/api/billing/checkout",{method:"POST",headers:{
-        cookie,origin,"X-Flwr-Account":"buyer","X-Flwr-Price":shown,"CF-IPCountry":"IN"
-      }});
-      req.cf = {country};
-      return handleBilling(req,env,async (_,opts)=>{
-        sent = JSON.parse(opts.body);
-        return Response.json({url:"https://polar.sh/checkout/test",currency,amount:billed});
-      });
-    };
-    const quote = currency+":"+amount;
-    assert.equal((await run("usd:1",amount)).status,409);
-    assert.equal(sent,undefined);
-    assert.equal((await run(quote,amount+1)).ok,false);
-    assert.equal((await run(quote,amount)).status,200);
-    assert.equal(sent.currency,currency);
-    const expected = [{amount_type:"fixed",price_currency:currency,price_amount:amount}];
-    if(currency!=="usd") expected.push({amount_type:"fixed",price_currency:"usd",price_amount:1200});
-    assert.deepEqual(sent.prices.lifetime,expected);
-  }
+  const razorpayEnv = {
+    DB, RAZORPAY_PAYMENTS_ENABLED:"true", RAZORPAY_KEY_ID:"rzp_test_key",
+    RAZORPAY_KEY_SECRET:"test_secret", RAZORPAY_WEBHOOK_SECRET:"test_webhook"
+  };
+  const indiaRequest = shown => {
+    const req = new Request(origin+"/api/billing/checkout",{method:"POST",headers:{
+      cookie,origin,"X-Flwr-Account":"buyer","X-Flwr-Price":shown
+    }});
+    req.cf = {country:"IN"};
+    return req;
+  };
+  let sent;
+  const stale = await handleBilling(indiaRequest("usd:1"),razorpayEnv,async()=>{
+    throw new Error("stale quote must not reach Razorpay");
+  });
+  assert.equal(stale.status,409);
+  const india = await handleBilling(indiaRequest("inr:29900"),razorpayEnv,async(url,opts)=>{
+    assert.equal(url,"https://api.razorpay.com/v1/orders");
+    sent=JSON.parse(opts.body);
+    return Response.json({id:"order_test_india",amount:29900,currency:"INR",status:"created"});
+  });
+  assert.equal(india.status,200);
+  assert.equal(sent.amount,29900);
+  assert.equal(sent.currency,"INR");
+
+  const intl = new Request(origin+"/api/billing/checkout",{method:"POST",headers:{
+    cookie,origin,"X-Flwr-Account":"buyer","X-Flwr-Price":"usd:1200"
+  }});
+  intl.cf = {country:"US"};
+  let dodoPayload;
+  const dodo = await handleBilling(intl,{
+    DB,DODO_PAYMENTS_API_KEY:"dodo_test_mock",DODO_PRODUCT_ID:"lifetime",
+    DODO_PAYMENTS_WEBHOOK_KEY:"whsec_dGVzdA==",DODO_PAYMENTS_ENABLED:"true"
+  },async(url,opts)=>{
+    assert.equal(url,"https://test.dodopayments.com/checkouts");
+    dodoPayload=JSON.parse(opts.body);
+    return Response.json({session_id:"cks_test_intl",checkout_url:"https://test.checkout.dodopayments.com/session/cks_test_intl"});
+  });
+  assert.equal(dodo.status,200);
+  assert.deepEqual(dodoPayload.product_cart,[{product_id:"lifetime",quantity:1}]);
+  assert.equal(dodoPayload.billing_currency,undefined);
 });
 
-test("Production checkout calls the Worker fetch with its global receiver", async t => {
+test("Razorpay checkout calls the Worker fetch with its global receiver", async t => {
   const DB = createFullD1();
   const {cookie} = await seedSession(DB, "buyer", "buyer@example.com");
   const origin = "https://flwr.space";
@@ -387,11 +424,14 @@ test("Production checkout calls the Worker fetch with its global receiver", asyn
   req.cf = {country:"IN"};
   const transport = t.mock.method(globalThis,"fetch",async function(url,opts){
     if(this!==globalThis) throw new TypeError("Illegal invocation");
-    assert.equal(url,"https://api.polar.sh/v1/checkouts/");
-    assert.equal(opts.headers.Authorization,"Bearer test");
-    return Response.json({url:"https://polar.sh/checkout/test",currency:"inr",amount:29900});
+    assert.equal(url,"https://api.razorpay.com/v1/orders");
+    assert.equal(opts.headers.Authorization,"Basic "+btoa("rzp_test_key:test_secret"));
+    return Response.json({id:"order_test_global",amount:29900,currency:"INR",status:"created"});
   });
-  const response = await handleBilling(req,{DB,POLAR_ACCESS_TOKEN:"test",POLAR_PRODUCT_ID:"lifetime"});
+  const response = await handleBilling(req,{
+    DB,RAZORPAY_PAYMENTS_ENABLED:"true",RAZORPAY_KEY_ID:"rzp_test_key",
+    RAZORPAY_KEY_SECRET:"test_secret",RAZORPAY_WEBHOOK_SECRET:"test_webhook"
+  });
   assert.equal(transport.mock.callCount(),1);
   assert.equal(response.status,200);
 });
