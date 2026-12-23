@@ -56,6 +56,61 @@ function createFullD1() {
 const sha256Hex = async buf =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)), b => b.toString(16).padStart(2, "0")).join("");
 
+test("Razorpay and Dodo migrations add independent payment tables with enforced constraints", t => {
+  const db = createFullD1();
+  t.after(() => db.sqlite.close());
+  db.sqlite.prepare("INSERT INTO users (id, auth_subject, email) VALUES (?, ?, ?)").run("payment_owner", "google:payment_owner", "payments@example.com");
+
+  const required = [
+    "users", "oauth_attempts", "sessions", "account_deletions",
+    "journal_vaults", "entitlements", "webhook_events", "razorpay_orders", "dodo_payments"
+  ];
+  const count = db.sqlite.prepare(
+    "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN (" + required.map(() => "?").join(",") + ")"
+  ).get(...required).n;
+  assert.equal(count, 9);
+
+  const razorColumns = db.sqlite.prepare("PRAGMA table_info('razorpay_orders')").all().map(row => row.name);
+  assert.deepEqual(razorColumns, ["order_id", "user_id", "amount", "currency", "status", "payment_id", "created_at", "updated_at"]);
+  const razorForeign = db.sqlite.prepare("PRAGMA foreign_key_list('razorpay_orders')").all();
+  assert.equal(razorForeign.some(row => row.table === "users" && row.from === "user_id" && row.to === "id"), true);
+  assert.equal(db.sqlite.prepare("PRAGMA index_list('razorpay_orders')").all().some(row => row.name === "idx_razorpay_orders_user"), true);
+
+  db.sqlite.prepare("INSERT INTO razorpay_orders (order_id,user_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)")
+    .run("rz_order_ok", "payment_owner", 29900, "INR", "created", 1, 1);
+  assert.throws(() => db.sqlite.prepare(
+    "INSERT INTO razorpay_orders (order_id,user_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)"
+  ).run("rz_order_bad_amount", "payment_owner", 0, "INR", "created", 1, 1), /CHECK constraint failed/);
+  assert.throws(() => db.sqlite.prepare(
+    "INSERT INTO razorpay_orders (order_id,user_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)"
+  ).run("rz_order_bad_currency", "payment_owner", 29900, "USD", "created", 1, 1), /CHECK constraint failed/);
+  assert.throws(() => db.sqlite.prepare(
+    "INSERT INTO razorpay_orders (order_id,user_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)"
+  ).run("rz_order_bad_status", "payment_owner", 29900, "INR", "failed", 1, 1), /CHECK constraint failed/);
+
+  const dodoColumns = db.sqlite.prepare("PRAGMA table_info('dodo_payments')").all().map(row => row.name);
+  assert.deepEqual(dodoColumns, ["order_id", "user_id", "product_id", "checkout_session_id", "payment_id", "amount", "currency", "status", "created_at", "updated_at"]);
+  const dodoForeign = db.sqlite.prepare("PRAGMA foreign_key_list('dodo_payments')").all();
+  assert.equal(dodoForeign.some(row => row.table === "users" && row.from === "user_id" && row.to === "id"), true);
+  assert.equal(db.sqlite.prepare("PRAGMA index_list('dodo_payments')").all().some(row => row.name === "idx_dodo_payments_user"), true);
+  assert.equal(db.sqlite.prepare("PRAGMA index_list('dodo_payments')").all().some(row => row.name === "idx_dodo_payments_product"), true);
+
+  db.sqlite.prepare("INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)")
+    .run("dodo_order_ok", "payment_owner", "product_lifetime", 1200, "USD", "created", 1, 1);
+  assert.throws(() => db.sqlite.prepare(
+    "INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
+  ).run("dodo_order_bad_amount", "payment_owner", "product_lifetime", 0, "USD", "created", 1, 1), /CHECK constraint failed/);
+  assert.throws(() => db.sqlite.prepare(
+    "INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
+  ).run("dodo_order_bad_currency", "payment_owner", "product_lifetime", 1200, "usd", "created", 1, 1), /CHECK constraint failed/);
+  assert.throws(() => db.sqlite.prepare(
+    "INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
+  ).run("dodo_order_bad_status", "payment_owner", "product_lifetime", 1200, "USD", "pending", 1, 1), /CHECK constraint failed/);
+  assert.throws(() => db.sqlite.prepare(
+    "INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
+  ).run("dodo_order_missing_user", "missing_user", "product_lifetime", 1200, "USD", "created", 1, 1), /FOREIGN KEY constraint failed/);
+});
+
 async function seedSession(db, userId, email, opts = {}) {
   const nowSec = Math.floor(Date.now() / 1000);
   db.sqlite.prepare("INSERT INTO users (id, auth_subject, email) VALUES (?, ?, ?)").run(userId, "google:" + userId, email);
