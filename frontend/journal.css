@@ -339,3 +339,16 @@ button:disabled {cursor:default}
 .fm-night #editor-pane #toolbar-expand-btn {background:#1E233A!important;color:#D2DAFF!important}
 .fm-night #editor-pane #more-menu-btn {background:transparent!important;color:#949494!important}
 .fm-night #pricing-btn .badge {background:#F2F2F2!important;color:#121212!important}
+
+/* Exact dark-mode colors for the two identified controls. */
+:root.fm-night #app-shell #left-sidebar #new-entry-btn,
+:root.fm-night #app-shell #left-sidebar #new-entry-btn:hover {
+  background:#F2F2F2!important;
+  color:#101010!important;
+  border-color:#F2F2F2!important;
+}
+:root.fm-night #editor-pane .profile-box select#profiles {
+  background:#1C1C1C!important;
+  color:#D0D0D0!important;
+  border-color:#2A2A2A!important;
+}
