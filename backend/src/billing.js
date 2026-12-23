@@ -351,7 +351,7 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
       return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
     }
     if (request.headers.get("origin") !== url.origin) return json({ error: "forbidden" }, 403);
-    const razorpayReady = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET && env.DB);
+    const razorpayReady = Boolean(env.RAZORPAY_PAYMENTS_ENABLED === "true" && env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET && env.DB);
     const dodoIsReady = dodoReady(env);
     if ((request.cf?.country === "IN" && !razorpayReady) || (request.cf?.country !== "IN" && !dodoIsReady)) {
       return json({ error: "billing_unavailable" }, 503);
