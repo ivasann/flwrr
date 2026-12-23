@@ -544,8 +544,8 @@
   aspect-ratio:867 / 556;
   line-height:0;
 }
-#fx-auth .cover-logo .flwr-tagline-lockup { width:min(180px, 42vw); }
-#fx-auth .cover-footer .flwr-tagline-lockup { width:min(132px, 34vw); }
+#fx-auth .cover-logo .flwr-tagline-lockup { width:min(112px, 28vw); }
+#fx-auth .cover-footer .flwr-tagline-lockup { display:none; }
 #fx-auth .flwr-tagline-lockup img { display:block; width:100%; height:100%; object-fit:contain; }
 #fx-auth .flwr-tagline-light { display:none; }
 .fm-night #fx-auth .flwr-tagline-dark { display:none; }
@@ -553,7 +553,7 @@
 #pricing .offer-brand img.flwr-tagline-lockup {
   display:block;
   flex:none;
-  width:150px;
+  width:96px;
   height:auto;
   max-width:calc(100vw - 112px);
 }
