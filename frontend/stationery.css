@@ -62,7 +62,7 @@
 #entries-list .fx-actions button {display:flex;align-items:center;gap:12px;padding:9px 12px;min-height:37px;border-radius:9px;color:var(--ink);font:500 14px var(--ui);text-align:left;cursor:pointer}
 #entries-list .fx-actions button:is(:hover,:focus-visible) {background:var(--picked)}
 #entries-list .fx-actions button:last-child {color:#ac3b42;margin-top:5px;position:relative}
-.fm-night #entries-list .fx-actions button:last-child {color:#ffabb4}
+.fm-night #entries-list .fx-actions button:last-child {color:#949494}
 .fx-actions button:last-child:before {content:"";position:absolute;top:-3px;left:6px;right:6px;border-top:1px solid var(--rule)}
 .fx-actions svg {width:17px;height:17px;flex-shrink:0}
 #entries-list .fx-actions[data-style="2"] {border-radius:5px 14px 5px 5px!important}

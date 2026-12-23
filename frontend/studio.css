@@ -515,7 +515,7 @@
 }
 .flwr-wordmark::before {aspect-ratio:1048/488;--logo-part:center top / 100% auto}
 .flwr-wordmark::after {aspect-ratio:748/98;--logo-part:center bottom / 140% auto;margin-top:3px}
-.fm-night :is(#fx-auth,#brand-reset,#fm-mobile-brand) .flwr-wordmark {color:#fff4de}
+.fm-night :is(#fx-auth,#brand-reset,#fm-mobile-brand) .flwr-wordmark {color:#F2F2F2}
 #brand-reset .flwr-wordmark {width:76px}
 :is(#fm-mobile-brand,#pricing,.cover-footer) .flwr-wordmark::after {display:none}
 :is(#pricing,.cover-footer) .flwr-wordmark {width:54px}
@@ -529,7 +529,7 @@
 .flwr-wordmark{display:block;width:84px;aspect-ratio:867/434;color:#111315}
 .flwr-wordmark::before{content:"";display:block;width:100%;height:100%;aspect-ratio:867/434;background:currentColor;-webkit-mask:url("./brand/wordmark.svg") center/contain no-repeat;mask:url("./brand/wordmark.svg") center/contain no-repeat}
 .flwr-wordmark::after{display:none!important;content:none!important}
-.fm-night :is(#fx-auth,#brand-reset,#fm-mobile-brand) .flwr-wordmark{color:#fff}
+.fm-night :is(#fx-auth,#brand-reset,#fm-mobile-brand) .flwr-wordmark{color:#F2F2F2}
 #brand-reset .flwr-wordmark{width:76px}
 :is(#pricing,.cover-footer) .flwr-wordmark{width:54px}
 #fm-mobile-brand .flwr-wordmark{width:46px}
@@ -562,3 +562,5 @@
 .collections button:not([aria-pressed="true"]) {background:var(--filter-bg);color:var(--filter-ink)}
 kbd,.kbd,.shortcut-key,.shortcut-badge {background:var(--shortcut-bg);color:var(--shortcut-ink);border-color:var(--rule)}
 #pricing-btn .badge {background:var(--ink);color:var(--primary-on)}
+
+.fm-night #pricing-btn .badge {background:#F2F2F2;color:#121212}
