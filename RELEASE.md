@@ -4,11 +4,7 @@ Deploy only `frontend/` to the `flwrr` Cloudflare Pages project. Run `python bui
 
 ## Production database
 
-The documented pre-payment baseline contains seven application tables: `users`, `oauth_attempts`, `sessions`, `account_deletions`, `journal_vaults`, `entitlements`, and `webhook_events`. Apply only the additive payment migrations to the independently verified `flwr-production` D1 database:
-- `0007_razorpay_orders.sql`
-- `0008_dodo_payments.sql`
-
-After both migrations the expected application schema contains nine tables, including `razorpay_orders` and `dodo_payments`. The Pages Worker health check requires all nine. Do not replay migrations `0001`–`0006`, drop or rebuild tables, or point production at `flwr-dev`. Both payment tables are additive and reference existing `users(id)`; they do not rewrite entitlements or customer records.
+The documented pre-payment baseline contains seven application tables: `users`, `oauth_attempts`, `sessions`, `account_deletions`, `journal_vaults`, `entitlements`, and `webhook_events`. For the current Razorpay rollout, apply only `0007_razorpay_orders.sql` to the independently verified `flwr-production` D1 database. That creates the eighth application table and the Pages Worker health check requires those eight tables. `0008_dodo_payments.sql` is additive and committed for Dodo, but keep it unapplied in production until Dodo test-mode checkout, signed webhook, deduplication, and refund handling have passed. Before enabling Dodo with `DODO_PAYMENTS_ENABLED=true`, apply `0008_dodo_payments.sql`; at that point the health check also requires the ninth table. Do not replay migrations `0001`–`0006`, drop or rebuild tables, or point production at `flwr-dev`. Both payment tables reference existing `users(id)`; they do not rewrite entitlements or customer records.
 
 ## Payment configuration
 
@@ -22,4 +18,4 @@ Dodo webhook: `https://flwr.space/api/billing/webhooks/dodo`; subscribe to `paym
 
 Use Dodo test API credentials and a test webhook secret against a non-production test environment first. Use Razorpay test key ID, key secret, and webhook secret in a test environment first. Verify captured payment, duplicate webhook, full refund, and entitlement preservation. Do not set live Dodo mode / enable production checkout until those tests pass. No live transaction should be used as a test. Dodo test and live credentials are distinct.
 
-Production database schema rollout and Pages deployment are separate actions. Verify `/api/health` and `/api/features` after both migrations and the Pages Worker deployment. No unrelated auth, vault, encryption, or sync modules should be changed.
+Production database schema rollout and Pages deployment are separate actions. After applying `0007`, verify `/api/health`; it should report `database: connected`. The Dodo table is checked only after `DODO_PAYMENTS_ENABLED=true`. Verify `/api/features` after the Pages Worker deployment. No unrelated auth, vault, encryption, or sync modules should be changed.
