@@ -114,7 +114,7 @@ const Bundles=(()=>{
     cta.textContent=Cloud.premium?'Premium unlocked':cta.disabled?'Checkout unavailable':'Unlock Lifetime — '+price+'  →';
     note.textContent=Cloud.premium?'Your purchase is linked to this account.':cta.disabled?
       (navigator.onLine?'Payments are not open yet.':'Reconnect to see your price.'):
-      (Cloud.user?'Secure checkout with Polar':'Sign in with Google to purchase')+' · Taxes may apply';
+      (Cloud.user?'Secure checkout with '+(Cloud.provider==='razorpay'?'Razorpay':'Polar'):'Sign in with Google to purchase')+' · Taxes may apply';
     function open(){
       $('.offer-brand').innerHTML='<img class="flwr-tagline-lockup" src="./brand/wordmark-tagline/flwr-tagline-dark.svg" alt="flwr — a space for notes">';
       if(!dialog.open)dialog.showModal();
@@ -148,8 +148,12 @@ const Bundles=(()=>{
     cta.onclick=async()=>{
       if(Cloud.premium){exit();return}
       cta.disabled=true;
-      try{await Cloud.checkout()}catch(e){
-        note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':'Checkout unavailable. Please try again later.';
+      try{
+        const completed=await Cloud.checkout();
+        if(completed===false)note.textContent='Payment cancelled.';
+        cta.disabled=false;
+      }catch(e){
+        note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':e.status===402?'Payment failed. Please try again.':'Checkout unavailable. Please try again later.';
         cta.disabled=false;
       }
     };

@@ -205,6 +205,44 @@ export async function verifyPolarSignature(rawBody, headers, secret, nowSec = Ma
   return matched ? { ok: true, eventId: id } : { ok: false, reason: "signature_mismatch" };
 }
 
+
+async function razorpayHmac(secret, value) {
+  const key = await crypto.subtle.importKey("raw", utf8.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(new Uint8Array(await crypto.subtle.sign("HMAC", key, utf8.encode(value))));
+}
+
+function constantTimeHexEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let difference = 0;
+  for (let i = 0; i < a.length; i++) difference |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return difference === 0;
+}
+
+export async function verifyRazorpaySignature(orderId, paymentId, signature, secret) {
+  if (![orderId, paymentId, signature, secret].every(value => typeof value === "string" && value.length > 0)) return false;
+  if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
+  return constantTimeHexEqual(await razorpayHmac(secret, orderId + "|" + paymentId), signature.toLowerCase());
+}
+
+export async function verifyRazorpayWebhookSignature(rawBody, signature, secret) {
+  if (typeof rawBody !== "string" || typeof signature !== "string" || typeof secret !== "string" || !secret) return false;
+  if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
+  return constantTimeHexEqual(await razorpayHmac(secret, rawBody), signature.toLowerCase());
+}
+
+function razorpayAuthorization(env) {
+  return "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET);
+}
+
+async function fetchRazorpayPayment(fetcher, env, paymentId) {
+  return fetcher("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
+    method: "GET",
+    redirect: "error",
+    headers: { Authorization: razorpayAuthorization(env) },
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
 function matchesConfiguredProduct(event, env) {
   const data = event?.data || {};
   const type = String(event?.type || "");
@@ -281,6 +319,125 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
     }
   }
 
+
+  if (url.pathname === "/api/billing/verify") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    if (request.headers.get("origin") !== url.origin) return json({ error: "forbidden" }, 403);
+    if (!env.DB || !env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) return json({ error: "billing_unavailable" }, 503);
+    if (Number(request.headers.get("content-length")) > 4096) return json({ error: "payload_too_large" }, 413);
+    let data;
+    try {
+      if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return json({ error: "unsupported_media_type" }, 415);
+      data = await request.json();
+    } catch { return json({ error: "invalid_request" }, 400); }
+    const orderId = data?.razorpay_order_id;
+    const paymentId = data?.razorpay_payment_id;
+    const signature = data?.razorpay_signature;
+    if (![orderId, paymentId, signature].every(value => typeof value === "string" && value.length > 0 && value.length <= 128)) {
+      return json({ error: "invalid_payment_details" }, 400);
+    }
+    try {
+      const { user } = await verifySession(request, env);
+      if (!user) return json({ error: "unauthenticated" }, 401);
+      if (request.headers.get("X-Flwr-Account") !== user.id) return json({ error: "session_changed" }, 403);
+      const order = await env.DB.prepare(
+        "SELECT order_id, user_id, amount, currency, status, payment_id FROM razorpay_orders WHERE order_id = ? AND user_id = ?"
+      ).bind(orderId, user.id).first();
+      if (!order) return json({ error: "order_not_found" }, 404);
+      if (order.status === "refunded") return json({ error: "order_refunded" }, 409);
+      if (!(await verifyRazorpaySignature(order.order_id, paymentId, signature, env.RAZORPAY_KEY_SECRET))) {
+        return json({ error: "invalid_payment_signature" }, 403);
+      }
+      if (order.status === "paid") {
+        return order.payment_id === paymentId
+          ? json({ ok: true, premium: true, duplicate: true })
+          : json({ error: "order_already_paid" }, 409);
+      }
+      const paymentResponse = await fetchRazorpayPayment(polarFetch, env, paymentId);
+      if (!paymentResponse.ok) return json({ error: "payment_verification_unavailable" }, 502);
+      const payment = await paymentResponse.json();
+      if (payment.order_id !== order.order_id || payment.amount !== order.amount || payment.currency !== order.currency) {
+        return json({ error: "payment_mismatch" }, 409);
+      }
+      if (payment.status !== "captured") return json({ error: "payment_not_captured" }, 409);
+      const eventKey = "razorpay:verify:" + paymentId;
+      const existing = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventKey).first();
+      if (existing) return json({ error: "payment_already_processed" }, 409);
+      const now = Math.floor(Date.now() / 1000);
+      const digest = await sha256Hex(JSON.stringify(data));
+      await env.DB.batch([
+        env.DB.prepare("INSERT INTO webhook_events (event_id, provider, event_type, payload_sha256, processed_at) VALUES (?, 'razorpay', 'payment.verified', ?, ?)").bind(eventKey, digest, now),
+        env.DB.prepare("UPDATE razorpay_orders SET status = 'paid', payment_id = ?, updated_at = ? WHERE order_id = ? AND user_id = ? AND status = 'created'").bind(paymentId, now, order.order_id, user.id),
+        env.DB.prepare("INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'razorpay', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'razorpay', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL").bind(crypto.randomUUID(), user.id, paymentId)
+      ]);
+      return json({ ok: true, premium: true });
+    } catch {
+      return json({ error: "payment_verification_unavailable" }, 503);
+    }
+  }
+
+  if (url.pathname === "/api/billing/webhooks/razorpay") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    if (!env.DB || !env.RAZORPAY_WEBHOOK_SECRET || !env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) {
+      return json({ error: "billing_unavailable" }, 503);
+    }
+    if (Number(request.headers.get("content-length")) > MAX_WEBHOOK_BYTES) return json({ error: "payload_too_large" }, 413);
+    let rawBody;
+    try { rawBody = await request.text(); } catch { return json({ error: "invalid_request" }, 400); }
+    if (utf8.encode(rawBody).byteLength > MAX_WEBHOOK_BYTES) return json({ error: "payload_too_large" }, 413);
+    if (!(await verifyRazorpayWebhookSignature(rawBody, request.headers.get("x-razorpay-signature"), env.RAZORPAY_WEBHOOK_SECRET))) {
+      return json({ error: "invalid_signature" }, 403);
+    }
+    let event;
+    try { event = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
+    const eventType = String(event?.event || "unknown");
+    if (!["payment.captured", "refund.processed"].includes(eventType)) return json({ ok: true, ignored: true });
+    const eventId = request.headers.get("x-razorpay-event-id") || await sha256Hex(rawBody);
+    const eventKey = "razorpay:" + eventId;
+    try {
+      const duplicate = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventKey).first();
+      if (duplicate) return json({ ok: true, duplicate: true });
+      const paymentEntity = eventType === "payment.captured" ? event?.payload?.payment?.entity : null;
+      const refundEntity = eventType === "refund.processed" ? event?.payload?.refund?.entity : null;
+      let order = null, action = "ignored";
+      if (paymentEntity?.order_id && paymentEntity?.id) {
+        order = await env.DB.prepare(
+          "SELECT order_id, user_id, amount, currency, status, payment_id FROM razorpay_orders WHERE order_id = ?"
+        ).bind(paymentEntity.order_id).first();
+        if (order && order.status !== "refunded" && (!order.payment_id || order.payment_id === paymentEntity.id) &&
+            paymentEntity.status === "captured" && paymentEntity.amount === order.amount && paymentEntity.currency === order.currency) {
+          action = "grant";
+        }
+      } else if (refundEntity?.payment_id) {
+        order = await env.DB.prepare(
+          "SELECT order_id, user_id, amount, currency, status, payment_id FROM razorpay_orders WHERE payment_id = ?"
+        ).bind(refundEntity.payment_id).first();
+        if (order) {
+          const paymentResponse = await fetchRazorpayPayment(polarFetch, env, refundEntity.payment_id);
+          if (!paymentResponse.ok) return json({ error: "refund_verification_unavailable" }, 502);
+          const payment = await paymentResponse.json();
+          if (payment.id === refundEntity.payment_id && payment.amount === order.amount && payment.amount_refunded >= order.amount) action = "revoke";
+        }
+      }
+      const now = Math.floor(Date.now() / 1000);
+      const digest = await sha256Hex(rawBody);
+      const statements = [
+        env.DB.prepare("INSERT INTO webhook_events (event_id, provider, event_type, payload_sha256, processed_at) VALUES (?, 'razorpay', ?, ?, ?)").bind(eventKey, eventType, digest, now)
+      ];
+      if (action === "grant" && order) {
+        statements.push(env.DB.prepare("UPDATE razorpay_orders SET status = 'paid', payment_id = ?, updated_at = ? WHERE order_id = ? AND status != 'refunded'").bind(paymentEntity.id, now, order.order_id));
+        statements.push(env.DB.prepare("INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'razorpay', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'razorpay', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL").bind(crypto.randomUUID(), order.user_id, paymentEntity.id));
+      } else if (action === "revoke" && order) {
+        statements.push(env.DB.prepare("UPDATE razorpay_orders SET status = 'refunded', updated_at = ? WHERE order_id = ?").bind(now, order.order_id));
+        statements.push(env.DB.prepare("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND payment_reference = ?").bind(refundEntity.payment_id));
+      }
+      await env.DB.batch(statements);
+      return json({ ok: true, action });
+    } catch {
+      return json({ error: "unavailable" }, 503);
+    }
+  }
+
   // Server-side checkout session creation: ALWAYS binds authenticated user.id,
   // ignoring any client-supplied userId / customer_id / external_customer_id.
   if (url.pathname === "/api/billing/checkout") {
@@ -288,19 +445,46 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
       return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
     }
     if (request.headers.get("origin") !== url.origin) return json({ error: "forbidden" }, 403);
-    if (!env.POLAR_ACCESS_TOKEN || !env.POLAR_PRODUCT_ID) {
+    const razorpayReady = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET && env.DB);
+    if ((!env.POLAR_ACCESS_TOKEN || !env.POLAR_PRODUCT_ID) && !razorpayReady) {
       return json({ error: "billing_unavailable" }, 503);
     }
     try {
       const { user } = await verifySession(request, env);
       if (!user) return json({ error: "unauthenticated" }, 401);
       if (request.headers.get("X-Flwr-Account") !== user.id) return json({ error: "session_changed" }, 403);
+      const quote = regionalPrice(request);
+      const { currency, amount } = quote;
+      const shown = request.headers.get("X-Flwr-Price");
+      if ((url.origin === "https://flwr.space" || shown !== null) && shown !== currency + ":" + amount) {
+        return json({ error: "price_changed" }, 409);
+      }
+      if (request.cf?.country === "IN" && currency === "inr" && razorpayReady) {
+        const already = await env.DB.prepare("SELECT status, expires_at FROM entitlements WHERE user_id = ? AND feature = 'premium'").bind(user.id).first();
+        if (already?.status === "active" && (!already.expires_at || Date.parse(already.expires_at) > Date.now())) {
+          return json({ error: "already_premium" }, 409);
+        }
+        const receipt = "flwr_" + crypto.randomUUID().replace(/-/g, "").slice(0, 28);
+        const orderResponse = await polarFetch("https://api.razorpay.com/v1/orders", {
+          method: "POST",
+          redirect: "error",
+          headers: { Authorization: razorpayAuthorization(env), "Content-Type": "application/json" },
+          body: JSON.stringify({ amount, currency: "INR", receipt, notes: { flwr_user_id: user.id, product: "premium_lifetime" } }),
+          signal: AbortSignal.timeout(10000)
+        });
+        if (!orderResponse.ok) return json({ error: "checkout_unavailable" }, 502);
+        const created = await orderResponse.json();
+        if (typeof created?.id !== "string" || created.amount !== amount || created.currency !== "INR" || created.status !== "created") {
+          return json({ error: "checkout_unavailable" }, 502);
+        }
+        const now = Math.floor(Date.now() / 1000);
+        await env.DB.prepare(
+          "INSERT INTO razorpay_orders (order_id, user_id, amount, currency, status, created_at, updated_at) VALUES (?, ?, ?, 'INR', 'created', ?, ?)"
+        ).bind(created.id, user.id, amount, now, now).run();
+        return json({ provider: "razorpay", keyId: env.RAZORPAY_KEY_ID, orderId: created.id, amount, currency: "INR", email: user.email, name: user.display_name || user.name || "" });
+      }
+      if (!env.POLAR_ACCESS_TOKEN || !env.POLAR_PRODUCT_ID) return json({ error: "billing_unavailable" }, 503);
       const apiBase = env.POLAR_API_BASE || "https://api.polar.sh";
-      const quote=regionalPrice(request);
-      const {currency,amount}=quote;
-      const shown=request.headers.get("X-Flwr-Price");
-      if ((url.origin==="https://flwr.space"||shown!==null)&&shown!==currency+":"+amount)
-        return json({error:"price_changed"},409);
       // Polar requires the organization default even when charging a local price.
       const prices = [{amount_type:"fixed",price_currency:currency,price_amount:amount}];
       if (currency !== "usd") prices.push({amount_type:"fixed",price_currency:"usd",price_amount:1200});
@@ -335,7 +519,7 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
         return json({error:"price_mismatch"},502);
       const parsed = new URL(checkout.url);
       if (parsed.protocol !== "https:" || parsed.username || parsed.password || !["polar.sh", "buy.polar.sh", "checkout.polar.sh"].includes(parsed.host)) return json({ error: "checkout_unavailable" }, 502);
-      return json({ url: parsed.href });
+      return json({ provider: "polar", url: parsed.href });
     } catch {
       return json({ error: "checkout_unavailable" }, 503);
     }

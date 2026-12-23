@@ -5,7 +5,7 @@ import { handleOtp } from "./otp.js";
 import { handleKeys } from "./keys.js";
 import { handleSync } from "./sync.js";
 import { handleBlobsAndBackups } from "./blobs.js";
-import { handleBilling } from "./billing.js";
+import { handleBilling, regionalPrice } from "./billing.js";
 import { handleAccount } from "./account.js";
 import { json } from "./json.js";
 
@@ -13,7 +13,13 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if(path==="/api/journal-vault")return journalVault(request,env);
-    if(path==="/api/features")return json({google:!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&env.GOOGLE_REDIRECT_URI===new URL(request.url).origin+"/auth/google/callback"),billing:!!(env.POLAR_ACCESS_TOKEN&&env.POLAR_PRODUCT_ID&&env.POLAR_WEBHOOK_SECRET&&env.POLAR_ORGANIZATION_ID&&env.POLAR_BENEFIT_ID&&env.BILLING_ENABLED==="true")});
+    if(path==="/api/features"){
+      const price=regionalPrice(request);
+      const polar=!!(env.POLAR_ACCESS_TOKEN&&env.POLAR_PRODUCT_ID&&env.POLAR_WEBHOOK_SECRET&&env.POLAR_ORGANIZATION_ID&&env.POLAR_BENEFIT_ID&&env.BILLING_ENABLED==="true");
+      const razorpay=!!(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET&&env.RAZORPAY_WEBHOOK_SECRET&&env.DB);
+      const provider=request.cf?.country==="IN"&&price.currency==="inr"&&razorpay?"razorpay":polar?"polar":null;
+      return json({google:!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&env.GOOGLE_REDIRECT_URI===new URL(request.url).origin+"/auth/google/callback"),billing:!!provider,polar,razorpay,provider,price});
+    }
     if (path.startsWith("/auth/otp/")) return handleOtp(request, env);
     if (path === "/auth" || path.startsWith("/auth/")) return handleAuth(request, env);
     if (path.startsWith("/api/keys/")) return handleKeys(request, env);

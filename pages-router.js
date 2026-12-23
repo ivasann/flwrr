@@ -5,10 +5,14 @@ export default {
   const prod=origin==='https://flwr.space';
   env={...env,GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID?.trim(),GOOGLE_CLIENT_SECRET:env.GOOGLE_CLIENT_SECRET?.trim()};
   const google=!!(prod&&env.DB&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
-  for(const k of ['POLAR_PRODUCT_ID','POLAR_ORGANIZATION_ID','POLAR_BENEFIT_ID','POLAR_ACCESS_TOKEN','POLAR_WEBHOOK_SECRET'])
+  for(const k of ['POLAR_PRODUCT_ID','POLAR_ORGANIZATION_ID','POLAR_BENEFIT_ID','POLAR_ACCESS_TOKEN','POLAR_WEBHOOK_SECRET','RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET'])
     env[k]=env[k]?.trim();
-  const billing=!!(google&&env.BILLING_ENABLED==='true'&&env.POLAR_ORGANIZATION_ID&&env.POLAR_PRODUCT_ID&&env.POLAR_BENEFIT_ID&&env.POLAR_ACCESS_TOKEN&&env.POLAR_WEBHOOK_SECRET);
-  if(path==='/api/features')return json({google,billing,price:regionalPrice(request)});
+  const polarReady=!!(env.BILLING_ENABLED==='true'&&env.POLAR_ORGANIZATION_ID&&env.POLAR_PRODUCT_ID&&env.POLAR_BENEFIT_ID&&env.POLAR_ACCESS_TOKEN&&env.POLAR_WEBHOOK_SECRET);
+  const razorpayReady=!!(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET&&env.RAZORPAY_WEBHOOK_SECRET&&env.DB);
+  const price=regionalPrice(request);
+  const provider=request.cf?.country==='IN'&&price.currency==='inr'&&razorpayReady?'razorpay':polarReady?'polar':null;
+  const billing=!!(google&&provider);
+  if(path==='/api/features')return json({google,billing,razorpay:razorpayReady,polar:polarReady,provider,price});
   if(path==='/health'||path==='/api/health'){
    if(!prod)return json({service:'flwr-pages',status:'isolated',release:25});
    try{
@@ -21,6 +25,8 @@ export default {
   if(path.startsWith('/auth/'))return handleAuth(request,{DB:env.DB,GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET:env.GOOGLE_CLIENT_SECRET,GOOGLE_REDIRECT_URI:origin+'/auth/google/callback'});
   if(path==='/api/journal-vault')return journalVault(request,env);
   if(prod&&env.DB&&env.POLAR_PRODUCT_ID&&env.POLAR_WEBHOOK_SECRET&&path==='/api/billing/webhooks/polar')
+    return handleBilling(request,env);
+  if(prod&&env.DB&&env.RAZORPAY_WEBHOOK_SECRET&&path==='/api/billing/webhooks/razorpay')
     return handleBilling(request,env);
   if(billing&&path.startsWith('/api/billing/'))return handleBilling(request,env);
   return json({error:'not_found'},404);

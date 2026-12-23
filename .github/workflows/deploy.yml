@@ -22,6 +22,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test backend
+        run: npm test --prefix backend
       - name: Verify frontend
         run: test -s frontend/index.html
       - name: Deploy to Cloudflare Pages

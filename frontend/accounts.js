@@ -16,10 +16,48 @@ const Cloud=(()=>{
    }catch(e){identityKnown=e.status===401}
    if(user&&features.billing)try{premium=(await api('/api/billing/entitlement')).premium===true}catch{}
  }
+ let razorpayLoader;
+ async function loadRazorpay(){
+   if(typeof window.Razorpay==='function')return;
+   if(!razorpayLoader)razorpayLoader=new Promise((resolve,reject)=>{
+     const script=document.createElement('script');
+     script.src='https://checkout.razorpay.com/v1/checkout.js';
+     script.async=true;
+     script.onload=()=>typeof window.Razorpay==='function'?resolve():reject(Error('Razorpay checkout is unavailable.'));
+     script.onerror=()=>{razorpayLoader=null;reject(Error('Razorpay checkout could not load.'))};
+     document.head.append(script);
+   });
+   await razorpayLoader;
+ }
  async function checkout(){
    if(!user){sessionStorage.setItem('flwr-return-pricing','yes');location.assign('/auth/google');return}
    const {currency,amount}=features.price;
-   const target=new URL((await api('/api/billing/checkout','POST',undefined,{'X-Flwr-Price':currency+':'+amount})).url);
+   const checkout=await api('/api/billing/checkout','POST',undefined,{'X-Flwr-Price':currency+':'+amount});
+   if(checkout.provider==='razorpay'){
+     await loadRazorpay();
+     return await new Promise((resolve,reject)=>{
+       let settled=false;
+       const finish=(callback,value)=>{if(settled)return;settled=true;callback(value)};
+       const instance=new window.Razorpay({
+         key:checkout.keyId,order_id:checkout.orderId,amount:checkout.amount,currency:checkout.currency,
+         name:'flwr.',description:'Lifetime access to flwr Premium',
+         prefill:{email:checkout.email||'',name:checkout.name||''},
+         theme:{color:'#D9A452'},
+         handler:async response=>{
+           try{
+             await api('/api/billing/verify','POST',JSON.stringify(response),{'Content-Type':'application/json'});
+             premium=true;
+             finish(resolve,true);
+             location.assign('/?billing=success');
+           }catch(error){finish(reject,error)}
+         },
+         modal:{ondismiss:()=>finish(resolve,false)}
+       });
+       instance.on('payment.failed',event=>finish(reject,Object.assign(Error(event?.error?.description||'Payment failed. Please try again.'),{status:402})));
+       try{instance.open()}catch(error){finish(reject,error)}
+     });
+   }
+   const target=new URL(checkout.url);
    if(target.protocol!=='https:'||!['polar.sh','buy.polar.sh','checkout.polar.sh'].includes(target.hostname))throw Error('Invalid checkout address');
    location.assign(target.href);
  }
@@ -88,7 +126,7 @@ const Cloud=(()=>{
    if(active()&&applied!==false)baseline=synced;
    return 'Synced '+merged.filter(e=>e.deleted!==true).length+' entries. '+conflicts+' alternate versions preserved.';
  }
- return {ready,checkout,sync,api,forget:()=>baseline.clear(),get identityKnown(){return identityKnown},get user(){return user},get google(){return !!features.google},get price(){return features.price},get billing(){return !!features.billing&&!!features.google},get premium(){return premium}};
+ return {ready,checkout,sync,api,forget:()=>baseline.clear(),get identityKnown(){return identityKnown},get user(){return user},get google(){return !!features.google},get price(){return features.price},get provider(){return features.provider||null},get billing(){return !!features.billing&&!!features.google},get premium(){return premium}};
 })();
 function activeAccount(){return Cloud.user}
 function watchAccount(lock){

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { handleBilling, verifyPolarSignature } from "../src/billing.js";
+import { handleBilling, verifyPolarSignature, verifyRazorpaySignature, verifyRazorpayWebhookSignature } from "../src/billing.js";
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -94,6 +94,31 @@ test("verifyPolarSignature accepts valid signature and rejects tampering or stal
     "webhook-timestamp": String(now - 600),
     "webhook-signature": await sign("evt_1", String(now - 600), body)
   }), SECRET, now)).ok, false);
+});
+
+
+async function signRazorpay(secret, payload) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const bytes = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));
+  return Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+}
+
+test("Razorpay checkout signature checks the server order ID and payment ID", async () => {
+  const secret = "razorpay_test_key_secret";
+  const signature = await signRazorpay(secret, "order_test_123|pay_test_456");
+  assert.equal(await verifyRazorpaySignature("order_test_123", "pay_test_456", signature, secret), true);
+  assert.equal(await verifyRazorpaySignature("order_test_123", "pay_wrong", signature, secret), false);
+  assert.equal(await verifyRazorpaySignature("order_wrong", "pay_test_456", signature, secret), false);
+  assert.equal(await verifyRazorpaySignature("order_test_123", "pay_test_456", "invalid", secret), false);
+});
+
+test("Razorpay webhook signature verifies the exact raw body", async () => {
+  const secret = "razorpay_test_webhook_secret";
+  const body = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_test_456" } } } });
+  const signature = await signRazorpay(secret, body);
+  assert.equal(await verifyRazorpayWebhookSignature(body, signature, secret), true);
+  assert.equal(await verifyRazorpayWebhookSignature(body + " ", signature, secret), false);
+  assert.equal(await verifyRazorpayWebhookSignature(body, signature, ""), false);
 });
 
 test("Polar webhook grants FLWR product once via external_customer_id, rejects other products, ignores duplicates, and revokes on refund", async () => {
