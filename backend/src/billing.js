@@ -33,7 +33,7 @@ function constantTimeEqual(a, b) {
   return diff === 0;
 }
 
-// Polar webhook secrets created on/after 2026-09-08 use Standard Webhooks:
+// Dodo and current Polar webhooks use Standard Webhooks:
 // `whsec_<base64>` where the HMAC key is the base64-decoded bytes.
 // Legacy secrets (pre-2026-09-08) used the raw UTF-8 bytes of the full string.
 function decodeWebhookSecret(secret, legacyRaw = false) {
@@ -108,16 +108,14 @@ export async function verifyRazorpayWebhookSignature(rawBody, signature, secret)
 
 
 function dodoMode(env) {
-  const key = typeof env.DODO_PAYMENTS_API_KEY === "string" ? env.DODO_PAYMENTS_API_KEY.trim() : "";
-  if (key.startsWith("dodo_test_")) return "test";
-  if (key.startsWith("dodo_live_")) return "live";
-  return ["test", "live"].includes(env.DODO_PAYMENTS_MODE) ? env.DODO_PAYMENTS_MODE : null;
+  return ["test_mode", "live_mode"].includes(env.DODO_PAYMENTS_MODE)
+    ? env.DODO_PAYMENTS_MODE : null;
 }
 
 function dodoBaseUrl(env) {
   const mode = dodoMode(env);
-  return mode === "test" ? "https://test.dodopayments.com"
-    : mode === "live" ? "https://live.dodopayments.com" : null;
+  return mode === "test_mode" ? "https://test.dodopayments.com"
+    : mode === "live_mode" ? "https://live.dodopayments.com" : null;
 }
 
 function dodoReady(env) {
@@ -135,16 +133,6 @@ export async function verifyDodoWebhookSignature(rawBody, headers, secret, nowSe
   return (await verifyPolarSignature(rawBody, headers, secret, nowSec)).ok;
 }
 
-async function fetchDodoPayment(fetcher, env, paymentId) {
-  const base = dodoBaseUrl(env);
-  if (!base) throw new Error("Dodo mode unavailable");
-  return fetcher(base + "/payments/" + encodeURIComponent(paymentId), {
-    method: "GET",
-    redirect: "error",
-    headers: { Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY },
-    signal: AbortSignal.timeout(10000)
-  });
-}
 function razorpayAuthorization(env) {
   return "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET);
 }
@@ -283,7 +271,7 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
       await env.DB.batch([
         env.DB.prepare("INSERT INTO webhook_events (event_id, provider, event_type, payload_sha256, processed_at) VALUES (?, 'razorpay', 'payment.verified', ?, ?)").bind(eventKey, digest, now),
         env.DB.prepare("UPDATE razorpay_orders SET status = 'paid', payment_id = ?, updated_at = ? WHERE order_id = ? AND user_id = ? AND status = 'created'").bind(paymentId, now, order.order_id, user.id),
-        env.DB.prepare("INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'razorpay', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'razorpay', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL").bind(crypto.randomUUID(), user.id, paymentId)
+        env.DB.prepare("INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'razorpay', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'razorpay', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL WHERE entitlements.status != 'active' OR (entitlements.expires_at IS NOT NULL AND entitlements.expires_at <= CURRENT_TIMESTAMP)").bind(crypto.randomUUID(), user.id, paymentId)
       ]);
       return json({ ok: true, premium: true });
     } catch {
@@ -344,7 +332,7 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
         statements.push(env.DB.prepare("INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'razorpay', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'razorpay', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL").bind(crypto.randomUUID(), order.user_id, paymentEntity.id));
       } else if (action === "revoke" && order) {
         statements.push(env.DB.prepare("UPDATE razorpay_orders SET status = 'refunded', updated_at = ? WHERE order_id = ?").bind(now, order.order_id));
-        statements.push(env.DB.prepare("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND payment_reference = ?").bind(refundEntity.payment_id));
+        statements.push(env.DB.prepare("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND source = 'razorpay' AND payment_reference = ?").bind(refundEntity.payment_id));
       }
       await env.DB.batch(statements);
       return json({ ok: true, action });
@@ -439,7 +427,7 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
         return json({ error: "checkout_unavailable" }, 502);
       }
       const parsed = new URL(checkout.checkout_url);
-      const allowedHosts = dodoMode(env) === "test"
+      const allowedHosts = dodoMode(env) === "test_mode"
         ? ["test.checkout.dodopayments.com"]
         : ["checkout.dodopayments.com"];
       if (parsed.protocol !== "https:" || parsed.username || parsed.password || !allowedHosts.includes(parsed.hostname)) {
@@ -466,55 +454,60 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
     if (!signature.ok) return json({ error: "invalid_signature" }, 403);
     let event;
     try { event = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
-    const eventType = String(event?.type || event?.event || "unknown");
+
+    const eventType = String(event?.type || "unknown");
+    const data = event?.data || {};
     if (!["payment.succeeded", "payment.failed", "payment.cancelled", "refund.succeeded"].includes(eventType)) {
       return json({ ok: true, ignored: true });
     }
-    const data = event?.data || {};
-    const paymentId = typeof data.payment_id === "string" ? data.payment_id : null;
-    const metadata = data.metadata || {};
-    const orderId = typeof metadata.flwr_order_id === "string" ? metadata.flwr_order_id : null;
-    const userId = typeof metadata.flwr_user_id === "string" ? metadata.flwr_user_id : null;
     const eventKey = "dodo:" + signature.eventId;
     try {
       const seen = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventKey).first();
       if (seen) return json({ ok: true, duplicate: true });
 
-      let order = null, payment = null, action = "ignored";
-      if (eventType === "payment.succeeded" || eventType === "refund.succeeded") {
-        if (!paymentId) return json({ error: "invalid_payment_event" }, 400);
-        const paymentResponse = await fetchDodoPayment(polarFetch, env, paymentId);
-        if (!paymentResponse.ok) return json({ error: "payment_verification_unavailable" }, 502);
-        payment = await paymentResponse.json();
-        if (payment.payment_id !== paymentId) return json({ error: "payment_mismatch" }, 409);
-        const cart = Array.isArray(payment.product_cart) ? payment.product_cart : [];
-        if (!cart.some(item => item?.product_id === env.DODO_PRODUCT_ID && item?.quantity === 1)) {
-          return json({ error: "product_mismatch" }, 409);
+      let order = null, action = "ignored", paymentId = null;
+      if (eventType === "payment.succeeded") {
+        paymentId = typeof data.payment_id === "string" ? data.payment_id : null;
+        const metadata = data.metadata || {};
+        const orderId = typeof metadata.flwr_order_id === "string" ? metadata.flwr_order_id : null;
+        const userId = typeof metadata.flwr_user_id === "string" ? metadata.flwr_user_id : null;
+        const cart = Array.isArray(data.product_cart) ? data.product_cart : [];
+        const productMatches = cart.some(item => item?.product_id === env.DODO_PRODUCT_ID && item?.quantity === 1);
+        const amount = data.total_amount;
+        const currencyCode = typeof data.currency === "string" ? data.currency.toUpperCase() : "";
+        if (!paymentId || !orderId || !userId || !productMatches ||
+            data.status !== "succeeded" || !Number.isSafeInteger(amount) || amount <= 0 ||
+            !/^[A-Z]{3}$/.test(currencyCode)) {
+          return json({ error: "invalid_payment_event" }, 400);
         }
-        const paymentMeta = payment.metadata || metadata;
-        const verifiedOrderId = typeof paymentMeta.flwr_order_id === "string" ? paymentMeta.flwr_order_id : orderId;
-        const verifiedUserId = typeof paymentMeta.flwr_user_id === "string" ? paymentMeta.flwr_user_id : userId;
-        if (!verifiedOrderId || !verifiedUserId) return json({ error: "payment_unmapped" }, 409);
         order = await env.DB.prepare(
-          "SELECT order_id, user_id, product_id, status, payment_id FROM dodo_payments WHERE order_id = ? AND user_id = ? AND product_id = ?"
-        ).bind(verifiedOrderId, verifiedUserId, env.DODO_PRODUCT_ID).first();
-        if (!order) return json({ error: "order_not_found" }, 404);
-        if (eventType === "payment.succeeded") {
-          if (payment.status !== "succeeded") return json({ error: "payment_not_succeeded" }, 409);
-          if (order.status === "refunded") return json({ error: "order_refunded" }, 409);
-          if (order.payment_id && order.payment_id !== paymentId) return json({ error: "order_already_paid" }, 409);
-          action = "grant";
-        } else {
-          if (payment.refund_status !== "full") return json({ ok: true, action: "partial_refund_ignored" });
-          if (order.payment_id && order.payment_id !== paymentId) return json({ error: "payment_mismatch" }, 409);
-          action = "revoke";
-        }
-      } else if (orderId && userId) {
-        order = await env.DB.prepare(
-          "SELECT order_id, user_id, product_id, status, payment_id FROM dodo_payments WHERE order_id = ? AND user_id = ? AND product_id = ?"
+          "SELECT order_id, user_id, product_id, checkout_session_id, status, payment_id FROM dodo_payments WHERE order_id = ? AND user_id = ? AND product_id = ?"
         ).bind(orderId, userId, env.DODO_PRODUCT_ID).first();
-        if (order && eventType === "payment.failed") action = "failed";
-        if (order && eventType === "payment.cancelled") action = "cancelled";
+        if (!order) return json({ error: "order_not_found" }, 404);
+        if (order.status === "refunded") return json({ error: "order_refunded" }, 409);
+        if (order.payment_id && order.payment_id !== paymentId) return json({ error: "order_already_paid" }, 409);
+        if (data.checkout_session_id && order.checkout_session_id &&
+            data.checkout_session_id !== order.checkout_session_id) return json({ error: "checkout_session_mismatch" }, 409);
+        action = "grant";
+      } else if (eventType === "refund.succeeded") {
+        paymentId = typeof data.payment_id === "string" ? data.payment_id : null;
+        if (!paymentId || data.status !== "succeeded") return json({ error: "invalid_refund_event" }, 400);
+        if (data.is_partial !== false) return json({ ok: true, action: "partial_refund_ignored" });
+        order = await env.DB.prepare(
+          "SELECT order_id, user_id, product_id, status, payment_id FROM dodo_payments WHERE payment_id = ? AND product_id = ?"
+        ).bind(paymentId, env.DODO_PRODUCT_ID).first();
+        if (!order) return json({ error: "order_not_found" }, 404);
+        action = "revoke";
+      } else {
+        const metadata = data.metadata || {};
+        const orderId = typeof metadata.flwr_order_id === "string" ? metadata.flwr_order_id : null;
+        const userId = typeof metadata.flwr_user_id === "string" ? metadata.flwr_user_id : null;
+        if (orderId && userId) {
+          order = await env.DB.prepare(
+            "SELECT order_id, user_id, product_id, status, payment_id FROM dodo_payments WHERE order_id = ? AND user_id = ? AND product_id = ?"
+          ).bind(orderId, userId, env.DODO_PRODUCT_ID).first();
+          if (order && order.status === "created") action = eventType === "payment.failed" ? "failed" : "cancelled";
+        }
       }
 
       const now = Math.floor(Date.now() / 1000);
@@ -523,12 +516,10 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
         env.DB.prepare("INSERT INTO webhook_events (event_id, provider, event_type, payload_sha256, processed_at) VALUES (?, 'dodo', ?, ?, ?)")
           .bind(eventKey, eventType, digest, now)
       ];
-      if (action === "grant" && order && payment) {
-        const amount = Number.isSafeInteger(payment.total_amount) && payment.total_amount > 0 ? payment.total_amount : 1200;
-        const currencyCode = typeof payment.currency === "string" && /^[A-Z]{3}$/.test(payment.currency) ? payment.currency : "USD";
+      if (action === "grant" && order) {
         statements.push(env.DB.prepare(
           "UPDATE dodo_payments SET status = 'paid', payment_id = ?, amount = ?, currency = ?, updated_at = ? WHERE order_id = ? AND user_id = ? AND status IN ('created','paid')"
-        ).bind(paymentId, amount, currencyCode, now, order.order_id, order.user_id));
+        ).bind(paymentId, data.total_amount, data.currency.toUpperCase(), now, order.order_id, order.user_id));
         statements.push(env.DB.prepare(
           `INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at)
            VALUES (?, ?, 'premium', 'dodo', ?, 'active', CURRENT_TIMESTAMP, NULL)
@@ -628,7 +619,9 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
                    payment_reference = COALESCE(excluded.payment_reference, entitlements.payment_reference),
                    status = 'active',
                    granted_at = CURRENT_TIMESTAMP,
-                   expires_at = NULL`
+                   expires_at = NULL
+                 WHERE entitlements.status != 'active'
+                    OR (entitlements.expires_at IS NOT NULL AND entitlements.expires_at <= CURRENT_TIMESTAMP)`
               ).bind(crypto.randomUUID(), mapped.userId, mapped.paymentRef)
             );
           }
@@ -637,7 +630,7 @@ export async function handleBilling(request, env, polarFetch = (url, options) =>
         if (mapped.paymentRef) {
           statements.push(
             env.DB.prepare(
-              "UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND payment_reference = ?"
+              "UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND source = 'polar' AND payment_reference = ?"
             ).bind(mapped.paymentRef)
           );
         } else if (mapped.userId) {
