@@ -37,7 +37,7 @@ test('source and generated health checks require all eight production tables', (
     assert.ok(match, `${path} must contain the production schema health query`);
     const actual = [...match[1].matchAll(/'([^']+)'/g)].map(value => value[1]);
     assert.deepEqual(actual, tables, `${path} must guard the same eight production tables`);
-    assert.match(source, /r\\.n===8/, `${path} must require all eight tables`);
+    assert.match(source, /r\.n===8/, `${path} must require all eight tables`);
   }
 });
 
