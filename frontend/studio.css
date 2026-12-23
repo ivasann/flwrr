@@ -534,3 +534,26 @@
 :is(#pricing,.cover-footer) .flwr-wordmark{width:54px}
 #fm-mobile-brand .flwr-wordmark{width:46px}
 @media(max-width:740px),(max-height:730px){.cover-logo .flwr-wordmark{width:78px}}
+
+
+/* FLWR tagline lockup — only the welcome/welcome-back and pricing headers. */
+#fx-auth .cover-logo .flwr-tagline-lockup,
+#fx-auth .cover-footer .flwr-tagline-lockup {
+  display:block;
+  flex:none;
+  aspect-ratio:867 / 556;
+  line-height:0;
+}
+#fx-auth .cover-logo .flwr-tagline-lockup { width:min(180px, 42vw); }
+#fx-auth .cover-footer .flwr-tagline-lockup { width:min(132px, 34vw); }
+#fx-auth .flwr-tagline-lockup img { display:block; width:100%; height:100%; object-fit:contain; }
+#fx-auth .flwr-tagline-light { display:none; }
+.fm-night #fx-auth .flwr-tagline-dark { display:none; }
+.fm-night #fx-auth .flwr-tagline-light { display:block; }
+#pricing .offer-brand img.flwr-tagline-lockup {
+  display:block;
+  flex:none;
+  width:150px;
+  height:auto;
+  max-width:calc(100vw - 112px);
+}
