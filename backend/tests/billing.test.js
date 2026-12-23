@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { handleBilling, verifyPolarSignature, verifyRazorpaySignature, verifyRazorpayWebhookSignature, verifyDodoWebhookSignature } from "../src/billing.js";
+import { handleBilling, verifyPolarSignature, verifyRazorpaySignature, verifyRazorpayWebhookSignature, verifyDodoWebhookSignature, regionalPrice } from "../src/billing.js";
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -72,6 +72,11 @@ function createMockDB() {
     }
   };
 }
+
+test("regional lifetime pricing keeps India at ₹299 and international base at $12", () => {
+  assert.deepEqual(regionalPrice({ cf: { country: "IN" } }), { currency: "inr", amount: 29900, scale: 100 });
+  assert.deepEqual(regionalPrice({ cf: { country: "US" } }), { currency: "usd", amount: 1200, scale: 100 });
+});
 
 test("verifyPolarSignature accepts valid signature and rejects tampering or stale timestamps", async () => {
   const now = 1766230000;
@@ -293,7 +298,7 @@ function createDodoMockDB({ entitlement = null } = {}) {
               if (row && row.payment_id === args[2]) row.status = "refunded";
             } else if (sql.includes("UPDATE entitlements SET status = 'revoked'")) {
               const row = entitlements.get("user_abc");
-              if (row && row.source === args[0] && row.payment_reference === args[1]) row.status = "revoked";
+              if (row && row.source === "dodo" && row.payment_reference === args[0]) row.status = "revoked";
             } else if (sql.includes("INSERT INTO entitlements")) {
               const [, userId, paymentRef] = args;
               const old = entitlements.get(userId);
