@@ -1,6 +1,6 @@
 /* First visit and closed journal */
 #fx-auth {
-  --paper:#faf8f1; --type:#22241e; --soft:#585951; --rule:#d9d6cb; --poppy:#c73920;
+  --paper:#FFFFFF; --type:#111315; --soft:#7F868C; --rule:#ECEEEF; --poppy:#111315;
   --display:"Gilda Display", Georgia, serif;
   position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
   padding:0; margin:0; border:0; background:var(--paper); color:var(--type);
@@ -8,7 +8,7 @@
   overflow:auto; overscroll-behavior:contain; user-select:text;
 }
 #fx-auth::backdrop {background:var(--paper)}
-.fm-night #fx-auth {--paper:#222522; --type:#fbf4e7; --soft:#c6c7bb; --rule:#474a44; --poppy:#ff8064}
+.fm-night #fx-auth {--paper:#171717; --type:#F2F2F2; --soft:#8A8A8A; --rule:#262626; --poppy:#F2F2F2}
 #fx-auth [hidden],#fx-auth:not([open]),.fm-night #fx-theme .moon,#fx-theme .sun {display:none}
 .fm-night #fx-theme .sun {display:block}
 #fx-auth :where(button,summary) {cursor:pointer; touch-action:manipulation}
@@ -28,8 +28,8 @@
 #fx-heading {font:400 clamp(54px,7.75vw,129px)/1.01 var(--display); letter-spacing:-.064em; margin-left:-.045em}
 #fx-heading em {font:italic 380 1.11em/.75 "Crimson Pro",Georgia,serif; letter-spacing:-.055em; color:var(--poppy)}
 .start,#open-library {gap:10px; font-weight:550; min-height:54px; transition:color .2s, background-color .2s}
-.start {gap:22px; border-radius:40px; background:var(--type); color:var(--paper); padding:0 26px; justify-content:center}
-.start:hover {background:var(--poppy);color:var(--paper)}
+.start {gap:22px; border-radius:40px; background:var(--type); color:var(--primary-on) padding:0 26px; justify-content:center}
+.start:hover {background:var(--poppy);color:var(--primary-on)}
 .start svg {transition:transform .22s}
 .start:hover svg {transform:translateX(3px)}
 .features {border-block:1px solid var(--rule); display:grid; grid-template-columns:repeat(3,1fr); padding:clamp(34px,5vh,62px) 0; scroll-margin-block-start:32px}
