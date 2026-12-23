@@ -17,8 +17,13 @@ export default {
   if(path==='/health'||path==='/api/health'){
    if(!prod)return json({service:'flwr-pages',status:'isolated',release:26});
    try{
-    const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('users','oauth_attempts','sessions','account_deletions','journal_vaults','entitlements','webhook_events','razorpay_orders','dodo_payments')").first();
-    if(r.n===9)return json({service:'flwr-pages',database:'connected',release:26});
+    const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('users','oauth_attempts','sessions','account_deletions','journal_vaults','entitlements','webhook_events','razorpay_orders')").first();
+    if(r.n!==8)throw new Error('base schema incomplete');
+    if(env.DODO_PAYMENTS_ENABLED==='true'){
+     const d=await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='dodo_payments'").first();
+     if(d.n!==1)throw new Error('dodo schema incomplete');
+    }
+    return json({service:'flwr-pages',database:'connected',release:26});
    }catch{}
    return json({error:'database_unavailable'},503);
   }
@@ -27,7 +32,7 @@ export default {
   if(path==='/api/journal-vault')return journalVault(request,env);
   if(prod&&env.DB&&env.RAZORPAY_WEBHOOK_SECRET&&path==='/api/billing/webhooks/razorpay')
     return handleBilling(request,env);
-  if(prod&&env.DB&&env.DODO_PAYMENTS_WEBHOOK_KEY&&path==='/api/billing/webhooks/dodo')
+  if(prod&&env.DB&&env.DODO_PAYMENTS_ENABLED==='true'&&env.DODO_PAYMENTS_WEBHOOK_KEY&&path==='/api/billing/webhooks/dodo')
     return handleBilling(request,env);
   if(prod&&env.DB&&env.POLAR_PRODUCT_ID&&env.POLAR_WEBHOOK_SECRET&&path==='/api/billing/webhooks/polar')
     return handleBilling(request,env);
