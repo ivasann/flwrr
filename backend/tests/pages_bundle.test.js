@@ -29,7 +29,7 @@ test('generated Pages Worker matches the build script inputs', () => {
 test('source and generated health checks require all eight production tables', () => {
   const tables = [
     'users', 'oauth_attempts', 'sessions', 'account_deletions',
-    'journal_vaults', 'entitlements', 'webhook_events', 'razorpay_orders'
+    'journal_vaults', 'entitlements', 'webhook_events', 'razorpay_orders', 'dodo_payments'
   ];
   for (const path of ['pages-router.js', 'frontend/_worker.js']) {
     const source = read(path);
@@ -47,7 +47,7 @@ test('generated Worker retains Razorpay, Polar and journal/auth handlers', () =>
     '/api/billing/checkout', '/api/billing/verify',
     '/api/billing/webhooks/razorpay', 'verifyRazorpaySignature',
     'verifyRazorpayWebhookSignature', 'payment.status !== "captured"',
-    'refund.processed', '/api/billing/webhooks/polar',
+    'refund.processed', '/api/billing/webhooks/dodo', 'verifyDodoWebhookSignature', '/api/billing/webhooks/polar',
     'handleAuth', 'journalVault', '/api/features', '/api/journal-vault'
   ]) assert.ok(worker.includes(marker), `Generated Worker is missing ${marker}`);
 });
