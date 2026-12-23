@@ -33,7 +33,7 @@ test('source and generated health checks require all eight production tables', (
   ];
   for (const path of ['pages-router.js', 'frontend/_worker.js']) {
     const source = read(path);
-    const match = source.match(/SELECT COUNT\\(\\*\\) AS n FROM sqlite_master WHERE type='table' AND name IN \\(([^)]*)\\)/);
+    const match = source.match(/SELECT COUNT\(\*\) AS n FROM sqlite_master WHERE type='table' AND name IN \(([^)]*)\)/);
     assert.ok(match, `${path} must contain the production schema health query`);
     const actual = [...match[1].matchAll(/'([^']+)'/g)].map(value => value[1]);
     assert.deepEqual(actual, tables, `${path} must guard the same eight production tables`);
