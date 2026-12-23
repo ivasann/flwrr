@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { handleBilling, verifyPolarSignature, verifyRazorpaySignature, verifyRazorpayWebhookSignature } from "../src/billing.js";
+import { handleBilling, verifyPolarSignature, verifyRazorpaySignature, verifyRazorpayWebhookSignature, verifyDodoWebhookSignature } from "../src/billing.js";
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -251,4 +251,133 @@ test("Dodo webhook fails closed when its dedicated signing secret is absent", as
     body: JSON.stringify({ type: "payment.succeeded", data: {} })
   }), { DB: createMockDB(), DODO_PAYMENTS_API_KEY: "dodo_test_fake", DODO_PRODUCT_ID: PRODUCT_ID });
   assert.equal(r.status, 503);
+});
+
+function createDodoMockDB({ entitlement = null } = {}) {
+  const events = new Map();
+  const rows = new Map([["order_abc", {
+    order_id: "order_abc", user_id: "user_abc", product_id: PRODUCT_ID,
+    checkout_session_id: "cks_test_abc", payment_id: null, amount: 1200,
+    currency: "USD", status: "created"
+  }]]);
+  const entitlements = new Map(entitlement ? [["user_abc", { ...entitlement }]] : []);
+  return {
+    events, rows, entitlements,
+    async batch(statements) { for (const stmt of statements) await stmt.run(); },
+    prepare(sql) {
+      return { bind(...args) {
+        return {
+          async first() {
+            if (sql.includes("SELECT event_id FROM webhook_events")) return events.has(args[0]) ? { event_id: args[0] } : null;
+            if (sql.includes("FROM dodo_payments WHERE order_id = ? AND user_id = ? AND product_id = ?")) {
+              const row = rows.get(args[0]);
+              return row && row.user_id === args[1] && row.product_id === args[2] ? { ...row } : null;
+            }
+            if (sql.includes("FROM dodo_payments WHERE payment_id = ? AND product_id = ?")) {
+              const row = [...rows.values()].find(item => item.payment_id === args[0] && item.product_id === args[1]);
+              return row ? { ...row } : null;
+            }
+            return null;
+          },
+          async run() {
+            if (sql.includes("INSERT INTO webhook_events")) {
+              if (events.has(args[0])) throw new Error("duplicate");
+              events.set(args[0], { event_id: args[0] });
+            } else if (sql.includes("UPDATE dodo_payments SET status = 'paid'")) {
+              const row = rows.get(args[4]);
+              if (row && row.user_id === args[5] && ["created", "paid"].includes(row.status)) {
+                row.status = "paid"; row.payment_id = args[0]; row.amount = args[1]; row.currency = args[2];
+              }
+            } else if (sql.includes("UPDATE dodo_payments SET status = 'refunded'")) {
+              const row = rows.get(args[1]);
+              if (row && row.payment_id === args[2]) row.status = "refunded";
+            } else if (sql.includes("UPDATE entitlements SET status = 'revoked'")) {
+              const row = entitlements.get("user_abc");
+              if (row && row.source === args[0] && row.payment_reference === args[1]) row.status = "revoked";
+            } else if (sql.includes("INSERT INTO entitlements")) {
+              const [, userId, paymentRef] = args;
+              const old = entitlements.get(userId);
+              const active = old?.status === "active" && (!old.expires_at || Date.parse(old.expires_at) > Date.now());
+              if (!active) entitlements.set(userId, {
+                user_id: userId, source: "dodo", payment_reference: paymentRef,
+                status: "active", expires_at: null
+              });
+            }
+            return { success: true };
+          }
+        };
+      }};
+    }
+  };
+}
+
+async function postDodoWebhook(db, eventId, event, secret = SECRET) {
+  const body = JSON.stringify(event);
+  const ts = String(Math.floor(Date.now() / 1000));
+  return handleBilling(new Request("https://flwr.space/api/billing/webhooks/dodo", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "webhook-id": eventId,
+      "webhook-timestamp": ts,
+      "webhook-signature": await sign(eventId, ts, body, secret)
+    },
+    body
+  }), {
+    DB: db, DODO_PAYMENTS_API_KEY: "dodo_test_example", DODO_PRODUCT_ID: PRODUCT_ID,
+    DODO_WEBHOOK_SECRET: secret, DODO_PAYMENTS_MODE: "test_mode"
+  });
+}
+
+test("Dodo payment.succeeded grants only the matching order and deduplicates the signed webhook", async () => {
+  const db = createDodoMockDB();
+  const event = { type: "payment.succeeded", data: {
+    payment_id: "pay_dodo_abc", checkout_session_id: "cks_test_abc",
+    status: "succeeded", total_amount: 1200, currency: "USD",
+    product_cart: [{ product_id: PRODUCT_ID, quantity: 1 }],
+    metadata: { flwr_order_id: "order_abc", flwr_user_id: "user_abc" }
+  }};
+  const first = await postDodoWebhook(db, "dodo_evt_paid", event);
+  assert.equal(first.status, 200);
+  assert.deepEqual(await first.json(), { ok: true, action: "grant" });
+  assert.equal(db.rows.get("order_abc").status, "paid");
+  assert.equal(db.entitlements.get("user_abc").source, "dodo");
+  const duplicate = await postDodoWebhook(db, "dodo_evt_paid", event);
+  assert.deepEqual(await duplicate.json(), { ok: true, duplicate: true });
+});
+
+test("Dodo full refund revokes only its matching Dodo entitlement; partial refund is ignored", async () => {
+  const db = createDodoMockDB();
+  const paid = { type: "payment.succeeded", data: {
+    payment_id: "pay_dodo_abc", status: "succeeded", total_amount: 1200, currency: "USD",
+    product_cart: [{ product_id: PRODUCT_ID, quantity: 1 }],
+    metadata: { flwr_order_id: "order_abc", flwr_user_id: "user_abc" }
+  }};
+  assert.equal((await postDodoWebhook(db, "dodo_evt_paid2", paid)).status, 200);
+  const partial = await postDodoWebhook(db, "dodo_evt_refund_partial", { type: "refund.succeeded", data: {
+    payment_id: "pay_dodo_abc", refund_id: "ref_partial", status: "succeeded", is_partial: true
+  }});
+  assert.deepEqual(await partial.json(), { ok: true, action: "partial_refund_ignored" });
+  assert.equal(db.entitlements.get("user_abc").status, "active");
+  const full = await postDodoWebhook(db, "dodo_evt_refund_full", { type: "refund.succeeded", data: {
+    payment_id: "pay_dodo_abc", refund_id: "ref_full", status: "succeeded", is_partial: false
+  }});
+  assert.deepEqual(await full.json(), { ok: true, action: "revoke" });
+  assert.equal(db.rows.get("order_abc").status, "refunded");
+  assert.equal(db.entitlements.get("user_abc").status, "revoked");
+});
+
+test("Dodo grant never replaces an already active premium entitlement from another provider", async () => {
+  const db = createDodoMockDB({ entitlement: {
+    user_id: "user_abc", source: "polar", payment_reference: "old_polar_order",
+    status: "active", expires_at: null
+  }});
+  const event = { type: "payment.succeeded", data: {
+    payment_id: "pay_dodo_preserve", status: "succeeded", total_amount: 1200, currency: "USD",
+    product_cart: [{ product_id: PRODUCT_ID, quantity: 1 }],
+    metadata: { flwr_order_id: "order_abc", flwr_user_id: "user_abc" }
+  }};
+  assert.equal((await postDodoWebhook(db, "dodo_evt_preserve", event)).status, 200);
+  assert.equal(db.entitlements.get("user_abc").source, "polar");
+  assert.equal(db.entitlements.get("user_abc").payment_reference, "old_polar_order");
 });
