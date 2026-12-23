@@ -8,7 +8,7 @@ const SHELL = [
   "stationery.css", "studio.css",
 
   "fonts/gilda-display.woff2", "fonts/crimson-pro.woff2", "fonts/crimson-pro-italic.woff2",
-  "fonts/dm-sans.woff2", "fonts/dm-mono.woff2", "brand/wordmark.svg", "brand/favicon.svg", "brand/icon-squircle.svg", "brand/icon-squircle-light.svg", "brand/brand-tokens.css", "brand/favicon-16.png", "brand/favicon-32.png", "brand/apple-touch-icon.png", "brand/icon-192.png", "brand/icon-512.png"
+  "fonts/dm-sans.woff2", "fonts/dm-mono.woff2", "brand/wordmark.svg", "brand/favicon.svg", "brand/icon-squircle.svg", "brand/icon-squircle-light.svg", "brand/brand-tokens.css", "brand/favicon-16.png", "brand/favicon-32.png", "brand/apple-touch-icon.png", "brand/icon-192.png"
 ].map(file => new URL(file, BASE).href);
 const scenes = [
   "scenes/pricing.webp","scenes/desk.jpg","scenes/page.jpg",
