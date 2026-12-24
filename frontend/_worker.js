@@ -297,7 +297,8 @@ async function fetchRazorpayPayment(fetcher, env, paymentId) {
 function dodoMode(env) {
   const key = typeof env.DODO_PAYMENTS_API_KEY === "string" ? env.DODO_PAYMENTS_API_KEY.trim() : "";
   if (key.startsWith("dodo_test_")) return "test_mode";
-  return "live_mode";
+  if (key.startsWith("dodo_live_")) return "live_mode";
+  return env.DODO_PAYMENTS_ENVIRONMENT === "test_mode" ? "test_mode" : "live_mode";
 }
 
 function dodoBaseUrl(env) {
@@ -318,6 +319,29 @@ async function fetchDodoPayment(fetcher, env, paymentId) {
     redirect: "error",
     headers: { Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY },
     signal: AbortSignal.timeout(10000)
+  });
+}
+
+const DODO_WEBHOOK_TOLERANCE = 300;
+
+async function verifyDodoWebhookSignature(rawBody, headers, secret, now = Math.floor(Date.now() / 1000)) {
+  if (typeof rawBody !== "string" || typeof secret !== "string" || !secret.startsWith("whsec_")) return false;
+  const id = headers.get("webhook-id");
+  const timestamp = headers.get("webhook-timestamp");
+  const signatureHeader = headers.get("webhook-signature");
+  if (!id || !timestamp || !signatureHeader || !/^\d+$/.test(timestamp)) return false;
+  if (Math.abs(now - Number(timestamp)) > DODO_WEBHOOK_TOLERANCE) return false;
+  let keyBytes;
+  try { keyBytes = Uint8Array.from(atob(secret.slice(6)), c => c.charCodeAt(0)); } catch { return false; }
+  if (!keyBytes.length) return false;
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const expected = hex(new Uint8Array(await crypto.subtle.sign("HMAC", key, utf8.encode(id + "." + timestamp + "." + rawBody))));
+  return signatureHeader.split(" ").some(part => {
+    const [version, value] = part.split(",");
+    if (version !== "v1" || !value) return false;
+    let bytes;
+    try { bytes = Uint8Array.from(atob(value), c => c.charCodeAt(0)); } catch { return false; }
+    return constantTimeHexEqual(hex(bytes), expected);
   });
 }
 
@@ -380,6 +404,58 @@ async function handleBilling(request, env, fetcher = (url, options) => globalThi
         grantedAt: row ? row.granted_at : null,
         expiresAt: row ? row.expires_at : null
       });
+    } catch {
+      return json({ error: "unavailable" }, 503);
+    }
+  }
+
+  if (url.pathname === "/api/billing/webhooks/dodo") {
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    const secret = typeof env.DODO_PAYMENTS_WEBHOOK_KEY === "string" ? env.DODO_PAYMENTS_WEBHOOK_KEY.trim() : "";
+    if (!env.DB || !secret || !dodoReady(env)) return json({ error: "billing_unavailable" }, 503);
+    if (Number(request.headers.get("content-length")) > MAX_WEBHOOK_BYTES) return json({ error: "payload_too_large" }, 413);
+    let rawBody;
+    try { rawBody = await request.text(); } catch { return json({ error: "invalid_request" }, 400); }
+    if (utf8.encode(rawBody).byteLength > MAX_WEBHOOK_BYTES) return json({ error: "payload_too_large" }, 413);
+    if (!(await verifyDodoWebhookSignature(rawBody, request.headers, secret))) {
+      return json({ error: "invalid_signature" }, 403);
+    }
+    let event;
+    try { event = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
+    const eventType = String(event?.type || "unknown");
+    if (!["payment.succeeded", "refund.succeeded"].includes(eventType)) return json({ ok: true, ignored: true });
+    const paymentId = event?.data?.payment_id;
+    if (typeof paymentId !== "string" || !/^[A-Za-z0-9_-]{5,128}$/.test(paymentId)) return json({ ok: true, ignored: true });
+    const eventKey = "dodo:" + (request.headers.get("webhook-id") || await sha256Hex(rawBody));
+    try {
+      const duplicate = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventKey).first();
+      if (duplicate) return json({ ok: true, duplicate: true });
+      // The webhook is only a trigger: the payment is re-read from Dodo before any entitlement changes.
+      const paymentResponse = await fetchDodoPayment(fetcher, env, paymentId);
+      if (!paymentResponse.ok) return json({ error: "payment_verification_unavailable" }, 502);
+      const payment = await paymentResponse.json();
+      if (payment?.payment_id !== paymentId) return json({ ok: true, action: "ignored" });
+      const now = Math.floor(Date.now() / 1000);
+      const digest = await sha256Hex(rawBody);
+      const statements = [
+        env.DB.prepare("INSERT INTO webhook_events (event_id, provider, event_type, payload_sha256, processed_at) VALUES (?, 'dodo', ?, ?, ?)").bind(eventKey, eventType, digest, now)
+      ];
+      let action = "ignored";
+      const userId = payment.metadata?.flwr_user_id;
+      if (payment.refund_status === "full") {
+        statements.push(env.DB.prepare("UPDATE entitlements SET status = 'revoked' WHERE feature = 'premium' AND source = 'dodo' AND payment_reference = ?").bind(paymentId));
+        action = "revoke";
+      } else if (payment.status === "succeeded" && typeof userId === "string" && userId) {
+        const owner = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(userId).first();
+        if (owner && verifyDodoPayment(payment, userId, env.DODO_PRODUCT_ID, paymentId)) {
+          statements.push(env.DB.prepare(
+            "INSERT INTO entitlements (id, user_id, feature, source, payment_reference, status, granted_at, expires_at) VALUES (?, ?, 'premium', 'dodo', ?, 'active', CURRENT_TIMESTAMP, NULL) ON CONFLICT(user_id, feature) DO UPDATE SET source = 'dodo', payment_reference = excluded.payment_reference, status = 'active', granted_at = CURRENT_TIMESTAMP, expires_at = NULL WHERE entitlements.status != 'active' OR (entitlements.expires_at IS NOT NULL AND entitlements.expires_at <= CURRENT_TIMESTAMP)"
+          ).bind(crypto.randomUUID(), userId, paymentId));
+          action = "grant";
+        }
+      }
+      await env.DB.batch(statements);
+      return json({ ok: true, action });
     } catch {
       return json({ error: "unavailable" }, 503);
     }
@@ -691,13 +767,13 @@ export default {
   const price=regionalPrice(request);
   const provider=request.cf?.country==='IN'&&price.currency==='inr'&&razorpayReady?'razorpay':request.cf?.country!=='IN'&&dodoReady?'dodo':null;
   const billing=!!(google&&provider);
-  if(path==='/api/features')return json({google,billing,razorpay:razorpayReady,dodo:dodoReady,polar:false,provider,price});
+  if(path==='/api/features')return json({google,billing,entitlement:!!(google&&env.DB),razorpay:razorpayReady,dodo:dodoReady,polar:false,provider,price});
   if(path==='/health'||path==='/api/health'){
    if(!prod)return json({service:'flwr-pages',status:'isolated',release:27});
    try{
     const r=await env.DB.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('users','oauth_attempts','sessions','account_deletions','journal_vaults','entitlements','webhook_events','razorpay_orders')").first();
     if(r.n!==8)throw new Error('base schema incomplete');
-        return json({service:'flwr-pages',database:'connected',release:26});
+        return json({service:'flwr-pages',database:'connected',release:27});
    }catch{}
    return json({error:'database_unavailable'},503);
   }
@@ -706,7 +782,7 @@ export default {
   if(path==='/api/journal-vault')return journalVault(request,env);
   if(prod&&env.DB&&env.RAZORPAY_WEBHOOK_SECRET&&path==='/api/billing/webhooks/razorpay')
     return handleBilling(request,env);
-      if(billing&&path.startsWith('/api/billing/'))return handleBilling(request,env);
+  if(google&&env.DB&&path.startsWith('/api/billing/'))return handleBilling(request,env);
   return json({error:'not_found'},404);
  }
 };

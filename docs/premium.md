@@ -12,14 +12,17 @@ Premium is a single lifetime purchase, never a subscription. India pays ₹299 t
 | RAZORPAY_WEBHOOK_SECRET | Verifies the `x-razorpay-signature` webhook header |
 | DODO_PAYMENTS_API_KEY | Dodo checkout session creation and payment lookup |
 | DODO_PRODUCT_ID | The single Dodo lifetime product |
+| DODO_PAYMENTS_WEBHOOK_KEY | Verifies the Standard Webhooks signature on the Dodo webhook |
 
-Keep secrets in Pages. Do not put values in client code, chat, Git or screenshots. A missing secret keeps that provider's checkout hidden and returns 503 from its endpoints. `dodo_test_` API keys select the Dodo test host automatically; any other key is treated as live.
+Keep secrets in Pages. Do not put values in client code, chat, Git or screenshots. A missing secret keeps that provider's checkout hidden and returns 503 from its endpoints. `dodo_test_` API keys select the Dodo test host, `dodo_live_` keys the live host, and an unprefixed key follows `DODO_PAYMENTS_ENVIRONMENT` (`test_mode` or live).
 
 ## Entitlement
 
 `entitlements` holds one row per account and feature (`user_id`, `feature`, `source`, `payment_reference`, `status`, `granted_at`, `expires_at`). `GET /api/billing/entitlement` returns `premium: true` only when the row is `active` and not expired, and the request must carry the same `X-Flwr-Account` as the signed-in session. Premium is granted only by the Worker after it has verified the payment with the provider; a redirect from checkout never grants anything by itself. An already active entitlement from another provider is never overwritten.
 
-Razorpay orders are stored in `razorpay_orders` with the server amount and the owning user. Dodo has no local payment table: the Worker reads the payment from the Dodo API during confirmation and again when checking an existing entitlement, which is also how a full refund revokes access.
+Razorpay orders are stored in `razorpay_orders` with the server amount and the owning user. Dodo has no local payment table: the Worker reads the payment from the Dodo API during confirmation, on every Dodo webhook, and again when checking an existing entitlement. A full refund revokes access from the webhook, and the entitlement check reconciles a missed webhook on the customer's next request.
+
+The entitlement check is available to every signed-in account as soon as authentication and the database are configured (`entitlement` in `/api/features`); it does not depend on which payment provider is configured for the visitor's country.
 
 ## Checks before selling
 

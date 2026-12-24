@@ -14,7 +14,7 @@ const Cloud=(()=>{
      if(result.user?.id)user={...result.user,name:result.user.display_name||result.user.email};
      identityKnown=!!user;
    }catch(e){identityKnown=e.status===401}
-   if(user&&features.billing)try{premium=(await api('/api/billing/entitlement')).premium===true}catch{}
+   if(user&&(features.billing||features.entitlement))try{premium=(await api('/api/billing/entitlement')).premium===true}catch{}
    const returned=new URLSearchParams(location.search);
    const paymentId=returned.get('payment_id');
    if(user&&returned.get('billing')==='success'&&returned.get('status')==='succeeded'&&paymentId){

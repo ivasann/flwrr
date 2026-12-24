@@ -10,6 +10,8 @@ on:
       - "backend/src/**"
       - "backend/tests/**"
       - "backend/migrations/**"
+      - "frontend/**"
+      - "tests/**"
       - "check-pages.mjs"
       - ".github/workflows/verify-pages.yml"
   pull_request:
@@ -20,6 +22,8 @@ on:
       - "backend/src/**"
       - "backend/tests/**"
       - "backend/migrations/**"
+      - "frontend/**"
+      - "tests/**"
       - "check-pages.mjs"
       - ".github/workflows/verify-pages.yml"
 
@@ -47,3 +51,5 @@ jobs:
         run: npm test --prefix backend
       - name: Run Pages Worker smoke checks
         run: node check-pages.mjs
+      - name: Run frontend unit tests
+        run: node --test tests/*.test.mjs

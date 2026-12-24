@@ -7,6 +7,7 @@ import {
   verifyRazorpaySignature,
   verifyRazorpayWebhookSignature,
   verifyDodoPayment,
+  verifyDodoWebhookSignature,
   regionalPrice
 } from "../src/billing.js";
 
@@ -112,6 +113,16 @@ function dodoPayment(overrides = {}) {
     product_cart: [{ product_id: "prod_flwr", quantity: 1 }],
     ...overrides
   };
+}
+
+
+const DODO_WEBHOOK_SECRET = "whsec_" + btoa("flwr-test-webhook-secret-32-bytes");
+
+async function signWebhook(id, timestamp, body, secret = DODO_WEBHOOK_SECRET) {
+  const keyBytes = Uint8Array.from(atob(secret.slice(6)), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${id}.${timestamp}.${body}`)));
+  return "v1," + btoa(String.fromCharCode(...signature));
 }
 
 test("regional lifetime pricing keeps India at ₹299 and international base at $12", () => {
@@ -493,4 +504,103 @@ test("Dodo entitlement re-check revokes premium after a full refund and survives
   const result = await refunded.json();
   assert.equal(result.premium, false);
   assert.equal(result.status, "revoked");
+});
+
+test("Dodo webhook signature verifies the Standard Webhooks signature over the original body", async () => {
+  const now = Math.floor(Date.now() / 1000);
+  const body = JSON.stringify({ type: "payment.succeeded", data: { payment_id: "pay_dodo_1" } });
+  const headers = new Headers({
+    "webhook-id": "dodo_evt_1",
+    "webhook-timestamp": String(now),
+    "webhook-signature": await signWebhook("dodo_evt_1", String(now), body)
+  });
+  assert.equal(await verifyDodoWebhookSignature(body, headers, DODO_WEBHOOK_SECRET, now), true);
+  assert.equal(await verifyDodoWebhookSignature(body + " ", headers, DODO_WEBHOOK_SECRET, now), false);
+  assert.equal(await verifyDodoWebhookSignature(body, headers, DODO_WEBHOOK_SECRET, now - 600), false);
+  assert.equal(await verifyDodoWebhookSignature(body, headers, "whsec_" + btoa("another-secret"), now), false);
+  assert.equal(await verifyDodoWebhookSignature(body, headers, "not-a-webhook-secret", now), false);
+  assert.equal(await verifyDodoWebhookSignature(body, new Headers({
+    "webhook-id": "dodo_evt_1", "webhook-timestamp": String(now), "webhook-signature": "v1,AAAA"
+  }), DODO_WEBHOOK_SECRET, now), false);
+});
+
+test("Dodo webhook re-reads the payment, grants once and revokes a full refund", async t => {
+  const db = createDB();
+  t.after(() => db.sqlite.close());
+  db.sqlite.prepare("INSERT INTO users (id, auth_subject, email) VALUES ('buyer', 'google:buyer', 'buyer@example.com')").run();
+  const env = { DB: db, ...DODO_ENV, DODO_PAYMENTS_WEBHOOK_KEY: DODO_WEBHOOK_SECRET };
+  const post = async (eventId, event, payment) => {
+    const body = JSON.stringify(event);
+    const timestamp = String(Math.floor(Date.now() / 1000));
+    return handleBilling(new Request(ORIGIN + "/api/billing/webhooks/dodo", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "webhook-id": eventId,
+        "webhook-timestamp": timestamp,
+        "webhook-signature": await signWebhook(eventId, timestamp, body)
+      },
+      body
+    }), env, async url => {
+      assert.equal(url, "https://test.dodopayments.com/payments/" + encodeURIComponent(payment.payment_id));
+      return Response.json(payment);
+    });
+  };
+
+  const granted = await post("dodo_evt_paid", { type: "payment.succeeded", data: { payment_id: "pay_dodo_1" } }, dodoPayment());
+  assert.equal(granted.status, 200);
+  assert.deepEqual(await granted.json(), { ok: true, action: "grant" });
+  assert.equal(db.sqlite.prepare("SELECT status, source FROM entitlements WHERE user_id = 'buyer'").get().status, "active");
+
+  const duplicate = await post("dodo_evt_paid", { type: "payment.succeeded", data: { payment_id: "pay_dodo_1" } }, dodoPayment());
+  assert.deepEqual(await duplicate.json(), { ok: true, duplicate: true });
+
+  const otherProduct = await post("dodo_evt_other", { type: "payment.succeeded", data: { payment_id: "pay_dodo_2" } },
+    dodoPayment({ payment_id: "pay_dodo_2", product_cart: [{ product_id: "prod_other", quantity: 1 }] }));
+  assert.deepEqual(await otherProduct.json(), { ok: true, action: "ignored" });
+
+  const unknownUser = await post("dodo_evt_ghost", { type: "payment.succeeded", data: { payment_id: "pay_dodo_3" } },
+    dodoPayment({ payment_id: "pay_dodo_3", metadata: { flwr_user_id: "ghost", flwr_product_id: "prod_flwr" } }));
+  assert.deepEqual(await unknownUser.json(), { ok: true, action: "ignored" });
+
+  const ignored = await post("dodo_evt_ignored", { type: "payment.failed", data: { payment_id: "pay_dodo_4" } }, dodoPayment());
+  assert.deepEqual(await ignored.json(), { ok: true, ignored: true });
+
+  const refunded = await post("dodo_evt_refund", { type: "refund.succeeded", data: { payment_id: "pay_dodo_1" } },
+    dodoPayment({ refund_status: "full" }));
+  assert.deepEqual(await refunded.json(), { ok: true, action: "revoke" });
+  assert.equal(db.sqlite.prepare("SELECT status FROM entitlements WHERE user_id = 'buyer'").get().status, "revoked");
+});
+
+test("Dodo webhook fails closed on a bad signature or missing signing secret", async t => {
+  const db = createDB();
+  t.after(() => db.sqlite.close());
+  const body = JSON.stringify({ type: "payment.succeeded", data: { payment_id: "pay_dodo_1" } });
+  const request = () => new Request(ORIGIN + "/api/billing/webhooks/dodo", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json", "webhook-id": "dodo_evt_bad",
+      "webhook-timestamp": String(Math.floor(Date.now() / 1000)), "webhook-signature": "v1,AAAA"
+    },
+    body
+  });
+  assert.equal((await handleBilling(request(), { DB: db, ...DODO_ENV })).status, 503);
+  assert.equal((await handleBilling(request(), { DB: db, ...DODO_ENV, DODO_PAYMENTS_WEBHOOK_KEY: DODO_WEBHOOK_SECRET })).status, 403);
+});
+
+test("an unprefixed Dodo key only reaches the test host when the environment says so", async t => {
+  const db = createDB();
+  t.after(() => db.sqlite.close());
+  const cookie = await seedSession(db, "buyer", "buyer@example.com");
+  let target;
+  const response = await handleBilling(
+    checkoutRequest({ cookie, country: "US", price: "usd:1200" }),
+    { DB: db, DODO_PAYMENTS_API_KEY: "unprefixed-key", DODO_PRODUCT_ID: "prod_flwr", DODO_PAYMENTS_ENVIRONMENT: "test_mode" },
+    async url => {
+      target = url;
+      return Response.json({ session_id: "cks_test_flwr", checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr" });
+    }
+  );
+  assert.equal(response.status, 200);
+  assert.equal(target, "https://test.dodopayments.com/checkouts");
 });

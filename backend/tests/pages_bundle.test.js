@@ -39,6 +39,7 @@ test('source and generated health checks require the eight base tables and no Do
     assert.deepEqual(actual, tables, `${path} must guard the eight base tables`);
     assert.match(source, /r\.n!==8/, `${path} must require the eight-table base schema`);
     assert.doesNotMatch(source, /dodo_payments/, `${path} must not require a Dodo payment table`);
+    assert.doesNotMatch(source, /release:26/, `${path} must report one release number`);
   }
 });
 
@@ -49,8 +50,9 @@ test('generated Worker retains Razorpay, Dodo and journal/auth handlers', () => 
     '/api/billing/webhooks/razorpay', 'verifyRazorpaySignature',
     'verifyRazorpayWebhookSignature', 'payment.status !== \"captured\"',
     'refund.processed', '/api/billing/dodo/confirm', 'verifyDodoPayment',
+    '/api/billing/webhooks/dodo', 'verifyDodoWebhookSignature',
     'handleAuth', 'journalVault', '/api/features', '/api/journal-vault'
   ]) assert.ok(worker.includes(marker), `Generated Worker is missing ${marker}`);
-  for (const marker of ['webhooks/polar', 'webhooks/dodo', 'verifyPolarSignature', 'verifyDodoWebhookSignature'])
+  for (const marker of ['webhooks/polar', 'verifyPolarSignature'])
     assert.ok(!worker.includes(marker), `Generated Worker still ships retired billing code: ${marker}`);
 });
