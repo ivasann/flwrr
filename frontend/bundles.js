@@ -154,14 +154,14 @@ const Bundles=(()=>{
       if(reopenPricing)dialog.close();
       try{
         const completed=await Cloud.checkout();
-        if(completed===false){
+        if(completed===false){if(!dialog.open)open();
           // Razorpay was dismissed by the customer. Leave pricing closed and
           // return to the journal instead of reopening the same static dialog.
           note.textContent='Payment cancelled.';
         }
         cta.disabled=false;
       }catch(e){
-        if(reopenPricing)open();
+        if(!dialog.open)open();
         const message=typeof e?.message==='string'?e.message:'';
         const browserFailure=message==='Razorpay checkout could not load.'
           ?'Razorpay Checkout script could not load. Check whether the browser blocked checkout.razorpay.com.'

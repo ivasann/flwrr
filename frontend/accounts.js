@@ -73,7 +73,7 @@ const Cloud=(()=>{
          modal:{ondismiss:()=>finish(resolve,false)}
        });
        instance.on('payment.failed',event=>finish(reject,Object.assign(Error(event?.error?.description||'Payment failed. Please try again.'),{status:402})));
-       try{instance.open()}catch(error){finish(reject,error)}
+       try{document.getElementById('pricing')?.close();instance.open()}catch(error){finish(reject,error)}
      });
    }
    const target=new URL(checkout.url);
