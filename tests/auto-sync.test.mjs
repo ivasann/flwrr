@@ -65,7 +65,7 @@ test('409 re-pulls encrypted tombstone, retries once and preserves sequential ed
     }
     return Response.json({revision,envelope});
   };
-  const {Cloud,Vault}=new Function('fetch','confirm',read('vault.js')+'\n'+src+';return {Cloud,Vault}')(fetch,()=>true);
+  const {Cloud,Vault}=new Function('fetch','confirm','location',read('vault.js')+'\n'+src+';return {Cloud,Vault}')(fetch,()=>true,{search:''});
   await Cloud.ready();
   const sync=local=>Cloud.sync(key||pass,local,Array.isArray,data=>rows=data,k=>key=k);
   await sync([{id:'a',content:'one',updatedAt:1}]);
@@ -79,7 +79,7 @@ test('409 re-pulls encrypted tombstone, retries once and preserves sequential ed
 });
 
 test('unverified session cannot resume guest or select reserved account storage',async()=>{
-  const Cloud=new Function('fetch',src+';return Cloud')(async()=>{throw new TypeError('offline')});
+  const Cloud=new Function('fetch','location',src+';return Cloud')(async()=>{throw new TypeError('offline')},{search:''});
   await Cloud.ready();
   assert.equal(Cloud.identityKnown,false);
   const desk=new Function('Cloud','sessionStorage','indexedDB',read('local.js')+';return openDesk()')(

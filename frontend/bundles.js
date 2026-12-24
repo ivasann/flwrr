@@ -114,7 +114,7 @@ const Bundles=(()=>{
     cta.textContent=Cloud.premium?'Premium unlocked':cta.disabled?'Checkout unavailable':'Unlock Lifetime — '+price+'  →';
     note.textContent=Cloud.premium?'Your purchase is linked to this account.':cta.disabled?
       (navigator.onLine?'Payments are not open yet.':'Reconnect to see your price.'):
-      (Cloud.user?'Secure checkout with '+(Cloud.provider==='razorpay'?'Razorpay':'Polar'):'Sign in with Google to purchase')+' · Taxes may apply';
+      (Cloud.user?'Secure checkout with '+(Cloud.provider==='razorpay'?'Razorpay':'Dodo Payments'):'Sign in with Google to purchase')+' · Taxes may apply';
     function open(){
       $('.offer-brand').innerHTML='<img class="flwr-tagline-lockup" src="./brand/wordmark-tagline/flwr-tagline-dark.svg" alt="flwr — a space for notes">';
       if(!dialog.open)dialog.showModal();

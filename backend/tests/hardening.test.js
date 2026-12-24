@@ -18,8 +18,7 @@ function createFullD1() {
     "0004_e2ee_sync_billing.sql",
     "0005_deletion_and_sessions.sql",
     "0006_journal_vault.sql",
-    "0007_razorpay_orders.sql",
-    "0008_dodo_payments.sql"
+    "0007_razorpay_orders.sql"
   ]) {
     sqlite.exec(fs.readFileSync(new URL(f, migrationsDir), "utf8"));
   }
@@ -57,19 +56,20 @@ function createFullD1() {
 const sha256Hex = async buf =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf)), b => b.toString(16).padStart(2, "0")).join("");
 
-test("Razorpay and Dodo migrations add independent payment tables with enforced constraints", t => {
+test("Razorpay migration adds the payment order table with enforced constraints and Dodo adds no extra table", t => {
   const db = createFullD1();
   t.after(() => db.sqlite.close());
   db.sqlite.prepare("INSERT INTO users (id, auth_subject, email) VALUES (?, ?, ?)").run("payment_owner", "google:payment_owner", "payments@example.com");
 
   const required = [
     "users", "oauth_attempts", "sessions", "account_deletions",
-    "journal_vaults", "entitlements", "webhook_events", "razorpay_orders", "dodo_payments"
+    "journal_vaults", "entitlements", "webhook_events", "razorpay_orders"
   ];
   const count = db.sqlite.prepare(
     "SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name IN (" + required.map(() => "?").join(",") + ")"
   ).get(...required).n;
-  assert.equal(count, 9);
+  assert.equal(count, 8);
+  assert.equal(db.sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='dodo_payments'").get(), undefined);
 
   const razorColumns = db.sqlite.prepare("PRAGMA table_info('razorpay_orders')").all().map(row => row.name);
   assert.deepEqual(razorColumns, ["order_id", "user_id", "amount", "currency", "status", "payment_id", "created_at", "updated_at"]);
@@ -88,28 +88,9 @@ test("Razorpay and Dodo migrations add independent payment tables with enforced 
   assert.throws(() => db.sqlite.prepare(
     "INSERT INTO razorpay_orders (order_id,user_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)"
   ).run("rz_order_bad_status", "payment_owner", 29900, "INR", "failed", 1, 1), /CHECK constraint failed/);
-
-  const dodoColumns = db.sqlite.prepare("PRAGMA table_info('dodo_payments')").all().map(row => row.name);
-  assert.deepEqual(dodoColumns, ["order_id", "user_id", "product_id", "checkout_session_id", "payment_id", "amount", "currency", "status", "created_at", "updated_at"]);
-  const dodoForeign = db.sqlite.prepare("PRAGMA foreign_key_list('dodo_payments')").all();
-  assert.equal(dodoForeign.some(row => row.table === "users" && row.from === "user_id" && row.to === "id"), true);
-  assert.equal(db.sqlite.prepare("PRAGMA index_list('dodo_payments')").all().some(row => row.name === "idx_dodo_payments_user"), true);
-  assert.equal(db.sqlite.prepare("PRAGMA index_list('dodo_payments')").all().some(row => row.name === "idx_dodo_payments_product"), true);
-
-  db.sqlite.prepare("INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)")
-    .run("dodo_order_ok", "payment_owner", "product_lifetime", 1200, "USD", "created", 1, 1);
   assert.throws(() => db.sqlite.prepare(
-    "INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
-  ).run("dodo_order_bad_amount", "payment_owner", "product_lifetime", 0, "USD", "created", 1, 1), /CHECK constraint failed/);
-  assert.throws(() => db.sqlite.prepare(
-    "INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
-  ).run("dodo_order_bad_currency", "payment_owner", "product_lifetime", 1200, "usd", "created", 1, 1), /CHECK constraint failed/);
-  assert.throws(() => db.sqlite.prepare(
-    "INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
-  ).run("dodo_order_bad_status", "payment_owner", "product_lifetime", 1200, "USD", "pending", 1, 1), /CHECK constraint failed/);
-  assert.throws(() => db.sqlite.prepare(
-    "INSERT INTO dodo_payments (order_id,user_id,product_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)"
-  ).run("dodo_order_missing_user", "missing_user", "product_lifetime", 1200, "USD", "created", 1, 1), /FOREIGN KEY constraint failed/);
+    "INSERT INTO razorpay_orders (order_id,user_id,amount,currency,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?)"
+  ).run("rz_order_missing_user", "missing_user", 29900, "INR", "created", 1, 1), /FOREIGN KEY constraint failed/);
 });
 
 async function seedSession(db, userId, email, opts = {}) {
@@ -253,22 +234,14 @@ test("sliding session renewal extends expiring session and enforces 30-day absol
   assert.equal(db.sqlite.prepare("SELECT token_hash FROM sessions WHERE token_hash = ?").get(old.tokenHash), undefined);
 });
 
-test("Dodo checkout ignores client-supplied user IDs and legacy Polar webhook rejects mismatched identifiers", async () => {
+test("Dodo checkout ignores client-supplied user IDs and confirm rejects a payment owned by another account", async () => {
   const db = createFullD1();
   const { cookie } = await seedSession(db, "u_buyer", "buyer@example.com");
-  const secretRaw = "flwr-test-secret-bytes-32-chars!";
-  const secret = "whsec_" + btoa(secretRaw);
   let sentBody = null;
   const env = {
     DB: db,
     DODO_PAYMENTS_API_KEY: "dodo_test_mock",
-    DODO_PRODUCT_ID: "prod_flwr",
-    DODO_PAYMENTS_WEBHOOK_KEY: secret,
-    DODO_PAYMENTS_ENABLED: "true",
-    POLAR_PRODUCT_ID: "prod_flwr",
-    POLAR_BENEFIT_ID: "ben_flwr",
-    POLAR_ORGANIZATION_ID: "org_flwr",
-    POLAR_WEBHOOK_SECRET: secret
+    DODO_PRODUCT_ID: "prod_flwr"
   };
 
   // Checkout metadata must come from the authenticated user, NOT attacker_id.
@@ -291,38 +264,25 @@ test("Dodo checkout ignores client-supplied user IDs and legacy Polar webhook re
   assert.equal(rCheckout.status, 200);
   assert.equal(sentBody.metadata.flwr_user_id, "u_buyer");
   assert.equal(sentBody.metadata.flwr_product_id, "prod_flwr");
-  assert.equal(sentBody.metadata.flwr_order_id.length > 0, true);
   assert.deepEqual(sentBody.product_cart, [{ product_id: "prod_flwr", quantity: 1 }]);
 
-  // Webhook with conflicting external_id vs metadata.flwr_user_id must fail closed
-  const ts = String(Math.floor(Date.now() / 1000));
-  const body = JSON.stringify({
-    type: "order.paid",
-    data: {
-      id: "ord_mismatch",
-      organization_id: "org_flwr",
-      product_id: "prod_flwr",
-      customer: { external_id: "u_buyer" },
-      metadata: { flwr_user_id: "other_user" }
-    }
-  });
-  const keyBytes = Uint8Array.from(atob(secret.slice(6)), c => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = "v1," + btoa(String.fromCharCode(...new Uint8Array(
-    await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`evt_mm.${ts}.${body}`))
-  )));
-  const rWh = await handleBilling(new Request(ORIGIN + "/api/billing/webhooks/polar", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "webhook-id": "evt_mm",
-      "webhook-timestamp": ts,
-      "webhook-signature": sig
-    },
-    body
-  }), env);
-  assert.equal(rWh.status, 200);
-  assert.equal((await rWh.json()).reason, "account_id_mismatch");
+  // A verified payment that belongs to another account must not grant this account premium.
+  const rConfirm = await handleBilling(
+    new Request(ORIGIN + "/api/billing/dodo/confirm", {
+      method: "POST",
+      headers: { Cookie: cookie, Origin: ORIGIN, "X-Flwr-Account": "u_buyer", "Content-Type": "application/json" },
+      body: JSON.stringify({ payment_id: "pay_dodo_other" })
+    }),
+    env,
+    async () => Response.json({
+      payment_id: "pay_dodo_other", status: "succeeded", refund_status: null,
+      currency: "USD", total_amount: 1300, tax: 100,
+      metadata: { flwr_user_id: "someone_else", flwr_product_id: "prod_flwr" },
+      product_cart: [{ product_id: "prod_flwr", quantity: 1 }]
+    })
+  );
+  assert.equal(rConfirm.status, 409);
+  assert.equal((await rConfirm.json()).error, "payment_not_verified");
   assert.equal(db.sqlite.prepare("SELECT id FROM entitlements WHERE user_id = 'u_buyer'").get(), undefined);
 });
 
@@ -333,7 +293,7 @@ test('Cloud client encryption, wrong passphrase, account isolation and racing up
  const env={DB,GOOGLE_CLIENT_ID:'x',GOOGLE_CLIENT_SECRET:'y',GOOGLE_REDIRECT_URI:ORIGIN+'/auth/google/callback'};
  const call=(path,opts={})=>worker.fetch(new Request(ORIGIN+path,{...opts,headers:{Origin:ORIGIN,Cookie:cookie,...opts.headers}}),env);
  const scripts=['vault.js','accounts.js'].map(f=>fs.readFileSync(new URL('../../frontend/'+f,import.meta.url),'utf8')).join('\n');
- const client=Function('fetch','confirm',scripts+';return Cloud')(call,()=>true);
+ const client=Function('fetch','confirm','location',scripts+';return Cloud')(call,()=>true,{search:''});
  await client.ready();
  assert.equal(client.user.id,'user-one');
  let rows=[{id:'one',title:'secret title',content:'private text',updatedAt:1}];
@@ -360,8 +320,7 @@ test("billing rejects stale or missing account binding and untrusted Dodo checko
   const DB = createFullD1();
   const {cookie} = await seedSession(DB, "buyer", "buyer@example.com");
   const env = {
-    DB, DODO_PAYMENTS_API_KEY:"dodo_test_mock", DODO_PRODUCT_ID:"product",
-    DODO_PAYMENTS_WEBHOOK_KEY:"whsec_dGVzdA==", DODO_PAYMENTS_ENABLED:"true"
+    DB, DODO_PAYMENTS_API_KEY:"dodo_test_mock", DODO_PRODUCT_ID:"product"
   };
   let calls = 0;
   const mock = async () => {
@@ -394,7 +353,7 @@ test('two vault clients preserve offline edits, failed local apply, deletions an
  const scripts=['vault.js','accounts.js'].map(f=>fs.readFileSync(new URL('../../frontend/'+f,import.meta.url),'utf8')).join('\n');
  const call=(session,path,options={})=>worker.fetch(new Request(ORIGIN+path,{...options,headers:{Cookie:session.cookie,Origin:ORIGIN,...options.headers}}),env);
  async function device(){
-   const client=Function('fetch','confirm',scripts+';return Cloud')(call.bind(null,a),()=>true);
+   const client=Function('fetch','confirm','location',scripts+';return Cloud')(call.bind(null,a),()=>true,{search:''});
    await client.ready();
    let key,rows=[];
    return async(local=rows,apply=data=>{rows=data})=>{
@@ -428,7 +387,7 @@ test("Production checkout enforces ₹299 India and $12 international base price
   const {cookie} = await seedSession(DB,"buyer","buyer@example.com");
   const origin = "https://flwr.space";
   const razorpayEnv = {
-    DB, RAZORPAY_PAYMENTS_ENABLED:"true", RAZORPAY_KEY_ID:"rzp_test_key",
+    DB, RAZORPAY_KEY_ID:"rzp_test_key",
     RAZORPAY_KEY_SECRET:"test_secret", RAZORPAY_WEBHOOK_SECRET:"test_webhook"
   };
   const indiaRequest = shown => {
@@ -458,8 +417,7 @@ test("Production checkout enforces ₹299 India and $12 international base price
   intl.cf = {country:"US"};
   let dodoPayload;
   const dodo = await handleBilling(intl,{
-    DB,DODO_PAYMENTS_API_KEY:"dodo_test_mock",DODO_PRODUCT_ID:"lifetime",
-    DODO_PAYMENTS_WEBHOOK_KEY:"whsec_dGVzdA==",DODO_PAYMENTS_ENABLED:"true"
+    DB,DODO_PAYMENTS_API_KEY:"dodo_test_mock",DODO_PRODUCT_ID:"lifetime"
   },async(url,opts)=>{
     assert.equal(url,"https://test.dodopayments.com/checkouts");
     dodoPayload=JSON.parse(opts.body);
@@ -467,7 +425,7 @@ test("Production checkout enforces ₹299 India and $12 international base price
   });
   assert.equal(dodo.status,200);
   assert.deepEqual(dodoPayload.product_cart,[{product_id:"lifetime",quantity:1}]);
-  assert.equal(dodoPayload.billing_currency,undefined);
+  assert.equal(dodoPayload.billing_currency,"USD");
 });
 
 test("Razorpay checkout calls the Worker fetch with its global receiver", async t => {
@@ -485,7 +443,7 @@ test("Razorpay checkout calls the Worker fetch with its global receiver", async 
     return Response.json({id:"order_test_global",amount:29900,currency:"INR",status:"created"});
   });
   const response = await handleBilling(req,{
-    DB,RAZORPAY_PAYMENTS_ENABLED:"true",RAZORPAY_KEY_ID:"rzp_test_key",
+    DB,RAZORPAY_KEY_ID:"rzp_test_key",
     RAZORPAY_KEY_SECRET:"test_secret",RAZORPAY_WEBHOOK_SECRET:"test_webhook"
   });
   assert.equal(transport.mock.callCount(),1);

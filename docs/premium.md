@@ -2,29 +2,28 @@
 
 The public journal and its PDF reader, exports and restore tools remain free. The editor can switch between light and dark mode and disable writing animations without a license. The portable review copy simulates an unlock in memory and never calls the payment endpoint. Only deploy the project sources.
 
-## Polar setup
+## One-time purchase
 
-Use a one-time product with a license key benefit. This flow validates keys without registering device activations. It expects a reusable Polar checkout link for the same product.
+Premium is a single lifetime purchase, never a subscription. India pays ₹299 through Razorpay; every other country pays $12 through Dodo Payments. `regionalPrice` in `backend/src/billing.js` is the only source of the price, and the Worker never trusts a client-supplied amount or currency. The pricing dialog sends the quote it displayed in `X-Flwr-Price`; a mismatch is rejected with `price_changed` (409) so the customer always sees the amount that will be charged.
 
-| Cloudflare Pages setting | Value |
+| Cloudflare Pages setting | Purpose |
 | --- | --- |
-| POLAR_CHECKOUT_URL | Public HTTPS checkout link under polar.sh/buy/ |
-| POLAR_ORGANIZATION_ID | Polar organization ID |
-| POLAR_BENEFIT_ID | ID of the license key benefit for Premium |
-| POLAR_ACCESS_TOKEN | Encrypted secret with the license_keys:write scope |
-| FLWR_COOKIE_KEY | Encrypted secret containing a separate random 32-byte key encoded as base64 |
+| RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET | Razorpay order creation and payment lookup |
+| RAZORPAY_WEBHOOK_SECRET | Verifies the `x-razorpay-signature` webhook header |
+| DODO_PAYMENTS_API_KEY | Dodo checkout session creation and payment lookup |
+| DODO_PRODUCT_ID | The single Dodo lifetime product |
 
-Keep secrets in Pages. Do not put values in client code, chat, Git or screenshots. A missing configuration keeps checkout hidden.
+Keep secrets in Pages. Do not put values in client code, chat, Git or screenshots. A missing secret keeps that provider's checkout hidden and returns 503 from its endpoints. `dodo_test_` API keys select the Dodo test host automatically; any other key is treated as live.
 
-The Pages Function handles GET, POST and DELETE at /api/premium.json. The static file with the same path is a free-only fallback for a plain file server. Run Pages from the repository root so it includes the functions directory.
+## Entitlement
 
-After checkout, the buyer enters the key in Settings. The server sends only the license verification fields to Polar. It verifies the organization, benefit, granted status and expiration. A secure HttpOnly cookie holds the encrypted key for up to one year. The verification result is reused for at most 24 hours or until earlier expiry. Removing Premium clears the browser cookie. It does not cancel or refund the purchase. Chrome profiles shared between people also share the unlock.
+`entitlements` holds one row per account and feature (`user_id`, `feature`, `source`, `payment_reference`, `status`, `granted_at`, `expires_at`). `GET /api/billing/entitlement` returns `premium: true` only when the row is `active` and not expired, and the request must carry the same `X-Flwr-Account` as the signed-in session. Premium is granted only by the Worker after it has verified the payment with the provider; a redirect from checkout never grants anything by itself. An already active entitlement from another provider is never overwritten.
 
-The appearance controls are local client features. The payment endpoint protects license verification. Never authorize access to server data based on a client theme, flag or CSS class. Reopening offline may temporarily revert cosmetics to the free defaults until the next successful verification. Stored preferences are preserved.
+Razorpay orders are stored in `razorpay_orders` with the server amount and the owning user. Dodo has no local payment table: the Worker reads the payment from the Dodo API during confirmation and again when checking an existing entitlement, which is also how a full refund revokes access.
 
 ## Checks before selling
 
-Run the browser suite with Python unittest discovery and the endpoint tests with Node's test runner. Confirm a real checkout against the configured product and verify restoration and revocation before advertising paid access. The included tests use fixtures and do not charge a card.
+Run `npm test --prefix backend` and `node check-pages.mjs`. Confirm a real checkout against the configured product in the isolated payment test environment and verify restoration and revocation before advertising paid access. The included tests use fixtures and do not charge a card.
 
 ## Bundle selection
 
