@@ -15,6 +15,14 @@ const Cloud=(()=>{
      identityKnown=!!user;
    }catch(e){identityKnown=e.status===401}
    if(user&&features.billing)try{premium=(await api('/api/billing/entitlement')).premium===true}catch{}
+   const returned=new URLSearchParams(location.search);
+   const paymentId=returned.get('payment_id');
+   if(user&&returned.get('billing')==='success'&&returned.get('status')==='succeeded'&&paymentId){
+     try{
+       await api('/api/billing/dodo/confirm','POST',JSON.stringify({payment_id:paymentId}),{'Content-Type':'application/json'});
+       premium=(await api('/api/billing/entitlement')).premium===true;
+     }catch{}
+   }
  }
  let razorpayLoader;
  async function loadRazorpay(){
