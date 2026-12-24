@@ -148,11 +148,19 @@ const Bundles=(()=>{
     cta.onclick=async()=>{
       if(Cloud.premium){exit();return}
       cta.disabled=true;
+      // Razorpay renders its own overlay outside this native dialog. Close the
+      // pricing dialog first so the browser's top layer cannot cover Checkout.
+      const reopenPricing=dialog.open;
+      if(reopenPricing)dialog.close();
       try{
         const completed=await Cloud.checkout();
-        if(completed===false)note.textContent='Payment cancelled.';
+        if(completed===false){
+          if(reopenPricing)open();
+          note.textContent='Payment cancelled.';
+        }
         cta.disabled=false;
       }catch(e){
+        if(reopenPricing)open();
         note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':e.status===402?'Payment failed. Please try again.':'Checkout unavailable. Please try again later.';
         cta.disabled=false;
       }
