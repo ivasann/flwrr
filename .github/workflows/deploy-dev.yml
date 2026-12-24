@@ -1,0 +1,36 @@
+name: Deploy flwr development Worker
+
+on:
+  push:
+    branches:
+      - "fix/**"
+    paths:
+      - "frontend/**"
+      - "backend/**"
+      - ".github/workflows/deploy-dev.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flwr-development
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test backend
+        run: npm test --prefix backend
+      - name: Deploy development Worker and assets
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config backend/wrangler.jsonc
