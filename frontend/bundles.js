@@ -155,7 +155,8 @@ const Bundles=(()=>{
       try{
         const completed=await Cloud.checkout();
         if(completed===false){
-          if(reopenPricing)open();
+          // Razorpay was dismissed by the customer. Leave pricing closed and
+          // return to the journal instead of reopening the same static dialog.
           note.textContent='Payment cancelled.';
         }
         cta.disabled=false;
