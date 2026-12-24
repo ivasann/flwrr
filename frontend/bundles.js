@@ -161,7 +161,15 @@ const Bundles=(()=>{
         cta.disabled=false;
       }catch(e){
         if(reopenPricing)open();
-        note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':e.status===402?'Payment failed. Please try again.':'Checkout unavailable. Please try again later.';
+        const message=typeof e?.message==='string'?e.message:'';
+        const browserFailure=message==='Razorpay checkout could not load.'
+          ?'Razorpay Checkout script could not load. Check whether the browser blocked checkout.razorpay.com.'
+          :message==='Razorpay checkout is unavailable.'
+            ?'Razorpay script loaded, but Checkout did not initialize. Reload and retry.'
+            :/^(Razorpay|NetworkError|Failed to fetch|Load failed|Refused to)/i.test(message)
+              ?'Razorpay could not open: '+message.slice(0,140)
+              :'';
+        note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':e.status===402?'Payment failed. Please try again.':browserFailure||'Checkout unavailable. Please try again later.';
         cta.disabled=false;
       }
     };
