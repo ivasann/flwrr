@@ -484,8 +484,17 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
   <link rel="stylesheet" href="./welcome.css?v=cloud22">
   <link rel="stylesheet" href="./studio.css?v=cloud35">
   <link rel="stylesheet" href="./stationery.css?v=cloud22">
+  <link rel="stylesheet" href="./scrapbook.css">
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="flwr-torn-edge" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+</svg>
 
   <!-- Main Rounded Application Shell -->
   <div id="app-shell" class="w-full h-full max-w-[1600px] bg-flwr-editor sm:rounded-[20px] overflow-hidden flex flex-col md:flex-row shadow-2xl border border-white/5 relative">
@@ -3739,5 +3748,19 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }else initialize();
     })();
   </script>
+<script>
+(function () {
+  var root = document.documentElement;
+  function syncTheme() {
+    var isDark = root.classList.contains('fm-night') || root.classList.contains('dark') || (document.body && (document.body.classList.contains('fm-night') || document.body.classList.contains('dark')));
+    var next = isDark ? 'dark' : 'light';
+    if (root.dataset.theme !== next) root.dataset.theme = next;
+  }
+  syncTheme();
+  var observer = new MutationObserver(syncTheme);
+  observer.observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+  if (document.body) observer.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+})();
+</script>
 </body>
 </html>
