@@ -1,14 +1,14 @@
 /* Only cache the public UI and reader code. No journal, PDF, auth, API, or
    arbitrary query-string response is written to Cache Storage. */
 "use strict";
-const CACHE = "flwr-shell-brand-v45";
+const CACHE = "flwr-shell-brand-v46";
 const BASE = new URL(self.registration.scope);
 const SHELL = [
   "./", "accounts.js", "fonts/PlayfairDisplay_400Regular.ttf", "icons/hatsu.svg", "icons/akari.svg", "icons/joya-tile.svg", "icons/flwr.svg", "icons/flower.svg", "icons/mushroom.svg", "icons/akari-tile.svg", "icons/monogram.svg", "icons/yuki-tile.svg", "icons/nanten.svg", "icons/joya.svg", "icons/kado.svg", "icons/hatsu-tile.svg", "icons/flwr-tab.svg", "icons/kado-tile.svg", "icons/yuki.svg", "icons/nanten-tile.svg", "scenes.js", "bundles.js", "stationery.js", "md.js", "folder.js", "studio.js", "YAML.js", "meadow.js", "vault.js", "local.js", "config.js", "PDFLib.js", "manifest.webmanifest", "base.css", "fonts.css", "journal.css", "welcome.css",
   "stationery.css", "studio.css",
 
   "fonts/gilda-display.woff2", "fonts/crimson-pro.woff2", "fonts/crimson-pro-italic.woff2",
-  "fonts/dm-sans.woff2", "fonts/dm-mono.woff2", "brand/wordmark.svg", "brand/favicon.svg", "brand/icon-squircle.svg", "brand/icon-squircle-light.svg", "brand/brand-tokens.css", "brand/favicon-16.png", "brand/favicon-32.png", "brand/apple-touch-icon.png", "brand/icon-192.png", "brand/wordmark-tagline/flwr-tagline-dark.svg", "brand/wordmark-tagline/flwr-tagline-light.svg"
+  "fonts/dm-sans.woff2", "fonts/dm-mono.woff2", "brand/wordmark.svg", "brand/favicon.svg", "brand/icon-squircle.svg", "brand/icon-squircle-light.svg", "brand/brand-tokens.css", "brand/icon-192.png", "brand/wordmark-tagline/flwr-tagline-dark.svg", "brand/wordmark-tagline/flwr-tagline-light.svg"
 ].map(file => new URL(file, BASE).href);
 const scenes = [
   "scenes/pricing.webp","scenes/desk.jpg","scenes/page.jpg",

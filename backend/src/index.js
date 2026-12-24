@@ -15,10 +15,12 @@ export default {
     if(path==="/api/journal-vault")return journalVault(request,env);
     if(path==="/api/features"){
       const price=regionalPrice(request);
-      const polar=!!(env.POLAR_ACCESS_TOKEN&&env.POLAR_PRODUCT_ID&&env.POLAR_WEBHOOK_SECRET&&env.POLAR_ORGANIZATION_ID&&env.POLAR_BENEFIT_ID&&env.BILLING_ENABLED==="true");
       const razorpay=!!(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET&&env.RAZORPAY_WEBHOOK_SECRET&&env.DB);
-      const provider=request.cf?.country==="IN"&&price.currency==="inr"&&razorpay?"razorpay":polar?"polar":null;
-      return json({google:!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&env.GOOGLE_REDIRECT_URI===new URL(request.url).origin+"/auth/google/callback"),billing:!!provider,polar,razorpay,provider,price});
+      const dodoKey=env.DODO_PAYMENTS_API_KEY||"";
+      const dodoEnv=dodoKey.startsWith("dodo_test_")||dodoKey.startsWith("dodo_live_")||env.DODO_PAYMENTS_ENVIRONMENT==="test_mode"||env.DODO_PAYMENTS_ENVIRONMENT==="live_mode";
+      const dodo=!!(dodoKey&&dodoEnv&&env.DODO_PRODUCT_ID&&env.DB);
+      const provider=request.cf?.country==="IN"&&price.currency==="inr"&&razorpay?"razorpay":request.cf?.country!=="IN"&&dodo?"dodo":null;
+      return json({google:!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&env.GOOGLE_REDIRECT_URI===new URL(request.url).origin+"/auth/google/callback"),billing:!!provider,razorpay,dodo,polar:false,provider,price});
     }
     if (path.startsWith("/auth/otp/")) return handleOtp(request, env);
     if (path === "/auth" || path.startsWith("/auth/")) return handleAuth(request, env);

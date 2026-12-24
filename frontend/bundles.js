@@ -114,7 +114,7 @@ const Bundles=(()=>{
     cta.textContent=Cloud.premium?'Premium unlocked':cta.disabled?'Checkout unavailable':'Unlock Lifetime — '+price+'  →';
     note.textContent=Cloud.premium?'Your purchase is linked to this account.':cta.disabled?
       (navigator.onLine?'Payments are not open yet.':'Reconnect to see your price.'):
-      (Cloud.user?'Secure checkout with '+(Cloud.provider==='razorpay'?'Razorpay':'Polar'):'Sign in with Google to purchase')+' · Taxes may apply';
+      (Cloud.user?'Secure checkout with '+(Cloud.provider==='razorpay'?'Razorpay':'Dodo Payments'):'Sign in with Google to purchase')+' · Taxes may apply';
     function open(){
       $('.offer-brand').innerHTML='<img class="flwr-tagline-lockup" src="./brand/wordmark-tagline/flwr-tagline-dark.svg" alt="flwr — a space for notes">';
       if(!dialog.open)dialog.showModal();
@@ -148,13 +148,32 @@ const Bundles=(()=>{
     cta.onclick=async()=>{
       if(Cloud.premium){exit();return}
       cta.disabled=true;
+      // Razorpay renders its own overlay outside this native dialog. Close the
+      // pricing dialog first so the browser's top layer cannot cover Checkout.
+      const reopenPricing=dialog.open;
+      if(reopenPricing)dialog.close();
       try{
         const completed=await Cloud.checkout();
-        if(completed===false){if(!dialog.open)open();note.textContent='Payment cancelled.';}
+        if(completed===false){if(!dialog.open)open();
+          // Razorpay was dismissed by the customer. Leave pricing closed and
+          // return to the journal instead of reopening the same static dialog.
+          note.textContent='Payment cancelled.';
+        }
         cta.disabled=false;
       }catch(e){
         if(!dialog.open)open();
-       note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':e.status===402?'Payment failed. Please try again.':'Checkout unavailable. Please try again later.';
+        const message=typeof e?.message==='string'?e.message:'';
+        const browserFailure=message==='Razorpay checkout could not load.'
+          ?'Razorpay Checkout script could not load. Check whether the browser blocked checkout.razorpay.com.'
+          :message==='Razorpay checkout is unavailable.'
+            ?'Razorpay script loaded, but Checkout did not initialize. Reload and retry.'
+            :/^(Razorpay|NetworkError|Failed to fetch|Load failed|Refused to)/i.test(message)
+              ?'Razorpay could not open: '+message.slice(0,140)
+              :'';
+        const failure=e.stage==='api'||e.stage==='config'||e.stage==='verify'
+          ?message
+          :browserFailure;
+        note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':e.status===402?'Payment failed. Please try again.':failure||'Checkout unavailable. Please try again later.';
         cta.disabled=false;
       }
     };

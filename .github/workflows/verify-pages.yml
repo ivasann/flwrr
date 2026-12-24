@@ -1,0 +1,55 @@
+name: Verify Pages Worker
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "pages-router.js"
+      - "build-pages.py"
+      - "frontend/_worker.js"
+      - "backend/src/**"
+      - "backend/tests/**"
+      - "backend/migrations/**"
+      - "frontend/**"
+      - "tests/**"
+      - "check-pages.mjs"
+      - ".github/workflows/verify-pages.yml"
+  pull_request:
+    paths:
+      - "pages-router.js"
+      - "build-pages.py"
+      - "frontend/_worker.js"
+      - "backend/src/**"
+      - "backend/tests/**"
+      - "backend/migrations/**"
+      - "frontend/**"
+      - "tests/**"
+      - "check-pages.mjs"
+      - ".github/workflows/verify-pages.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Regenerate Pages Worker
+        run: python build-pages.py
+      - name: Verify generated bundle is committed
+        run: git diff --exit-code -- frontend/_worker.js
+      - name: Run backend tests
+        run: npm test --prefix backend
+      - name: Run Pages Worker smoke checks
+        run: node check-pages.mjs
+      - name: Run frontend unit tests
+        run: node --test tests/*.test.mjs

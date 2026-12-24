@@ -14,7 +14,15 @@ const Cloud=(()=>{
      if(result.user?.id)user={...result.user,name:result.user.display_name||result.user.email};
      identityKnown=!!user;
    }catch(e){identityKnown=e.status===401}
-   if(user&&features.billing)try{premium=(await api('/api/billing/entitlement')).premium===true}catch{}
+   if(user&&(features.billing||features.entitlement))try{premium=(await api('/api/billing/entitlement')).premium===true}catch{}
+   const returned=new URLSearchParams(location.search);
+   const paymentId=returned.get('payment_id');
+   if(user&&returned.get('billing')==='success'&&returned.get('status')==='succeeded'&&paymentId){
+     try{
+       await api('/api/billing/dodo/confirm','POST',JSON.stringify({payment_id:paymentId}),{'Content-Type':'application/json'});
+       premium=(await api('/api/billing/entitlement')).premium===true;
+     }catch{}
+   }
  }
  let razorpayLoader;
  async function loadRazorpay(){
@@ -31,8 +39,19 @@ const Cloud=(()=>{
  }
  async function checkout(){
    if(!user){sessionStorage.setItem('flwr-return-pricing','yes');location.assign('/auth/google');return}
-   const {currency,amount}=features.price;
-   const checkout=await api('/api/billing/checkout','POST',undefined,{'X-Flwr-Price':currency+':'+amount});
+   const quote=features.price;
+   if(!quote||!['inr','usd'].includes(quote.currency)||!Number.isSafeInteger(quote.amount)||quote.amount<=0){
+     throw Object.assign(Error('Pricing configuration is unavailable. Reload to refresh the price.'),{stage:'config'});
+   }
+   const {currency,amount}=quote;
+   let checkout;
+   try{
+     checkout=await api('/api/billing/checkout','POST',undefined,{'X-Flwr-Price':currency+':'+amount});
+   }catch(error){
+     const detail=error.status?'HTTP '+error.status:
+       (error instanceof TypeError?'network request failed':String(error?.message||'request failed').slice(0,100));
+     throw Object.assign(Error('Flwr checkout API: '+detail),{status:error.status,stage:'api'});
+   }
    if(checkout.provider==='razorpay'){
      await loadRazorpay();
      return await new Promise((resolve,reject)=>{
@@ -49,7 +68,7 @@ const Cloud=(()=>{
              premium=true;
              finish(resolve,true);
              location.assign('/?billing=success');
-           }catch(error){finish(reject,error)}
+           }catch(error){finish(reject,Object.assign(error,{stage:'verify'}))}
          },
          modal:{ondismiss:()=>finish(resolve,false)}
        });
@@ -58,7 +77,7 @@ const Cloud=(()=>{
      });
    }
    const target=new URL(checkout.url);
-   if(target.protocol!=='https:'||!['polar.sh','buy.polar.sh','checkout.polar.sh'].includes(target.hostname))throw Error('Invalid checkout address');
+   if(target.protocol!=='https:'||!['checkout.dodopayments.com','test.checkout.dodopayments.com'].includes(target.hostname))throw Error('Invalid checkout address');
    location.assign(target.href);
  }
  let baseline=new Map();

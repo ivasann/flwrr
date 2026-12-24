@@ -22,7 +22,7 @@ async function journal(seed=true){
     }
     return Response.json({revision,envelope});
   }
-  const {Cloud,Vault}=new Function('fetch','confirm',read('vault.js')+'\n'+read('accounts.js')+'\nreturn {Cloud,Vault}')(fetch,()=>true);
+  const {Cloud,Vault}=new Function('fetch','confirm','location',read('vault.js')+'\n'+read('accounts.js')+'\nreturn {Cloud,Vault}')(fetch,()=>true,{search:''});
   await Cloud.ready();
   const ui=new Function('state','localStorage',`
     let opened=null,lastSaved,prior; const STORAGE_KEY='journal';
