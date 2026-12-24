@@ -14,7 +14,7 @@ Premium is a single lifetime purchase, never a subscription. India pays ₹299 t
 | DODO_PRODUCT_ID | The single Dodo lifetime product |
 | DODO_PAYMENTS_WEBHOOK_KEY | Verifies the Standard Webhooks signature on the Dodo webhook |
 
-Keep secrets in Pages. Do not put values in client code, chat, Git or screenshots. A missing secret keeps that provider's checkout hidden and returns 503 from its endpoints. `dodo_test_` API keys select the Dodo test host, `dodo_live_` keys the live host, and an unprefixed key follows `DODO_PAYMENTS_ENVIRONMENT` (`test_mode` or live).
+Keep secrets in Pages. Do not put values in client code, chat, Git or screenshots. A missing secret keeps that provider's checkout hidden and returns 503 from its endpoints. The product referenced by `DODO_PRODUCT_ID` must be a one-time product priced at USD 12. Dodo only honors `billing_currency` as a fixed override when Adaptive Currency is enabled; otherwise its product price or the billing country determines the currency. The Worker rejects non-USD payments, discounts, multiple cart lines, quantities other than one, and add-ons. Configure the product itself accordingly and verify it in Dodo test mode before enabling live checkout. `dodo_test_` API keys select the Dodo test host, `dodo_live_` keys the live host, and an unprefixed key requires `DODO_PAYMENTS_ENVIRONMENT` to be explicitly set to `test_mode` or `live_mode`.
 
 ## Entitlement
 
