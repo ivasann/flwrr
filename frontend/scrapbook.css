@@ -1,0 +1,226 @@
+/* Self-host iA Writer Duo Regular (400 only) from https://github.com/iaolo/iA-Fonts */
+@font-face {
+  font-family: "iA Writer Duo";
+  src: url("/fonts/iAWriterDuoS-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-duo: "iA Writer Duo", "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --amber: #D9A452;
+  --coral: #D47A6A;
+  --lavender: #A38BE0;
+}
+
+/* Light Mode */
+[data-theme="light"] {
+  --rail-bg: linear-gradient(180deg, #E7EFEE 0%, #EFF3F2 48%, #F4F5F5 100%);
+  --entries-bg: #FFFFFF;
+  --editor-bg: #FFFFFF;
+  --hairline: #ECEEEF;
+  --ink: #111315;
+  --ink-muted: #7C8489;
+  --pill-bg: #111315;
+  --pill-text: #FFFFFF;
+  --caret: #6E8579;
+  --dot-color: rgba(17, 19, 21, 0.11);
+  --dock-bg: rgba(245, 248, 247, 0.94);
+  --dock-border: #DCE3E0;
+  --dock-active-bg: #E2ECE7;
+  --dock-active-ink: #16221D;
+  --polaroid-bg: #FCFBF8;
+  --polaroid-shadow: 0 12px 26px rgba(17, 19, 21, 0.14), 0 2px 4px rgba(17, 19, 21, 0.08);
+  --tape-bg: rgba(232, 224, 205, 0.72);
+  --stub-bg: #F6F2E9;
+  --stub-ink: #2D2822;
+  --hl-sage: rgba(169, 214, 189, 0.48);
+  --box-ink: #2B3033;
+}
+
+/* Night Mode */
+[data-theme="dark"] {
+  --rail-bg: #0A0A0A;
+  --entries-bg: #0D0D0D;
+  --editor-bg: #101010;
+  --hairline: #202020;
+  --ink: #E6E7E5;
+  --ink-muted: #707571;
+  --pill-bg: #1B2421;
+  --pill-text: #DCEBE4;
+  --caret: #9EB8AA;
+  --dot-color: #232926;
+  --dock-bg: rgba(20, 22, 21, 0.90);
+  --dock-border: #262C29;
+  --dock-active-bg: #1B2421;
+  --dock-active-ink: #DCEBE4;
+  --polaroid-bg: #EDEAE1;
+  --polaroid-shadow: 0 16px 36px rgba(0, 0, 0, 0.58), 0 2px 5px rgba(0, 0, 0, 0.35);
+  --tape-bg: rgba(210, 202, 184, 0.44);
+  --stub-bg: #E8E2D4;
+  --stub-ink: #221E19;
+  --hl-sage: rgba(110, 158, 134, 0.30);
+  --box-ink: #C9CFCB;
+}
+
+html, body, button, input, textarea {
+  font-family: var(--font-duo);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Exact dotted canvas */
+.paper-dotted {
+  background-color: var(--editor-bg);
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Exact caret & amber status dot */
+.editor-input { caret-color: var(--caret); }
+.saved-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+
+/* ── Hand-drawn ink annotations (replaces stiff text-decoration) ── */
+.ink-mark {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.ink-mark > svg.ink-svg {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  width: calc(100% + 4px);
+  pointer-events: none;
+  overflow: visible;
+}
+
+/* Amber wavy underline */
+.ink-wavy > svg.ink-svg {
+  bottom: -4px;
+  height: 7px;
+  color: var(--amber);
+}
+
+/* Coral hand-drawn strikethrough */
+.ink-strike { color: var(--ink-muted); }
+.ink-strike > svg.ink-svg {
+  top: 44%;
+  height: 8px;
+  color: var(--coral);
+}
+
+/* Lavender slightly sloped underline */
+.ink-lav > svg.ink-svg {
+  bottom: -3px;
+  height: 6px;
+  color: var(--lavender);
+}
+
+/* Organic sage highlighter wash */
+.ink-sage {
+  background: linear-gradient(
+    102deg,
+    transparent 0.8%,
+    var(--hl-sage) 2.2%,
+    var(--hl-sage) 97%,
+    transparent 99%
+  );
+  padding: 1px 5px;
+  border-radius: 4px 2px 5px 3px;
+}
+
+/* Hand-drawn drafting outline box */
+.ink-box {
+  padding: 1px 9px;
+}
+.ink-box > svg.ink-svg {
+  inset: -2px -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 4px);
+  color: var(--box-ink);
+}
+
+/* ── Taped Polaroid cutout ── */
+.scrapbook-row {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin: 14px 0 30px;
+}
+
+.polaroid {
+  width: 172px;
+  padding: 9px 9px 30px;
+  background: var(--polaroid-bg);
+  border-radius: 2px;
+  transform: rotate(-2.5deg);
+  box-shadow: var(--polaroid-shadow);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.polaroid::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 60px;
+  height: 17px;
+  transform: translateX(-50%) rotate(2.2deg);
+  background: var(--tape-bg);
+  backdrop-filter: blur(2px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  filter: contrast(0.95) saturate(0.88);
+  background: rgba(124, 132, 137, 0.14);
+}
+
+.polaroid-caption {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  text-align: center;
+  font-size: 10px;
+  color: #5C574F;
+  letter-spacing: 0.02em;
+}
+
+/* Transparent pressed botanical cutout */
+.botanical-cutout {
+  width: 86px;
+  min-height: 44px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.24));
+  transform: rotate(3deg);
+}
+
+/* Organic torn paper stub (uses SVG filter below for real rough edges) */
+.paper-stub {
+  position: relative;
+  display: inline-block;
+  padding: 8px 16px;
+  color: var(--stub-ink);
+  font-size: 13px;
+  transform: rotate(1.8deg);
+  isolation: isolate;
+}
+
+.paper-stub::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--stub-bg);
+  z-index: -1;
+  filter: url(#flwr-torn-edge) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+}
