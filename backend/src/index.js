@@ -16,7 +16,9 @@ export default {
     if(path==="/api/features"){
       const price=regionalPrice(request);
       const razorpay=!!(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET&&env.RAZORPAY_WEBHOOK_SECRET&&env.DB);
-      const dodo=!!(env.DODO_PAYMENTS_API_KEY&&env.DODO_PRODUCT_ID&&env.DB);
+      const dodoKey=env.DODO_PAYMENTS_API_KEY||"";
+      const dodoEnv=dodoKey.startsWith("dodo_test_")||dodoKey.startsWith("dodo_live_")||env.DODO_PAYMENTS_ENVIRONMENT==="test_mode"||env.DODO_PAYMENTS_ENVIRONMENT==="live_mode";
+      const dodo=!!(dodoKey&&dodoEnv&&env.DODO_PRODUCT_ID&&env.DB);
       const provider=request.cf?.country==="IN"&&price.currency==="inr"&&razorpay?"razorpay":request.cf?.country!=="IN"&&dodo?"dodo":null;
       return json({google:!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET&&env.GOOGLE_REDIRECT_URI===new URL(request.url).origin+"/auth/google/callback"),billing:!!provider,razorpay,dodo,polar:false,provider,price});
     }

@@ -57,11 +57,14 @@ async function fetchRazorpayPayment(fetcher, env, paymentId) {
   });
 }
 
+// Test and live are always explicit: a key prefix, or DODO_PAYMENTS_ENVIRONMENT.
+// An ambiguous configuration resolves to null and every Dodo route fails closed.
 function dodoMode(env) {
   const key = typeof env.DODO_PAYMENTS_API_KEY === "string" ? env.DODO_PAYMENTS_API_KEY.trim() : "";
   if (key.startsWith("dodo_test_")) return "test_mode";
   if (key.startsWith("dodo_live_")) return "live_mode";
-  return env.DODO_PAYMENTS_ENVIRONMENT === "test_mode" ? "test_mode" : "live_mode";
+  const declared = typeof env.DODO_PAYMENTS_ENVIRONMENT === "string" ? env.DODO_PAYMENTS_ENVIRONMENT.trim() : "";
+  return declared === "test_mode" || declared === "live_mode" ? declared : null;
 }
 
 function dodoBaseUrl(env) {
@@ -71,7 +74,7 @@ function dodoBaseUrl(env) {
 }
 
 function dodoReady(env) {
-  return Boolean(env.DB && typeof env.DODO_PAYMENTS_API_KEY === "string" &&
+  return Boolean(env.DB && dodoMode(env) && typeof env.DODO_PAYMENTS_API_KEY === "string" &&
     env.DODO_PAYMENTS_API_KEY.trim() && typeof env.DODO_PRODUCT_ID === "string" &&
     env.DODO_PRODUCT_ID.trim());
 }

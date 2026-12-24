@@ -294,11 +294,14 @@ async function fetchRazorpayPayment(fetcher, env, paymentId) {
   });
 }
 
+// Test and live are always explicit: a key prefix, or DODO_PAYMENTS_ENVIRONMENT.
+// An ambiguous configuration resolves to null and every Dodo route fails closed.
 function dodoMode(env) {
   const key = typeof env.DODO_PAYMENTS_API_KEY === "string" ? env.DODO_PAYMENTS_API_KEY.trim() : "";
   if (key.startsWith("dodo_test_")) return "test_mode";
   if (key.startsWith("dodo_live_")) return "live_mode";
-  return env.DODO_PAYMENTS_ENVIRONMENT === "test_mode" ? "test_mode" : "live_mode";
+  const declared = typeof env.DODO_PAYMENTS_ENVIRONMENT === "string" ? env.DODO_PAYMENTS_ENVIRONMENT.trim() : "";
+  return declared === "test_mode" || declared === "live_mode" ? declared : null;
 }
 
 function dodoBaseUrl(env) {
@@ -308,7 +311,7 @@ function dodoBaseUrl(env) {
 }
 
 function dodoReady(env) {
-  return Boolean(env.DB && typeof env.DODO_PAYMENTS_API_KEY === "string" &&
+  return Boolean(env.DB && dodoMode(env) && typeof env.DODO_PAYMENTS_API_KEY === "string" &&
     env.DODO_PAYMENTS_API_KEY.trim() && typeof env.DODO_PRODUCT_ID === "string" &&
     env.DODO_PRODUCT_ID.trim());
 }
@@ -760,10 +763,11 @@ export default {
   const prod=origin==='https://flwr.space';
   env={...env,GOOGLE_CLIENT_ID:env.GOOGLE_CLIENT_ID?.trim(),GOOGLE_CLIENT_SECRET:env.GOOGLE_CLIENT_SECRET?.trim()};
   const google=!!(prod&&env.DB&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
-  for(const k of ['RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET','DODO_PAYMENTS_API_KEY','DODO_PRODUCT_ID'])
+  for(const k of ['RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET','DODO_PAYMENTS_API_KEY','DODO_PRODUCT_ID','DODO_PAYMENTS_ENVIRONMENT'])
     env[k]=env[k]?.trim();
   const razorpayReady=!!(env.RAZORPAY_KEY_ID&&env.RAZORPAY_KEY_SECRET&&env.RAZORPAY_WEBHOOK_SECRET&&env.DB);
-  const dodoReady=!!(env.DODO_PAYMENTS_API_KEY&&env.DODO_PRODUCT_ID&&env.DB)
+  const dodoEnv=!!env.DODO_PAYMENTS_API_KEY&&(env.DODO_PAYMENTS_API_KEY.startsWith('dodo_test_')||env.DODO_PAYMENTS_API_KEY.startsWith('dodo_live_')||env.DODO_PAYMENTS_ENVIRONMENT==='test_mode'||env.DODO_PAYMENTS_ENVIRONMENT==='live_mode');
+  const dodoReady=!!(dodoEnv&&env.DODO_PRODUCT_ID&&env.DB)
   const price=regionalPrice(request);
   const provider=request.cf?.country==='IN'&&price.currency==='inr'&&razorpayReady?'razorpay':request.cf?.country!=='IN'&&dodoReady?'dodo':null;
   const billing=!!(google&&provider);

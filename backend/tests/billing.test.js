@@ -588,19 +588,34 @@ test("Dodo webhook fails closed on a bad signature or missing signing secret", a
   assert.equal((await handleBilling(request(), { DB: db, ...DODO_ENV, DODO_PAYMENTS_WEBHOOK_KEY: DODO_WEBHOOK_SECRET })).status, 403);
 });
 
-test("an unprefixed Dodo key only reaches the test host when the environment says so", async t => {
+test("Dodo test and live are explicit and an ambiguous environment fails closed", async t => {
   const db = createDB();
   t.after(() => db.sqlite.close());
   const cookie = await seedSession(db, "buyer", "buyer@example.com");
   let target;
-  const response = await handleBilling(
+  const checkout = env => handleBilling(
     checkoutRequest({ cookie, country: "US", price: "usd:1200" }),
-    { DB: db, DODO_PAYMENTS_API_KEY: "unprefixed-key", DODO_PRODUCT_ID: "prod_flwr", DODO_PAYMENTS_ENVIRONMENT: "test_mode" },
+    { DB: db, DODO_PRODUCT_ID: "prod_flwr", ...env },
     async url => {
       target = url;
-      return Response.json({ session_id: "cks_test_flwr", checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr" });
+      const host = url.startsWith("https://test.") ? "test.checkout.dodopayments.com" : "checkout.dodopayments.com";
+      return Response.json({ session_id: "cks_test_flwr", checkout_url: "https://" + host + "/session/cks_test_flwr" });
     }
   );
-  assert.equal(response.status, 200);
+
+  const explicitTest = await checkout({ DODO_PAYMENTS_API_KEY: "unprefixed-key", DODO_PAYMENTS_ENVIRONMENT: "test_mode" });
+  assert.equal(explicitTest.status, 200);
   assert.equal(target, "https://test.dodopayments.com/checkouts");
+
+  const explicitLive = await checkout({ DODO_PAYMENTS_API_KEY: "unprefixed-key", DODO_PAYMENTS_ENVIRONMENT: "live_mode" });
+  assert.equal(explicitLive.status, 200);
+  assert.equal(target, "https://live.dodopayments.com/checkouts");
+
+  target = null;
+  const ambiguous = await checkout({ DODO_PAYMENTS_API_KEY: "unprefixed-key" });
+  assert.equal(ambiguous.status, 503);
+  assert.equal(target, null);
+
+  const badDeclaration = await checkout({ DODO_PAYMENTS_API_KEY: "unprefixed-key", DODO_PAYMENTS_ENVIRONMENT: "production" });
+  assert.equal(badDeclaration.status, 503);
 });
