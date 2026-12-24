@@ -169,7 +169,10 @@ const Bundles=(()=>{
             :/^(Razorpay|NetworkError|Failed to fetch|Load failed|Refused to)/i.test(message)
               ?'Razorpay could not open: '+message.slice(0,140)
               :'';
-        note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':e.status===402?'Payment failed. Please try again.':browserFailure||'Checkout unavailable. Please try again later.';
+        const failure=e.stage==='api'||e.stage==='config'||e.stage==='verify'
+          ?message
+          :browserFailure;
+        note.textContent=e.status===409?'Your price changed. Refresh to review it.':e.status===401||e.status===403?'Sign in again to continue.':e.status===402?'Payment failed. Please try again.':failure||'Checkout unavailable. Please try again later.';
         cta.disabled=false;
       }
     };
