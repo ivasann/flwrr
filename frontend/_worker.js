@@ -316,6 +316,45 @@ function dodoReady(env) {
     env.DODO_PRODUCT_ID.trim());
 }
 
+function safeProviderErrorField(value) {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.trim();
+  return /^[A-Za-z0-9_.:-]{1,80}$/.test(normalized) ? normalized : undefined;
+}
+
+async function logProviderCheckoutFailure(provider, response, reason) {
+  let body = null;
+  try { body = await response.clone().json(); } catch {}
+  const error = body?.error && typeof body.error === "object"
+    ? body.error
+    : Array.isArray(body?.errors) ? body.errors[0]
+    : body;
+  const headers = response.headers;
+  console.error(JSON.stringify({
+    component: "flwr-billing",
+    event: "checkout_upstream_rejected",
+    provider,
+    status: response.status,
+    reason,
+    code: safeProviderErrorField(error?.code),
+    field: safeProviderErrorField(error?.field),
+    step: safeProviderErrorField(error?.step),
+    request_id: safeProviderErrorField(
+      headers.get("x-request-id") || headers.get("request-id") ||
+      headers.get("x-razorpay-request-id") || headers.get("x-dodo-request-id") || ""
+    )
+  }));
+}
+
+async function logProviderCheckoutException(provider, error) {
+  console.error(JSON.stringify({
+    component: "flwr-billing",
+    event: "checkout_upstream_exception",
+    provider,
+    error_type: error instanceof Error ? error.name : "unknown"
+  }));
+}
+
 async function fetchDodoPayment(fetcher, env, paymentId) {
   return fetcher(dodoBaseUrl(env) + "/payments/" + encodeURIComponent(paymentId), {
     method: "GET",
@@ -725,7 +764,9 @@ async function handleBilling(request, env, fetcher = (url, options) => globalThi
 
       if (isIndia && currency === "inr" && amount === 29900) {
         const receipt = "flwr_" + crypto.randomUUID().replace(/-/g, "").slice(0, 28);
-        const orderResponse = await fetcher("https://api.razorpay.com/v1/orders", {
+        let orderResponse;
+        try {
+          orderResponse = await fetcher("https://api.razorpay.com/v1/orders", {
           method: "POST",
           redirect: "error",
           headers: { Authorization: razorpayAuthorization(env), "Content-Type": "application/json" },
@@ -733,12 +774,29 @@ async function handleBilling(request, env, fetcher = (url, options) => globalThi
             amount, currency: "INR", receipt,
             notes: { flwr_user_id: user.id, product: "premium_lifetime" }
           }),
-          signal: AbortSignal.timeout(10000)
-        });
-        if (!orderResponse.ok) return json({ error: "checkout_unavailable" }, 502);
+            signal: AbortSignal.timeout(10000)
+          });
+        } catch (error) {
+          await logProviderCheckoutException("razorpay", error);
+          throw error;
+        }
+        if (!orderResponse.ok) {
+          await logProviderCheckoutFailure("razorpay", orderResponse, "order_creation_rejected");
+          return json({ error: "checkout_unavailable" }, 502);
+        }
         const created = await orderResponse.json();
         if (typeof created?.id !== "string" || created.amount !== amount ||
             created.currency !== "INR" || created.status !== "created") {
+          console.error(JSON.stringify({
+            component: "flwr-billing",
+            event: "checkout_upstream_invalid_response",
+            provider: "razorpay",
+            reason: "invalid_order_response",
+            has_order_id: typeof created?.id === "string",
+            amount_matches: created?.amount === amount,
+            currency_matches: created?.currency === "INR",
+            status_matches: created?.status === "created"
+          }));
           return json({ error: "checkout_unavailable" }, 502);
         }
         const now = Math.floor(Date.now() / 1000);
@@ -784,25 +842,50 @@ async function handleBilling(request, env, fetcher = (url, options) => globalThi
           flwr_base_price_usd_cents: "1200"
         }
       };
-      const response = await fetcher(dodoBaseUrl(env) + "/checkouts", {
-        method: "POST",
-        redirect: "error",
-        headers: {
-          Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(sessionPayload),
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!response.ok) return json({ error: "checkout_unavailable" }, 502);
+      let response;
+      try {
+        response = await fetcher(dodoBaseUrl(env) + "/checkouts", {
+          method: "POST",
+          redirect: "error",
+          headers: {
+            Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(sessionPayload),
+          signal: AbortSignal.timeout(10000)
+        });
+      } catch (error) {
+        await logProviderCheckoutException("dodo", error);
+        throw error;
+      }
+      if (!response.ok) {
+        await logProviderCheckoutFailure("dodo", response, "checkout_session_rejected");
+        return json({ error: "checkout_unavailable" }, 502);
+      }
       const checkout = await response.json();
       if (typeof checkout?.session_id !== "string" || typeof checkout?.checkout_url !== "string") {
+        console.error(JSON.stringify({
+          component: "flwr-billing",
+          event: "checkout_upstream_invalid_response",
+          provider: "dodo",
+          reason: "missing_session_id_or_checkout_url",
+          has_session_id: typeof checkout?.session_id === "string",
+          has_checkout_url: typeof checkout?.checkout_url === "string"
+        }));
         return json({ error: "checkout_unavailable" }, 502);
       }
       const parsed = new URL(checkout.checkout_url);
       const allowedHost = dodoMode(env) === "test_mode"
         ? "test.checkout.dodopayments.com" : "checkout.dodopayments.com";
       if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.hostname !== allowedHost) {
+        console.error(JSON.stringify({
+          component: "flwr-billing",
+          event: "checkout_upstream_invalid_response",
+          provider: "dodo",
+          reason: "untrusted_checkout_host",
+          protocol_https: parsed.protocol === "https:",
+          expected_host: allowedHost === parsed.hostname
+        }));
         return json({ error: "checkout_unavailable" }, 502);
       }
       return json({ provider: "dodo", url: parsed.href });
