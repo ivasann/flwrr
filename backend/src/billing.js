@@ -97,6 +97,15 @@ async function fetchDodoProduct(fetcher, env) {
   });
 }
 
+async function fetchDodoLocalizedPrices(fetcher, env) {
+  return fetcher(dodoBaseUrl(env) + "/products/" + encodeURIComponent(env.DODO_PRODUCT_ID) + "/localized-prices", {
+    method: "GET",
+    redirect: "error",
+    headers: { Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY },
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
 // Keep the server-side catalogue price authoritative. Adaptive Currency changes
 // the customer's charge currency, not the USD base price configured on the product.
 export function verifyDodoProduct(product, productId) {
@@ -109,9 +118,6 @@ export function verifyDodoProduct(product, productId) {
       (price.discount != null && price.discount !== 0) ||
       price.pay_what_you_want === true ||
       price.purchasing_power_parity === true) return false;
-  // Localized price overrides are a different pricing model; FLWR uses the
-  // $12 USD catalogue price converted by Adaptive Currency instead.
-  if (product.pricing_mode != null) return false;
   return true;
 }
 
@@ -148,7 +154,9 @@ export function verifyDodoPayment(payment, userId, productId, paymentId) {
   if (!Number.isSafeInteger(payment.total_amount) || payment.total_amount <= 0) return false;
   const tax = payment.tax == null ? 0 : payment.tax;
   if (!Number.isSafeInteger(tax) || tax < 0 || tax > payment.total_amount) return false;
-  if (Array.isArray(payment.discounts) && payment.discounts.length > 0) return false;
+  if ((Array.isArray(payment.discounts) && payment.discounts.length > 0) ||
+      (Array.isArray(payment.discount_ids) && payment.discount_ids.length > 0) ||
+      (typeof payment.discount_id === "string" && payment.discount_id)) return false;
   const metadata = payment.metadata || {};
   if (metadata.flwr_user_id !== userId ||
       metadata.flwr_product_id !== productId ||
@@ -509,10 +517,19 @@ export async function handleBilling(request, env, fetcher = (url, options) => gl
       if (!dodoReady(env) || currency !== "usd" || amount !== 1200) {
         return json({ error: "billing_unavailable" }, 503);
       }
-      const productResponse = await fetchDodoProduct(fetcher, env);
-      if (!productResponse.ok) return json({ error: "billing_unavailable" }, 503);
-      const product = await productResponse.json();
-      if (!verifyDodoProduct(product, env.DODO_PRODUCT_ID)) {
+      const [productResponse, localizedResponse] = await Promise.all([
+        fetchDodoProduct(fetcher, env),
+        fetchDodoLocalizedPrices(fetcher, env)
+      ]);
+      if (!productResponse.ok || !localizedResponse.ok) {
+        return json({ error: "billing_unavailable" }, 503);
+      }
+      const [product, localizedPrices] = await Promise.all([
+        productResponse.json(),
+        localizedResponse.json()
+      ]);
+      if (!verifyDodoProduct(product, env.DODO_PRODUCT_ID) ||
+          !Array.isArray(localizedPrices?.items) || localizedPrices.items.length !== 0) {
         return json({ error: "billing_unavailable" }, 503);
       }
 
