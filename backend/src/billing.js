@@ -88,6 +88,33 @@ async function fetchDodoPayment(fetcher, env, paymentId) {
   });
 }
 
+async function fetchDodoProduct(fetcher, env) {
+  return fetcher(dodoBaseUrl(env) + "/products/" + encodeURIComponent(env.DODO_PRODUCT_ID), {
+    method: "GET",
+    redirect: "error",
+    headers: { Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY },
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
+// Keep the server-side catalogue price authoritative. Adaptive Currency changes
+// the customer's charge currency, not the USD base price configured on the product.
+export function verifyDodoProduct(product, productId) {
+  if (!product || product.product_id !== productId || product.is_recurring === true) return false;
+  const price = product.price && typeof product.price === "object"
+    ? product.price
+    : product.price_detail;
+  if (!price || price.type !== "one_time_price" || price.currency !== "USD" || price.price !== 1200) return false;
+  if ((price.discount_bps != null && price.discount_bps !== 0) ||
+      (price.discount != null && price.discount !== 0) ||
+      price.pay_what_you_want === true ||
+      price.purchasing_power_parity === true) return false;
+  // Localized price overrides are a different pricing model; FLWR uses the
+  // $12 USD catalogue price converted by Adaptive Currency instead.
+  if (product.pricing_mode != null) return false;
+  return true;
+}
+
 const DODO_WEBHOOK_TOLERANCE = 300;
 
 export async function verifyDodoWebhookSignature(rawBody, headers, secret, now = Math.floor(Date.now() / 1000)) {
@@ -111,17 +138,22 @@ export async function verifyDodoWebhookSignature(rawBody, headers, secret, now =
   });
 }
 
-// Only a succeeded, unrefunded, single-product USD $12 payment for this exact
-// account and configured product can unlock Premium.
+// Dodo may charge in a customer's local currency when Adaptive Currency is
+// enabled. The server verifies the fixed $12 USD catalogue product at checkout;
+// the payment record must then carry this server-created metadata and exact cart.
 export function verifyDodoPayment(payment, userId, productId, paymentId) {
   if (!payment || payment.payment_id !== paymentId || payment.status !== "succeeded") return false;
   if (payment.refund_status === "full") return false;
-  if (payment.currency !== "USD" || !Number.isSafeInteger(payment.total_amount)) return false;
+  if (typeof payment.currency !== "string" || !/^[A-Z]{3}$/.test(payment.currency)) return false;
+  if (!Number.isSafeInteger(payment.total_amount) || payment.total_amount <= 0) return false;
   const tax = payment.tax == null ? 0 : payment.tax;
-  if (!Number.isSafeInteger(tax) || payment.total_amount - tax !== 1200) return false;
+  if (!Number.isSafeInteger(tax) || tax < 0 || tax > payment.total_amount) return false;
   if (Array.isArray(payment.discounts) && payment.discounts.length > 0) return false;
   const metadata = payment.metadata || {};
-  if (metadata.flwr_user_id !== userId || metadata.flwr_product_id !== productId) return false;
+  if (metadata.flwr_user_id !== userId ||
+      metadata.flwr_product_id !== productId ||
+      metadata.flwr_checkout_version !== "2" ||
+      metadata.flwr_base_price_usd_cents !== "1200") return false;
   const cart = payment.product_cart;
   if (!Array.isArray(cart) || cart.length !== 1) return false;
   const item = cart[0];
@@ -477,15 +509,25 @@ export async function handleBilling(request, env, fetcher = (url, options) => gl
       if (!dodoReady(env) || currency !== "usd" || amount !== 1200) {
         return json({ error: "billing_unavailable" }, 503);
       }
+      const productResponse = await fetchDodoProduct(fetcher, env);
+      if (!productResponse.ok) return json({ error: "billing_unavailable" }, 503);
+      const product = await productResponse.json();
+      if (!verifyDodoProduct(product, env.DODO_PRODUCT_ID)) {
+        return json({ error: "billing_unavailable" }, 503);
+      }
+
       const sessionPayload = {
         product_cart: [{ product_id: env.DODO_PRODUCT_ID, quantity: 1 }],
-        billing_currency: "USD",
+        // Deliberately omit billing_currency: Dodo derives the customer's
+        // local currency from billing country when Adaptive Currency is enabled.
         customer: { email: user.email, name: user.display_name || "" },
         return_url: url.origin + "/?billing=success",
         cancel_url: url.origin + "/?billing=cancelled",
         metadata: {
           flwr_user_id: user.id,
-          flwr_product_id: env.DODO_PRODUCT_ID
+          flwr_product_id: env.DODO_PRODUCT_ID,
+          flwr_checkout_version: "2",
+          flwr_base_price_usd_cents: "1200"
         }
       };
       const response = await fetcher(dodoBaseUrl(env) + "/checkouts", {
