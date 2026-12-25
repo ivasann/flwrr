@@ -109,7 +109,7 @@ async function fetchDodoLocalizedPrices(fetcher, env) {
 // Keep the server-side catalogue price authoritative. Adaptive Currency changes
 // the customer's charge currency, not the USD base price configured on the product.
 export function verifyDodoProduct(product, productId) {
-  if (!product || product.product_id !== productId || product.is_recurring === true) return false;
+  if (!product || product.product_id !== productId || product.is_recurring !== false) return false;
   const price = product.price && typeof product.price === "object"
     ? product.price
     : product.price_detail;
