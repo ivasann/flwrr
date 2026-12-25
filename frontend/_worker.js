@@ -316,6 +316,45 @@ function dodoReady(env) {
     env.DODO_PRODUCT_ID.trim());
 }
 
+function safeProviderErrorField(value) {
+  if (typeof value !== "string") return undefined;
+  const normalized = value.trim();
+  return /^[A-Za-z0-9_.:-]{1,80}$/.test(normalized) ? normalized : undefined;
+}
+
+async function logProviderCheckoutFailure(provider, response, reason) {
+  let body = null;
+  try { body = await response.clone().json(); } catch {}
+  const error = body?.error && typeof body.error === "object"
+    ? body.error
+    : Array.isArray(body?.errors) ? body.errors[0]
+    : body;
+  const headers = response.headers;
+  console.error(JSON.stringify({
+    component: "flwr-billing",
+    event: "checkout_upstream_rejected",
+    provider,
+    status: response.status,
+    reason,
+    code: safeProviderErrorField(error?.code),
+    field: safeProviderErrorField(error?.field),
+    step: safeProviderErrorField(error?.step),
+    request_id: safeProviderErrorField(
+      headers.get("x-request-id") || headers.get("request-id") ||
+      headers.get("x-razorpay-request-id") || headers.get("x-dodo-request-id") || ""
+    )
+  }));
+}
+
+async function logProviderCheckoutException(provider, error) {
+  console.error(JSON.stringify({
+    component: "flwr-billing",
+    event: "checkout_upstream_exception",
+    provider,
+    error_type: error instanceof Error ? error.name : "unknown"
+  }));
+}
+
 async function fetchDodoPayment(fetcher, env, paymentId) {
   return fetcher(dodoBaseUrl(env) + "/payments/" + encodeURIComponent(paymentId), {
     method: "GET",
@@ -323,6 +362,39 @@ async function fetchDodoPayment(fetcher, env, paymentId) {
     headers: { Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY },
     signal: AbortSignal.timeout(10000)
   });
+}
+
+async function fetchDodoProduct(fetcher, env) {
+  return fetcher(dodoBaseUrl(env) + "/products/" + encodeURIComponent(env.DODO_PRODUCT_ID), {
+    method: "GET",
+    redirect: "error",
+    headers: { Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY },
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
+async function fetchDodoLocalizedPrices(fetcher, env) {
+  return fetcher(dodoBaseUrl(env) + "/products/" + encodeURIComponent(env.DODO_PRODUCT_ID) + "/localized-prices", {
+    method: "GET",
+    redirect: "error",
+    headers: { Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY },
+    signal: AbortSignal.timeout(10000)
+  });
+}
+
+// Keep the server-side catalogue price authoritative. Adaptive Currency changes
+// the customer's charge currency, not the USD base price configured on the product.
+function verifyDodoProduct(product, productId) {
+  if (!product || product.product_id !== productId || product.is_recurring !== false) return false;
+  const price = product.price && typeof product.price === "object"
+    ? product.price
+    : product.price_detail;
+  if (!price || price.type !== "one_time_price" || price.currency !== "USD" || price.price !== 1200) return false;
+  if ((price.discount_bps != null && price.discount_bps !== 0) ||
+      (price.discount != null && price.discount !== 0) ||
+      price.pay_what_you_want === true ||
+      price.purchasing_power_parity === true) return false;
+  return true;
 }
 
 const DODO_WEBHOOK_TOLERANCE = 300;
@@ -348,17 +420,24 @@ async function verifyDodoWebhookSignature(rawBody, headers, secret, now = Math.f
   });
 }
 
-// Only a succeeded, unrefunded, single-product USD $12 payment for this exact
-// account and configured product can unlock Premium.
+// Dodo may charge in a customer's local currency when Adaptive Currency is
+// enabled. The server verifies the fixed $12 USD catalogue product at checkout;
+// the payment record must then carry this server-created metadata and exact cart.
 function verifyDodoPayment(payment, userId, productId, paymentId) {
   if (!payment || payment.payment_id !== paymentId || payment.status !== "succeeded") return false;
   if (payment.refund_status === "full") return false;
-  if (payment.currency !== "USD" || !Number.isSafeInteger(payment.total_amount)) return false;
+  if (typeof payment.currency !== "string" || !/^[A-Z]{3}$/.test(payment.currency)) return false;
+  if (!Number.isSafeInteger(payment.total_amount) || payment.total_amount <= 0) return false;
   const tax = payment.tax == null ? 0 : payment.tax;
-  if (!Number.isSafeInteger(tax) || payment.total_amount - tax !== 1200) return false;
-  if (Array.isArray(payment.discounts) && payment.discounts.length > 0) return false;
+  if (!Number.isSafeInteger(tax) || tax < 0 || tax > payment.total_amount) return false;
+  if ((Array.isArray(payment.discounts) && payment.discounts.length > 0) ||
+      (Array.isArray(payment.discount_ids) && payment.discount_ids.length > 0) ||
+      (typeof payment.discount_id === "string" && payment.discount_id)) return false;
   const metadata = payment.metadata || {};
-  if (metadata.flwr_user_id !== userId || metadata.flwr_product_id !== productId) return false;
+  if (metadata.flwr_user_id !== userId ||
+      metadata.flwr_product_id !== productId ||
+      metadata.flwr_checkout_version !== "2" ||
+      metadata.flwr_base_price_usd_cents !== "1200") return false;
   const cart = payment.product_cart;
   if (!Array.isArray(cart) || cart.length !== 1) return false;
   const item = cart[0];
@@ -685,7 +764,9 @@ async function handleBilling(request, env, fetcher = (url, options) => globalThi
 
       if (isIndia && currency === "inr" && amount === 29900) {
         const receipt = "flwr_" + crypto.randomUUID().replace(/-/g, "").slice(0, 28);
-        const orderResponse = await fetcher("https://api.razorpay.com/v1/orders", {
+        let orderResponse;
+        try {
+          orderResponse = await fetcher("https://api.razorpay.com/v1/orders", {
           method: "POST",
           redirect: "error",
           headers: { Authorization: razorpayAuthorization(env), "Content-Type": "application/json" },
@@ -693,12 +774,29 @@ async function handleBilling(request, env, fetcher = (url, options) => globalThi
             amount, currency: "INR", receipt,
             notes: { flwr_user_id: user.id, product: "premium_lifetime" }
           }),
-          signal: AbortSignal.timeout(10000)
-        });
-        if (!orderResponse.ok) return json({ error: "checkout_unavailable" }, 502);
+            signal: AbortSignal.timeout(10000)
+          });
+        } catch (error) {
+          await logProviderCheckoutException("razorpay", error);
+          throw error;
+        }
+        if (!orderResponse.ok) {
+          await logProviderCheckoutFailure("razorpay", orderResponse, "order_creation_rejected");
+          return json({ error: "checkout_unavailable" }, 502);
+        }
         const created = await orderResponse.json();
         if (typeof created?.id !== "string" || created.amount !== amount ||
             created.currency !== "INR" || created.status !== "created") {
+          console.error(JSON.stringify({
+            component: "flwr-billing",
+            event: "checkout_upstream_invalid_response",
+            provider: "razorpay",
+            reason: "invalid_order_response",
+            has_order_id: typeof created?.id === "string",
+            amount_matches: created?.amount === amount,
+            currency_matches: created?.currency === "INR",
+            status_matches: created?.status === "created"
+          }));
           return json({ error: "checkout_unavailable" }, 502);
         }
         const now = Math.floor(Date.now() / 1000);
@@ -714,36 +812,80 @@ async function handleBilling(request, env, fetcher = (url, options) => globalThi
       if (!dodoReady(env) || currency !== "usd" || amount !== 1200) {
         return json({ error: "billing_unavailable" }, 503);
       }
+      const [productResponse, localizedResponse] = await Promise.all([
+        fetchDodoProduct(fetcher, env),
+        fetchDodoLocalizedPrices(fetcher, env)
+      ]);
+      if (!productResponse.ok || !localizedResponse.ok) {
+        return json({ error: "billing_unavailable" }, 503);
+      }
+      const [product, localizedPrices] = await Promise.all([
+        productResponse.json(),
+        localizedResponse.json()
+      ]);
+      if (!verifyDodoProduct(product, env.DODO_PRODUCT_ID) ||
+          !Array.isArray(localizedPrices?.items) || localizedPrices.items.length !== 0) {
+        return json({ error: "billing_unavailable" }, 503);
+      }
+
       const sessionPayload = {
         product_cart: [{ product_id: env.DODO_PRODUCT_ID, quantity: 1 }],
-        billing_currency: "USD",
+        // Deliberately omit billing_currency: Dodo derives the customer's
+        // local currency from billing country when Adaptive Currency is enabled.
         customer: { email: user.email, name: user.display_name || "" },
         return_url: url.origin + "/?billing=success",
         cancel_url: url.origin + "/?billing=cancelled",
         metadata: {
           flwr_user_id: user.id,
-          flwr_product_id: env.DODO_PRODUCT_ID
+          flwr_product_id: env.DODO_PRODUCT_ID,
+          flwr_checkout_version: "2",
+          flwr_base_price_usd_cents: "1200"
         }
       };
-      const response = await fetcher(dodoBaseUrl(env) + "/checkouts", {
-        method: "POST",
-        redirect: "error",
-        headers: {
-          Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(sessionPayload),
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!response.ok) return json({ error: "checkout_unavailable" }, 502);
+      let response;
+      try {
+        response = await fetcher(dodoBaseUrl(env) + "/checkouts", {
+          method: "POST",
+          redirect: "error",
+          headers: {
+            Authorization: "Bearer " + env.DODO_PAYMENTS_API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(sessionPayload),
+          signal: AbortSignal.timeout(10000)
+        });
+      } catch (error) {
+        await logProviderCheckoutException("dodo", error);
+        throw error;
+      }
+      if (!response.ok) {
+        await logProviderCheckoutFailure("dodo", response, "checkout_session_rejected");
+        return json({ error: "checkout_unavailable" }, 502);
+      }
       const checkout = await response.json();
       if (typeof checkout?.session_id !== "string" || typeof checkout?.checkout_url !== "string") {
+        console.error(JSON.stringify({
+          component: "flwr-billing",
+          event: "checkout_upstream_invalid_response",
+          provider: "dodo",
+          reason: "missing_session_id_or_checkout_url",
+          has_session_id: typeof checkout?.session_id === "string",
+          has_checkout_url: typeof checkout?.checkout_url === "string"
+        }));
         return json({ error: "checkout_unavailable" }, 502);
       }
       const parsed = new URL(checkout.checkout_url);
       const allowedHost = dodoMode(env) === "test_mode"
         ? "test.checkout.dodopayments.com" : "checkout.dodopayments.com";
       if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.hostname !== allowedHost) {
+        console.error(JSON.stringify({
+          component: "flwr-billing",
+          event: "checkout_upstream_invalid_response",
+          provider: "dodo",
+          reason: "untrusted_checkout_host",
+          protocol_https: parsed.protocol === "https:",
+          expected_host: allowedHost === parsed.hostname
+        }));
         return json({ error: "checkout_unavailable" }, 502);
       }
       return json({ provider: "dodo", url: parsed.href });

@@ -1,0 +1,67 @@
+name: Verify and deploy FLWR staging Worker
+
+on:
+  push:
+    branches:
+      - fix/staging-privacy-dodo-adaptive-currency-20261225
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "pages-router.js"
+      - "build-pages.py"
+      - "check-pages.mjs"
+      - "tests/**"
+      - ".github/workflows/deploy-staging.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flwr-staging
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+      - name: Run backend tests
+        run: npm test --prefix backend
+      - name: Regenerate Pages Worker bundle
+        run: python build-pages.py
+      - name: Verify generated Pages Worker is committed
+        run: git diff --exit-code -- frontend/_worker.js
+      - name: Run Pages Worker smoke checks
+        run: node check-pages.mjs
+      - name: Run frontend regression tests
+        run: node --test tests/*.test.mjs
+
+  deploy-staging:
+    if: ${{ vars.CLOUDFLARE_STAGING_DEPLOY_ENABLED == 'true' }}
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy only the staging Worker and flwr-dev database binding
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config backend/wrangler.jsonc
