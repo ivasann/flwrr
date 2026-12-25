@@ -48,6 +48,7 @@ jobs:
         run: node --test tests/*.test.mjs
 
   deploy-staging:
+    if: ${{ vars.CLOUDFLARE_STAGING_DEPLOY_ENABLED == 'true' }}
     needs: verify
     runs-on: ubuntu-latest
     environment: staging
