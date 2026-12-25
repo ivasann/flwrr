@@ -25,7 +25,8 @@ function createDB() {
     "0004_e2ee_sync_billing.sql",
     "0005_deletion_and_sessions.sql",
     "0006_journal_vault.sql",
-    "0007_razorpay_orders.sql"
+    "0007_razorpay_orders.sql",
+    "0008_dodo_payments.sql"
   ]) {
     sqlite.exec(fs.readFileSync(new URL(file, migrationsDir), "utf8"));
   }
