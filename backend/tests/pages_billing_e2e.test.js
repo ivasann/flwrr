@@ -16,7 +16,8 @@ function createDB() {
   sqlite.exec("PRAGMA foreign_keys = ON;");
   for (const file of [
     "0001_initial.sql", "0002_auth.sql", "0003_journal_sync.sql", "0004_e2ee_sync_billing.sql",
-    "0005_deletion_and_sessions.sql", "0006_journal_vault.sql", "0007_razorpay_orders.sql"
+    "0005_deletion_and_sessions.sql", "0006_journal_vault.sql", "0007_razorpay_orders.sql",
+    "0008_dodo_payments.sql"
   ]) sqlite.exec(fs.readFileSync(new URL(file, migrationsDir), "utf8"));
   return {
     sqlite,
@@ -151,14 +152,31 @@ test("International: generated Worker sells $12 through Dodo, confirms server-si
   const env = billingEnv(db);
   const payment = {
     payment_id: "pay_dodo_e2e", status: "succeeded", refund_status: null,
-    currency: "USD", total_amount: 1300, tax: 100,
-    metadata: { flwr_user_id: "buyer", flwr_product_id: "prod_flwr" },
+    currency: "EUR", total_amount: 1100, tax: 100,
+    metadata: {
+      flwr_user_id: "buyer", flwr_product_id: "prod_flwr",
+      flwr_checkout_version: "2", flwr_base_price_usd_cents: "1200"
+    },
     product_cart: [{ product_id: "prod_flwr", quantity: 1 }]
   };
   let refunded = false;
   t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url === "https://test.dodopayments.com/products/prod_flwr") {
+      return Response.json({
+        product_id: "prod_flwr", is_recurring: false,
+        price: { currency: "USD", price: 1200, type: "one_time_price",
+          discount: 0, discount_bps: 0, pay_what_you_want: false, purchasing_power_parity: false }
+      });
+    }
+    if (url === "https://test.dodopayments.com/products/prod_flwr/localized-prices") {
+      return Response.json({ items: [] });
+    }
     if (url === "https://test.dodopayments.com/checkouts") {
-      assert.equal(JSON.parse(options.body).metadata.flwr_user_id, "buyer");
+      const payload = JSON.parse(options.body);
+      assert.equal(payload.metadata.flwr_user_id, "buyer");
+      assert.equal(payload.metadata.flwr_checkout_version, "2");
+      assert.equal(payload.metadata.flwr_base_price_usd_cents, "1200");
+      assert.equal("billing_currency" in payload, false);
       return Response.json({ session_id: "cks_e2e", checkout_url: "https://test.checkout.dodopayments.com/session/cks_e2e" });
     }
     if (url === "https://test.dodopayments.com/payments/pay_dodo_e2e") {
