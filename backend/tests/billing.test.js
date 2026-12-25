@@ -7,6 +7,7 @@ import {
   verifyRazorpaySignature,
   verifyRazorpayWebhookSignature,
   verifyDodoPayment,
+  verifyDodoProduct,
   verifyDodoWebhookSignature,
   regionalPrice
 } from "../src/billing.js";
@@ -105,13 +106,44 @@ const RAZORPAY_ENV = {
 };
 const DODO_ENV = { DODO_PAYMENTS_API_KEY: "dodo_test_mock", DODO_PRODUCT_ID: "prod_flwr" };
 
+function dodoProduct(overrides = {}) {
+  return {
+    product_id: "prod_flwr",
+    is_recurring: false,
+    price: {
+      currency: "USD", price: 1200, type: "one_time_price",
+      discount: 0, discount_bps: 0,
+      pay_what_you_want: false, purchasing_power_parity: false
+    },
+    ...overrides
+  };
+}
+
 function dodoPayment(overrides = {}) {
   return {
     payment_id: "pay_dodo_1", status: "succeeded", refund_status: null,
     currency: "USD", total_amount: 1300, tax: 100,
-    metadata: { flwr_user_id: "buyer", flwr_product_id: "prod_flwr" },
+    metadata: {
+      flwr_user_id: "buyer", flwr_product_id: "prod_flwr",
+      flwr_checkout_version: "2", flwr_base_price_usd_cents: "1200"
+    },
     product_cart: [{ product_id: "prod_flwr", quantity: 1 }],
     ...overrides
+  };
+}
+
+function dodoCheckoutFetcher({ checkout, product, localized } = {}) {
+  return async (url, options) => {
+    if (url.endsWith("/products/prod_flwr")) return Response.json(product ?? dodoProduct());
+    if (url.endsWith("/products/prod_flwr/localized-prices")) return Response.json(localized ?? { items: [] });
+    if (url.endsWith("/checkouts")) {
+      if (checkout instanceof Error) throw checkout;
+      return Response.json(checkout ?? {
+        session_id: "cks_test_flwr",
+        checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr"
+      });
+    }
+    throw new Error("Unexpected Dodo endpoint: " + url);
   };
 }
 
@@ -338,22 +370,49 @@ test("GET /api/billing/entitlement fails closed when unauthenticated", async t =
   assert.equal(response.status, 401);
 });
 
-test("verifyDodoPayment accepts only a succeeded, unrefunded, single-product $12 USD payment for this account", () => {
+test("verifyDodoProduct requires the configured one-time $12 USD product", () => {
+  assert.equal(verifyDodoProduct(dodoProduct(), "prod_flwr"), true);
+  for (const product of [
+    dodoProduct({ product_id: "prod_other" }),
+    dodoProduct({ is_recurring: true }),
+    dodoProduct({ price: { ...dodoProduct().price, currency: "EUR" } }),
+    dodoProduct({ price: { ...dodoProduct().price, price: 1201 } }),
+    dodoProduct({ price: { ...dodoProduct().price, type: "recurring_price" } }),
+    dodoProduct({ price: { ...dodoProduct().price, discount: 100 } }),
+    dodoProduct({ price: { ...dodoProduct().price, discount_bps: 100 } }),
+    dodoProduct({ price: { ...dodoProduct().price, pay_what_you_want: true } }),
+    dodoProduct({ price: { ...dodoProduct().price, purchasing_power_parity: true } }),
+    dodoProduct({ price: null })
+  ]) assert.equal(verifyDodoProduct(product, "prod_flwr"), false);
+});
+
+test("verifyDodoPayment accepts supported adaptive currencies only for this account and exact product", () => {
   const productId = "prod_flwr";
   assert.equal(verifyDodoPayment(dodoPayment(), "buyer", productId, "pay_dodo_1"), true);
+  assert.equal(verifyDodoPayment(dodoPayment({
+    currency: "EUR", total_amount: 1100, tax: 100
+  }), "buyer", productId, "pay_dodo_1"), true);
+  assert.equal(verifyDodoPayment(dodoPayment({
+    currency: "JPY", total_amount: 1200, tax: 0
+  }), "buyer", productId, "pay_dodo_1"), true);
 
   const rejected = [
     dodoPayment({ payment_id: "pay_other" }),
     dodoPayment({ status: "failed" }),
     dodoPayment({ status: "processing" }),
     dodoPayment({ refund_status: "full" }),
-    dodoPayment({ currency: "EUR" }),
-    dodoPayment({ total_amount: 1300, tax: 200 }),
+    dodoPayment({ currency: "EURO" }),
+    dodoPayment({ total_amount: 0 }),
     dodoPayment({ total_amount: 1300.5 }),
+    dodoPayment({ tax: -1 }),
+    dodoPayment({ tax: 2000 }),
     dodoPayment({ discounts: [{ code: "FREE" }] }),
-    dodoPayment({ metadata: { flwr_user_id: "someone_else", flwr_product_id: productId } }),
-    dodoPayment({ metadata: { flwr_user_id: "buyer", flwr_product_id: "prod_other" } }),
+    dodoPayment({ discount_ids: ["discount_1"] }),
+    dodoPayment({ discount_id: "discount_1" }),
+    dodoPayment({ metadata: { flwr_user_id: "someone_else", flwr_product_id: productId, flwr_checkout_version: "2", flwr_base_price_usd_cents: "1200" } }),
+    dodoPayment({ metadata: { flwr_user_id: "buyer", flwr_product_id: "prod_other", flwr_checkout_version: "2", flwr_base_price_usd_cents: "1200" } }),
     dodoPayment({ metadata: {} }),
+    dodoPayment({ metadata: { flwr_user_id: "buyer", flwr_product_id: productId, flwr_checkout_version: "1", flwr_base_price_usd_cents: "1200" } }),
     dodoPayment({ product_cart: [{ product_id: productId, quantity: 2 }] }),
     dodoPayment({ product_cart: [{ product_id: "prod_other", quantity: 1 }] }),
     dodoPayment({ product_cart: [{ product_id: productId, quantity: 1 }, { product_id: productId, quantity: 1 }] }),
@@ -374,13 +433,18 @@ test("Dodo checkout binds the authenticated account and rejects an untrusted che
     checkoutRequest({ cookie, country: "US", price: "usd:1200", body: { userId: "attacker", external_customer_id: "attacker" } }),
     { DB: db, ...DODO_ENV },
     async (url, options) => {
-      target = url;
       assert.equal(options.headers.Authorization, "Bearer dodo_test_mock");
-      sent = JSON.parse(options.body);
-      return Response.json({
-        session_id: "cks_test_flwr",
-        checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr"
-      });
+      if (url.endsWith("/products/prod_flwr")) return Response.json(dodoProduct());
+      if (url.endsWith("/products/prod_flwr/localized-prices")) return Response.json({ items: [] });
+      if (url.endsWith("/checkouts")) {
+        target = url;
+        sent = JSON.parse(options.body);
+        return Response.json({
+          session_id: "cks_test_flwr",
+          checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr"
+        });
+      }
+      throw new Error("Unexpected Dodo endpoint: " + url);
     }
   );
   assert.equal(response.status, 200);
@@ -389,18 +453,26 @@ test("Dodo checkout binds the authenticated account and rejects an untrusted che
   });
   assert.equal(target, "https://test.dodopayments.com/checkouts");
   assert.deepEqual(sent.product_cart, [{ product_id: "prod_flwr", quantity: 1 }]);
+  assert.equal("billing_currency" in sent, false);
   assert.equal(sent.metadata.flwr_user_id, "buyer");
   assert.equal(sent.metadata.flwr_product_id, "prod_flwr");
+  assert.equal(sent.metadata.flwr_checkout_version, "2");
+  assert.equal(sent.metadata.flwr_base_price_usd_cents, "1200");
   assert.equal(sent.customer.email, "buyer@example.com");
   assert.equal(sent.return_url, ORIGIN + "/?billing=success");
 
   const untrusted = await handleBilling(
     checkoutRequest({ cookie, country: "US", price: "usd:1200" }),
     { DB: db, ...DODO_ENV },
-    async () => Response.json({
-      session_id: "cks_test_bad",
-      checkout_url: "https://test.checkout.dodopayments.com.example.com/session/cks_test_bad"
-    })
+    async url => {
+      if (url.endsWith("/products/prod_flwr")) return Response.json(dodoProduct());
+      if (url.endsWith("/products/prod_flwr/localized-prices")) return Response.json({ items: [] });
+      if (url.endsWith("/checkouts")) return Response.json({
+        session_id: "cks_test_bad",
+        checkout_url: "https://test.checkout.dodopayments.com.example.com/session/cks_test_bad"
+      });
+      throw new Error("Unexpected Dodo endpoint: " + url);
+    }
   );
   assert.equal(untrusted.status, 502);
   assert.equal((await untrusted.json()).error, "checkout_unavailable");
@@ -597,9 +669,14 @@ test("Dodo test and live are explicit and an ambiguous environment fails closed"
     checkoutRequest({ cookie, country: "US", price: "usd:1200" }),
     { DB: db, DODO_PRODUCT_ID: "prod_flwr", ...env },
     async url => {
-      target = url;
-      const host = url.startsWith("https://test.") ? "test.checkout.dodopayments.com" : "checkout.dodopayments.com";
-      return Response.json({ session_id: "cks_test_flwr", checkout_url: "https://" + host + "/session/cks_test_flwr" });
+      if (url.endsWith("/products/prod_flwr")) return Response.json(dodoProduct());
+      if (url.endsWith("/products/prod_flwr/localized-prices")) return Response.json({ items: [] });
+      if (url.endsWith("/checkouts")) {
+        target = url;
+        const host = url.startsWith("https://test.") ? "test.checkout.dodopayments.com" : "checkout.dodopayments.com";
+        return Response.json({ session_id: "cks_test_flwr", checkout_url: "https://" + host + "/session/cks_test_flwr" });
+      }
+      throw new Error("Unexpected Dodo endpoint: " + url);
     }
   );
 
