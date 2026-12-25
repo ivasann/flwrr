@@ -253,12 +253,21 @@ test("Dodo checkout ignores client-supplied user IDs and confirm rejects a payme
     }),
     env,
     async (url, opts) => {
-      sentBody = JSON.parse(opts.body);
-      assert.equal(url, "https://test.dodopayments.com/checkouts");
-      return Response.json({
-        session_id: "cks_test_flwr",
-        checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr"
+      if (url.endsWith("/products/prod_flwr")) return Response.json({
+        product_id: "prod_flwr", is_recurring: false,
+        price: { currency: "USD", price: 1200, type: "one_time_price",
+          discount: 0, discount_bps: 0, pay_what_you_want: false, purchasing_power_parity: false }
       });
+      if (url.endsWith("/products/prod_flwr/localized-prices")) return Response.json({ items: [] });
+      if (url.endsWith("/checkouts")) {
+        sentBody = JSON.parse(opts.body);
+        assert.equal(url, "https://test.dodopayments.com/checkouts");
+        return Response.json({
+          session_id: "cks_test_flwr",
+          checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_flwr"
+        });
+      }
+      throw new Error("unexpected Dodo provider call: " + url);
     }
   );
   assert.equal(rCheckout.status, 200);
@@ -323,9 +332,18 @@ test("billing rejects stale or missing account binding and untrusted Dodo checko
     DB, DODO_PAYMENTS_API_KEY:"dodo_test_mock", DODO_PRODUCT_ID:"product"
   };
   let calls = 0;
-  const mock = async () => {
+  const mock = async url => {
     calls++;
-    return Response.json({session_id:"cks_test_1",checkout_url:"https://test.checkout.dodopayments.com/session/cks_test_1"});
+    if (url.endsWith("/products/product")) return Response.json({
+      product_id: "product", is_recurring: false,
+      price: { currency: "USD", price: 1200, type: "one_time_price",
+        discount: 0, discount_bps: 0, pay_what_you_want: false, purchasing_power_parity: false }
+    });
+    if (url.endsWith("/products/product/localized-prices")) return Response.json({ items: [] });
+    if (url.endsWith("/checkouts")) return Response.json({
+      session_id: "cks_test_1", checkout_url: "https://test.checkout.dodopayments.com/session/cks_test_1"
+    });
+    throw new Error("unexpected Dodo provider call: " + url);
   };
   const request = (path, account) => new Request(ORIGIN + "/api/billing/" + path, {
     method:path==="checkout"?"POST":"GET",
@@ -335,11 +353,20 @@ test("billing rejects stale or missing account binding and untrusted Dodo checko
     assert.equal((await handleBilling(request(path,id),env,mock)).status,403);
   }
   assert.equal(calls,0);
-  assert.equal((await handleBilling(request("checkout","buyer"),env,async()=> {
+  assert.equal((await handleBilling(request("checkout","buyer"),env,async url => {
     calls++;
-    return Response.json({session_id:"cks_test_bad",checkout_url:"https://test.checkout.dodopayments.com.example.com/"});
+    if (url.endsWith("/products/product")) return Response.json({
+      product_id: "product", is_recurring: false,
+      price: { currency: "USD", price: 1200, type: "one_time_price",
+        discount: 0, discount_bps: 0, pay_what_you_want: false, purchasing_power_parity: false }
+    });
+    if (url.endsWith("/products/product/localized-prices")) return Response.json({ items: [] });
+    if (url.endsWith("/checkouts")) return Response.json({
+      session_id:"cks_test_bad",checkout_url:"https://test.checkout.dodopayments.com.example.com/"
+    });
+    throw new Error("unexpected Dodo provider call: " + url);
   })).status,502);
-  assert.equal(calls,1);
+  assert.equal(calls,3);
   DB.sqlite.close();
 });
 
@@ -419,13 +446,23 @@ test("Production checkout enforces ₹299 India and $12 international base price
   const dodo = await handleBilling(intl,{
     DB,DODO_PAYMENTS_API_KEY:"dodo_test_mock",DODO_PRODUCT_ID:"lifetime"
   },async(url,opts)=>{
-    assert.equal(url,"https://test.dodopayments.com/checkouts");
-    dodoPayload=JSON.parse(opts.body);
-    return Response.json({session_id:"cks_test_intl",checkout_url:"https://test.checkout.dodopayments.com/session/cks_test_intl"});
+    if (url.endsWith("/products/lifetime")) return Response.json({
+      product_id:"lifetime",is_recurring:false,
+      price:{currency:"USD",price:1200,type:"one_time_price",discount:0,discount_bps:0,
+        pay_what_you_want:false,purchasing_power_parity:false}
+    });
+    if (url.endsWith("/products/lifetime/localized-prices")) return Response.json({items:[]});
+    if (url.endsWith("/checkouts")) {
+      assert.equal(url,"https://test.dodopayments.com/checkouts");
+      dodoPayload=JSON.parse(opts.body);
+      return Response.json({session_id:"cks_test_intl",checkout_url:"https://test.checkout.dodopayments.com/session/cks_test_intl"});
+    }
+    throw new Error("unexpected Dodo provider call: " + url);
   });
   assert.equal(dodo.status,200);
   assert.deepEqual(dodoPayload.product_cart,[{product_id:"lifetime",quantity:1}]);
-  assert.equal(dodoPayload.billing_currency,"USD");
+  assert.equal("billing_currency" in dodoPayload,false);
+  assert.equal(dodoPayload.metadata.flwr_base_price_usd_cents,"1200");
 });
 
 test("Razorpay checkout calls the Worker fetch with its global receiver", async t => {
