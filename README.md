@@ -4,9 +4,9 @@
 
 **A little more room for thought.**
 
-A quiet, local-first journal for writing, reflecting and finding clarity.
+A calm, local-first space to write, reflect, read and find clarity.
 
-[Open flwr](https://flwrr.pages.dev/) · [What's new](https://flwrr.pages.dev/changelog.html) · [Release history](CHANGELOG.md)
+[Visit flwr.space](https://flwr.space/) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/ivasann/flwrr/issues)
 
 ![Illustrated preview of the flwr journal interface](docs/flwr-preview.svg)
 
@@ -14,77 +14,94 @@ A quiet, local-first journal for writing, reflecting and finding clarity.
 
 </div>
 
-## A space for words
+## About
 
-flwr brings writing, reflection and focus into a single, understated workspace. The interface is designed to feel personal without getting in the way of the words.
+flwr is a deliberately quiet writing workspace. It brings a journal, a focused editor and a PDF reading space together without turning reflection into another productivity dashboard.
 
-### Available in the public beta
+## What it includes
 
-- **Journal** — create, search, pin, favourite and reorder entries.
-- **Make it yours** — Japanese Ink and Moonstone palettes, typography, entry aesthetics and subtle motion.
+- **Journal** — write, search, pin, favourite and reorder entries.
+- **Personalisation** — Japanese Ink and Moonstone themes, entry aesthetics, typography and subtle motion.
 - **Living Ink** — expressive typing, custom carets and graphite-inspired annotations.
-- **Focus** — a dedicated writing experience with fewer distractions.
-- **PDF library** — import and read PDFs, save passages, and resume your reading position. Files and reading data are stored in the browser's IndexedDB.
-- **Take your words with you** — JSON backup and restore, plus Markdown export.
+- **Focus mode** — a more spacious, distraction-reduced writing experience.
+- **PDF library** — import and read PDFs, save passages and resume reading progress.
+- **Portable writing** — JSON backup and restore, plus Markdown export.
 
-PDF imports currently support files up to 60 MB; password-protected PDFs are not supported. Keep the original PDF files as a separate backup.
+PDF imports currently support files up to 60 MB. Password-protected PDFs are not supported.
 
-## Local-first, by design
+## Your writing and your data
 
-The current public beta stores journal entries in your browser. Local profiles are not authenticated accounts or password protection. Export a backup before clearing browser data or moving devices. People with access to your browser may be able to access your entries.
+The journal is local-first. Entries and PDF reading data are stored in the browser, using IndexedDB. Local profiles are not authenticated accounts and are not password protection.
 
-### Keeping your journal safe
+- Export a JSON backup regularly, especially before clearing browser data or changing devices.
+- Keep original PDFs separately; a journal backup is not a copy of your PDF library.
+- Markdown export creates a readable copy of your writing; JSON is the format for restoring a journal.
+- The public app does not automatically synchronize journal entries between devices.
 
-- Use JSON backup and restore when moving your journal to another browser or device.
-- Keep a separate copy of your backup before clearing site data, resetting your browser or reinstalling it.
-- Use Markdown export when you want a portable, readable copy of your writing rather than a journal restore file.
-- Treat exported journals as private documents and store them somewhere you trust.
+Never assume that data stored in one browser is backed up elsewhere.
 
-The public beta does not synchronize entries between devices automatically. A backup is the recommended way to transfer your journal until account-based synchronization is released.
+## Platform and architecture
 
-## Under the hood
-
-| Layer | Technology |
+| Area | Technology |
 | --- | --- |
-| Interface | HTML, CSS and JavaScript |
-| Local storage | Browser storage |
-| Public hosting | Cloudflare Pages |
-| Development backend | Cloudflare Workers and D1 |
-| Deployment | GitHub Actions |
+| Frontend | HTML, CSS and JavaScript |
+| Browser data | IndexedDB |
+| Hosting and edge runtime | Cloudflare Pages and Workers |
+| Account data | Cloudflare D1 |
+| Authentication | Google OAuth |
+| Payments | Razorpay (India) and Dodo Payments (international) |
+| CI | GitHub Actions |
 
-## In development
+The repository contains account, journal-vault and billing Worker code alongside the local-first frontend. Payment availability depends on the environment's server-side configuration and provider verification; the presence of integration code does not by itself mean a checkout is live or production-tested.
 
-The [integration preview](https://github.com/ivasann/flwrr/pull/4) brings together Google OAuth, account-scoped journal APIs, a durable offline synchronization queue and conflict recovery alongside the existing PDF reader. PDF files and annotations remain on the device.
+## Environments
 
-These changes are not released to the public Pages site. Live authentication and cross-device acceptance testing are still required before release.
+- **Production:** [https://flwr.space](https://flwr.space)
+- **Development preview:** [flwr-api-dev](https://flwr-api-dev.rishivasanth01.workers.dev/)
+
+The development preview is separate from production. Do not use it to infer production account, database or payment status. Test changes in the development environment before considering a production release.
 
 ## Run locally
 
+Serve the static frontend from the repository root:
+
 ```sh
-git clone https://github.com/ivasann/flwrr.git
-cd flwrr
 python -m http.server 8000 --directory frontend
 ```
 
-Open [localhost:8000](http://localhost:8000). This serves the static frontend; authenticated features require the development Worker.
+Then open [http://localhost:8000](http://localhost:8000).
 
-## Project layout
+The command above runs the static frontend only. Worker-backed authentication, account APIs and billing require the configured Cloudflare Worker environment and its server-side bindings. Do not put API keys, OAuth client secrets or payment secrets in frontend files or commit them to Git.
 
-```text
-frontend/                 Journal, themes and release history
-.github/workflows/        Cloudflare Pages deployment
-docs/flwr-preview.svg     Illustrated product preview
-CHANGELOG.md              Version history
+For the Worker test suite:
+
+```sh
+cd backend
+npm install
+npm test
 ```
 
-See the [changelog](CHANGELOG.md) for the public release history.
+## Repository layout
+
+```text
+frontend/                 Journal UI and Cloudflare Pages assets/Worker
+backend/                  Worker development configuration and tests
+backend/migrations/       D1 schema migrations
+.github/workflows/        CI and deployment workflows
+docs/                     Project documentation and preview artwork
+CHANGELOG.md              Public release history
+```
+
+## Contributing and bug reports
+
+Bug reports and focused improvements are welcome. Please include the environment (production or development preview), browser, steps to reproduce and any relevant console or Worker error message. Remove personal journal content, tokens, cookies and other secrets before sharing logs.
+
+flwr is proprietary software. All rights reserved.
 
 ---
 
 <div align="center">
 
 *Write. Observe. Understand.*
-
-flwr is proprietary software. All rights reserved.
 
 </div>
