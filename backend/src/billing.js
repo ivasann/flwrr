@@ -1,11 +1,17 @@
 import { verifySession } from "./auth.js";
 import { json } from "./json.js";
 
-// Lifetime pricing: ₹299 in India and $12 USD internationally.
+// Lifetime pricing: ₹399 in India and $12 USD internationally.
 export function regionalPrice(request) {
   return request.cf?.country === "IN"
-    ? { currency: "inr", amount: 29900, scale: 100 }
+    ? { currency: "inr", amount: 39900, scale: 100 }
     : { currency: "usd", amount: 1200, scale: 100 };
+}
+
+export function billingConfig(request) {
+  return request.cf?.country === "IN"
+    ? { provider: "razorpay", symbol: "₹", amount: 399 }
+    : { provider: "dodo", symbol: "$", amount: 12 };
 }
 
 const MAX_WEBHOOK_BYTES = 256 * 1024;
@@ -132,6 +138,11 @@ export function verifyDodoPayment(payment, userId, productId, paymentId) {
 
 export async function handleBilling(request, env, fetcher = (url, options) => globalThis.fetch(url, options)) {
   const url = new URL(request.url);
+
+  if (url.pathname === "/api/billing/config") {
+    if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
+    return json(billingConfig(request));
+  }
 
   if (url.pathname === "/api/billing/entitlement") {
     if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
@@ -446,7 +457,7 @@ export async function handleBilling(request, env, fetcher = (url, options) => gl
         return json({ error: "already_premium" }, 409);
       }
 
-      if (isIndia && currency === "inr" && amount === 29900) {
+      if (isIndia && currency === "inr" && amount === 39900) {
         const receipt = "flwr_" + crypto.randomUUID().replace(/-/g, "").slice(0, 28);
         const orderResponse = await fetcher("https://api.razorpay.com/v1/orders", {
           method: "POST",
@@ -458,7 +469,7 @@ export async function handleBilling(request, env, fetcher = (url, options) => gl
           }),
           signal: AbortSignal.timeout(10000)
         });
-        if (!orderResponse.ok) return json({ error: "checkout_unavailable" }, 502);
+        if (!orderResponse.ok) { const errBody = await orderResponse.text().catch(() => ""); console.error("razorpay_order_failed", orderResponse.status, errBody.slice(0, 300)); return json({ error: "checkout_unavailable" }, 502); }
         const created = await orderResponse.json();
         if (typeof created?.id !== "string" || created.amount !== amount ||
             created.currency !== "INR" || created.status !== "created") {

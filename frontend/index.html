@@ -14,8 +14,10 @@
   <link rel="manifest" href="manifest.webmanifest">
   
   <link rel="preload" href="./fonts/gilda-display.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./fonts.css?v=cloud22">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./fonts.css?v=cloud23">
   <link rel="stylesheet" href="./base.css?v=cloud22">
+  <link rel="stylesheet" href="./flwr-pricing-modal.css">
 
   <style>
     /* Custom subtle scrollbars for warm paper aesthetic */
@@ -480,12 +482,24 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
 </style>
 
 
-  <link rel="stylesheet" href="./journal.css?v=cloud23">
-  <link rel="stylesheet" href="./welcome.css?v=cloud22">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./journal.css?v=cloud24">
+  <link rel="stylesheet" href="./welcome.css?v=sb17">
   <link rel="stylesheet" href="./studio.css?v=cloud35">
   <link rel="stylesheet" href="./stationery.css?v=cloud22">
+  <link rel="stylesheet" href="./scrapbook.css?v=sb59">
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="flwr-torn-edge" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
 
   <!-- Main Rounded Application Shell -->
   <div id="app-shell" class="w-full h-full max-w-[1600px] bg-flwr-editor sm:rounded-[20px] overflow-hidden flex flex-col md:flex-row shadow-2xl border border-white/5 relative">
@@ -603,10 +617,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
         </div>
         <!-- Settings & Backup Trigger -->
         <button id="settings-btn" class="w-full flex items-center gap-2.5 px-1.5 py-1.5 rounded-lg text-[13px] text-flwr-muted hover:text-flwr-ink hover:bg-black/[0.03] transition text-left cursor-pointer">
-          <svg class="w-4 h-4 text-[#8E8BB8]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <circle cx="12" cy="12" r="3" />
-          </svg>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true" class="shrink-0"><line x1="2.5" y1="5" x2="13.5" y2="5"/><line x1="2.5" y1="11" x2="13.5" y2="11"/><circle cx="6" cy="5" r="1.4" fill="var(--sb-editor-bg, #FFFFFF)"/><circle cx="10" cy="11" r="1.4" fill="var(--sb-editor-bg, #FFFFFF)"/></svg>
           <span>Settings &amp; backup</span>
         </button>
       </div>
@@ -637,9 +648,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
             <circle cx="11" cy="11" r="7" />
             <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
           </svg>
-          <button id="clear-search-btn" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-flwr-muted hover:text-flwr-ink text-xs p-0.5">
-            ✕
-          </button>
+          <button id="clear-search-btn" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-flwr-muted hover:text-flwr-ink text-xs p-0.5"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
         </div>
       </div>
 
@@ -746,6 +755,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
       <footer class="px-6 sm:px-14 lg:px-20 pb-5 pt-0 shrink-0">
         <div class="max-w-[650px] mx-auto border-t border-flwr-divider pt-3.5 flex items-center justify-between text-[12.5px] text-flwr-muted">
           <div id="word-read-stats"><span>0 words</span><span></span></div>
+          <button id="add-sketch-btn" type="button" class="text-xs transition cursor-pointer">+ Add sketch</button>
           <button id="focus-mode-btn" class="inline-flex items-center gap-1 text-flwr-muted hover:text-flwr-ink transition cursor-pointer">
             <span id="focus-mode-label">Focus mode</span>
             <svg id="focus-mode-arrow" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
@@ -766,9 +776,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           <h3 class="font-serif text-xl font-medium text-flwr-ink">Settings &amp; backup</h3>
           <p class="text-xs text-flwr-muted mt-0.5">Back up your journal before clearing browser data.</p>
         </div>
-        <button id="close-settings-btn" aria-label="Close settings" class="p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/5">
-          ✕
-        </button>
+        <button id="close-settings-btn" aria-label="Close settings" class="p-1.5 rounded-lg text-flwr-muted hover:text-flwr-ink hover:bg-black/5"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
       </div>
 
       <div class="space-y-3 mt-5">
@@ -846,7 +854,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
   </div>
 
   <!-- Custom Non-Intrusive Toast Banner -->
-  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 bg-flwr-forest text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="toast-banner" class="fixed bottom-14 right-6 z-50 bg-flwr-forest text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
     Notification
   </div>
 
@@ -863,6 +871,10 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           <small id="quiet-label">For the quiet ones</small>
           <h1 id="fx-heading">A journal for the unshared.</h1>
           <p id="welcome-question"></p>
+          <div class="flwr-login-preview" aria-hidden="true">
+            <span class="flwr-lp-meta" id="flwr-lp-meta">Dec 26</span>
+            <span class="flwr-lp-line"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 4.5a2.6 2.6 0 0 1 2.2 4 2.6 2.6 0 0 1 4 2.2 2.6 2.6 0 0 1-2.2 4 2.6 2.6 0 0 1-4 2.2 2.6 2.6 0 0 1-4-2.2 2.6 2.6 0 0 1-2.2-4 2.6 2.6 0 0 1 4-2.2 2.6 2.6 0 0 1 2.2-4Z"/></svg><span id="flwr-lp-text">Finally stopped checking my phone.</span></span>
+          </div>
           <button id="google" hidden class="choice primary"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="white"/><g transform="translate(6 6) scale(.83)"><path fill="#4285f4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.81z"/><path fill="#34a853" d="M12 24c3.24 0 5.96-1.07 7.94-2.92l-3.88-3a7.2 7.2 0 0 1-10.83-3.81H1.22v3.1A12 12 0 0 0 12 24"/><path fill="#fbbc05" d="M5.23 14.27a7.2 7.2 0 0 1 0-4.54V6.63H1.22a12 12 0 0 0 0 10.74z"/><path fill="#ea4335" d="M5.23 9.73A7.2 7.2 0 0 1 12 4.77c1.76 0 3.34.61 4.58 1.8L20 3.14A12 12 0 0 0 1.22 6.63z"/></g></svg>Continue with Google</button>
           <button hidden id="email-start" class="choice">Continue with email</button>
           <form hidden id="account-form">
@@ -874,7 +886,7 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
           <button hidden id="sign-out">Sign out of account</button>
           <button id="fx-enter" class="choice"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-linejoin="round" stroke-width="1.55" fill="none"><path d="M3 21l1-5L17 3q1.2-1.2 2.4 0L21 4.6q1.2 1.2 0 2.4L8 20zM15 5l4 4M4 16l4 4"/></svg><span>Start writing</span></button>
           <small id="guest-note" aria-live="polite">Your journal stays in this browser.</small>
-          <div id="guest-features"><span>✎ Daily pages</span><span>☾ Dark mode</span><span>⬇ PDF backups</span></div>
+          <div id="guest-features"><span>Daily pages</span><span>Dark mode</span><span>PDF backups</span></div>
           <button hidden id="another"></button>
         </section>
         <nav aria-label="About flwr">
@@ -953,11 +965,12 @@ html.gi-cinematic #gi-focus-paragraph{opacity:1;transition:opacity .5s ease}
 
   <script src="./scenes.js?v=cloud22"></script>
   <script src="./meadow.js?v=cloud22"></script>
-  <script src="./bundles.js?v=cloud24"></script>
+  <script src="./bundles.js?v=6"></script>
   <script src="./stationery.js?v=cloud22"></script>
   <dialog id="gate" class="desk" aria-label="Unlock journal"><form id="gate-form"><h2>Unlock your journal</h2><input type="password" id="pass" aria-label="Passphrase" autocomplete="current-password" required><button id="unlock">Unlock</button><p id="lock-msg" role="status"></p></form></dialog>
   <script src="./YAML.js?v=cloud22"></script><script src="./md.js?v=cloud22"></script><script src="./vault.js?v=cloud22"></script><script src="./folder.js?v=cloud22"></script>
-  <script src="./accounts.js?v=cloud25"></script><script src="./local.js?v=cloud22"></script><script src="./config.js?v=cloud22"></script><script src="./studio.js?v=cloud22"></script>
+  <script src="./accounts.js?v=cloud25"></script><script src="./local.js?v=cloud22"></script><script src="./config.js?v=cloud22"></script><script src="./studio.js?v=3"></script>
+  <script src="./flwr-sketch.js?v=sb16"></script>
   <script>
     /**
      * flwr. Minimalist Journaling Application
@@ -1393,6 +1406,17 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         renderGarden();
       });
       function renderGarden() {
+        const _anchor = new Date();
+        el.gardenMonthLabel.textContent = _anchor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        const _sbBtn = document.getElementById("garden-sample-label");
+        if (_sbBtn) {
+          _sbBtn.textContent = "Showcase";
+          _sbBtn.setAttribute("aria-pressed", String(gardenShowcase));
+        }
+        if (window.flwrRenderGardenMarks) {
+          window.flwrRenderGardenMarks();
+          return;
+        }
         el.gardenGrid.innerHTML = '';
         // Display the most recent 72 local calendar days.
         const anchorDate = new Date();
@@ -1628,6 +1652,13 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           el.editorTitle.value = '';
           el.editorBody.value = '';
           updateStats('');
+          const addSketchBtn = document.getElementById('add-sketch-btn');
+          if (addSketchBtn) {
+            addSketchBtn.disabled = true;
+            addSketchBtn.textContent = '+ Add sketch';
+          }
+          window.FlwrSketch?.deactivate(false);
+          window.FlwrSketch?.syncEntry({ entryId: null, sketch: null, onSave: null });
           return;
         }
 
@@ -1651,15 +1682,49 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
 
         updateStats(entry.content);
+        const addSketchBtn = document.getElementById('add-sketch-btn');
+        if (addSketchBtn) addSketchBtn.disabled = false;
+
+        window.FlwrSketch?.syncEntry({
+          entryId: entry.id,
+          sketch: entry.sketch || null,
+          onSave: (payload) => {
+            const target = getActiveEntry();
+            if (!target || target.id !== entry.id) return false;
+            const prev = target.sketch;
+            if (payload) target.sketch = payload;
+            else delete target.sketch;
+            if (!commitEntries()) {
+              if (prev !== undefined) target.sketch = prev;
+              else delete target.sketch;
+              showToast('Sketch could not be saved');
+              return false;
+            }
+            if (addSketchBtn && !window.FlwrSketch.isActive()) {
+              addSketchBtn.textContent = payload ? 'Edit sketch' : '+ Add sketch';
+            }
+            return true;
+          }
+        });
+        if (addSketchBtn) {
+          addSketchBtn.textContent = window.FlwrSketch?.isActive()
+            ? 'Done sketching'
+            : (entry.sketch ? 'Edit sketch' : '+ Add sketch');
+        }
       }
 
       function updateStats(text) {
         const words = countWords(text);
         const mins = estimateReadTime(words);
         const label = words + (words === 1 ? ' word' : ' words');
-        el.wordReadStats.firstChild.firstChild.data = label;
-        const duration=mins ? ' · ' + mins + ' min read' : '';
-        if (el.wordReadStats.lastChild.textContent!==duration) el.wordReadStats.lastChild.textContent=duration;
+        const duration = mins ? ' · ' + mins + ' min read' : '';
+        if (el.wordReadStats.children.length !== 2) {
+          el.wordReadStats.innerHTML = '<span></span><span></span>';
+        }
+        el.wordReadStats.firstChild.textContent = label;
+        if (el.wordReadStats.lastChild.textContent !== duration) {
+          el.wordReadStats.lastChild.textContent = duration;
+        }
       }
 
       // =========================================================
@@ -1670,8 +1735,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         el.searchContainer.classList.add('hidden'); el.clearSearchBtn.classList.add('hidden');
         updateNavHighlight('all');
       }
+      let _lastCreateAt = 0;
       function createNewEntry(seed = "") {
         if (state.storageReadFailed) { showToast('Storage unavailable — restore a backup first'); return; }
+        if (typeof seed !== 'string' || !seed) {
+          const now = Date.now();
+          if (now - _lastCreateAt < 300) return;
+          _lastCreateAt = now;
+        }
         const previousEntries = state.entries, previousActive = state.activeId;
         const todayISO = localDateISO();
         const newEntry = {
@@ -1908,6 +1979,22 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         });
 
         // Focus mode toggles
+        const sketchFooterBtn = document.getElementById('add-sketch-btn');
+        sketchFooterBtn?.addEventListener('click', () => {
+          const entry = getActiveEntry();
+          const inShowcase = document.getElementById('editor-pane')?.classList.contains('sb-showcase-mode');
+          if ((!entry && !inShowcase) || !window.FlwrSketch) return;
+          window.FlwrSketch.toggle({
+            onChange: (isOn) => {
+              if (inShowcase) {
+                sketchFooterBtn.textContent = isOn ? 'Done sketching' : '+ Add sketch';
+              } else {
+                sketchFooterBtn.textContent = isOn ? 'Done sketching' : (entry?.sketch ? 'Edit sketch' : '+ Add sketch');
+              }
+            }
+          });
+        });
+
         el.focusModeBtn.addEventListener('click', toggleFocusMode);
         el.toolbarExpandBtn.addEventListener('click', toggleFocusMode);
 
@@ -2186,7 +2273,9 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
  function brandSvg(key,cls){return '<svg class="'+cls+'" viewBox="0 0 64 64" aria-hidden="true" focusable="false" color="currentColor">'+brandParts[key]+'</svg>'}
  function applyBrand(){const mode=prefs.logo,word='<span class="fm-brand-word">flwr.</span>',decor=['','floral','mushroom','leaf','initial','monogram'][mode];const mainLogo=document.getElementById('welcome-content').content.querySelector('.flwr-wordmark').outerHTML;
  const markup=mode>=6?winterBrand(brandKeys[mode-6]):mode===0?mainLogo:mode<=3?word+brandSvg(decor,'fm-brand-decoration'):brandSvg(decor,'fm-brand-mark');$('brand-reset').innerHTML=markup;$('fm-mobile-brand').innerHTML=mode>=1&&mode<=3?word:markup;tabIcon.href=prefs.appIcon===0?defaultIcon:'icons/'+iconKeys[prefs.appIcon]+'.svg'}
- function apply(){const dark=prefs.mode==='dark'||prefs.mode==='system'&&system.matches;root.classList.toggle('fm-night',dark);Studio.palette();el.newEntryBtn.dataset.style=el.mobileNewBtn.dataset.style=prefs.button;night.innerHTML=icons[prefs.toggle]+'<span>'+(dark?'Dark mode':'Light mode')+'</span>';night.setAttribute('aria-pressed',String(dark));selects.mode.value=prefs.mode;applyBrand();decorate()}
+ function apply(){const dark=prefs.mode==='dark'||prefs.mode==='system'&&system.matches;root.classList.toggle('fm-night',dark);Studio.palette();el.newEntryBtn.dataset.style=el.mobileNewBtn.dataset.style=prefs.button;night.innerHTML=(dark
+  ? '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><path d="M13 9.8A5.5 5.5 0 1 1 6.2 3a4.4 4.4 0 0 0 6.8 6.8z"/></svg>'
+  : '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M12.6 3.4l-1.3 1.3M4.7 11.3l-1.3 1.3"/></svg>')+'<span>'+(dark?'Night mode':'Light mode')+'</span>';night.setAttribute('aria-pressed',String(dark));selects.mode.value=prefs.mode;applyBrand();decorate()}
  night.onclick=()=>{prefs.mode=root.classList.contains('fm-night')?'light':'dark';apply();store()};system.addEventListener('change',apply);
  const body=el.editorBody;
  let lastEntry=null, transition, pendingReveal;
@@ -2324,8 +2413,12 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         function duplicate(id){let e=find(id);if(!e||state.storageReadFailed)return;let copy={...JSON.parse(JSON.stringify(e)),id:globalThis.crypto?.randomUUID?.()||'entry-'+Date.now()+'-'+Math.random().toString(36).slice(2),title:getCleanCardTitle(e.title)+' (Copy)',pinned:false};if(change([copy,...state.entries],copy.id)){resetFilters();renderEntriesList();el.entriesList.scrollTop=0;showToast('Entry duplicated')}}
         function exportOne(id){let e=find(id);if(!e)return;let slug=e.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');downloadFile((slug||'entry')+'.md','# '+(e.title||'A fresh page')+'\n*'+formatFullEditorialDate(e.dateISO)+'*\n\n'+e.content+'\n','text/markdown;charset=utf-8')}
         async function remove(id){if(!find(id)||pending.has(id)||state.storageReadFailed)return;const original=find(id);const oldContent=original.content,oldTitle=original.title;pending.add(id);const wrap=cardFor(id)?.parentElement;
-          if(wrap&&!reduced.matches&&prefs.delete!==3){const r=wrap.getBoundingClientRect();if(prefs.delete===0)for(let i=0;i<55;i++){const d=document.createElement('i');Object.assign(d.style,{position:'fixed',zIndex:9997,left:r.left+(i*47.7)%r.width+'px',top:r.top+(i*29.3)%r.height+'px',width:2+i%3+'px',height:2+i%3+'px',borderRadius:'50%',background:['#879d8a','#5b7066','#b2bdb0'][i%3],pointerEvents:'none'});document.body.append(d);d.animate([{opacity:0},{opacity:.7,offset:.2},{opacity:0,transform:'translate('+(15+i%8*5)+'px,'+(-8-i%9*4)+'px) scale(.2)'}],{duration:600+i%6*30,delay:i%12*12}).finished.then(()=>d.remove(),()=>d.remove())}
-            const frames=prefs.delete===1?[{transform:'none'},{transform:'perspective(500px) rotateY(-85deg) rotateZ(-8deg)',opacity:0}]:prefs.delete===2?[{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(13px)',transform:'scale(.65)'}]:[{opacity:1},{opacity:0,filter:'blur(8px)',transform:'translateY(-7px)'}];try{await wrap.animate(frames,{duration:780,fill:'forwards'}).finished}catch{}}
+          if(wrap&&!reduced.matches&&prefs.delete!==3){
+            const h=wrap.getBoundingClientRect().height;
+            wrap.style.overflow='hidden';
+            const frames=[{opacity:1,transform:'translateY(0) scale(1)',maxHeight:h+'px'},{opacity:0,transform:'translateY(-4px) scale(0.985)',maxHeight:'0px'}];
+            try{await wrap.animate(frames,{duration:180,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).finished}catch{}
+          }
           if (original.content!==oldContent || original.title!==oldTitle) {
             pending.delete(id);renderEntriesList();showToast('Kept entry because it changed');return;
           }
@@ -2435,7 +2528,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         document.addEventListener('pointerdown',ev=>dismissActions(ev.target));
         document.addEventListener('focusin',ev=>dismissActions(ev.target));
         document.addEventListener('keydown',ev=>{if(ev.key==='Escape')dismissActions(null,true)});
-        el.deleteEntryBtn.addEventListener('click',ev=>{ev.stopImmediatePropagation();el.moreDropdown.classList.add('hidden');const e=getActiveEntry();if(e)remove(e.id)},true);
+        el.deleteEntryBtn.addEventListener('click',ev=>{ev.stopImmediatePropagation();el.moreDropdown.classList.add('hidden');const e=getActiveEntry();if(e){remove(e.id);setTimeout(()=>{try{if(typeof renderEditor==='function')renderEditor();if(typeof updateWordCount==='function')updateWordCount();if(typeof renderEntriesList==='function')renderEntriesList();}catch{}},20);}},true);
         el.duplicateEntryBtn.addEventListener('click',ev=>{ev.stopImmediatePropagation();el.moreDropdown.classList.add('hidden');const e=getActiveEntry();if(e)duplicate(e.id)},true)
       }
 
@@ -2663,11 +2756,49 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const accent=document.createElement('em');
           heading.replaceChildren();
           if(account){heading.append("You're signed in as ");accent.textContent=name+'.'}
-          else if(!returning){heading.append('A journal for the ');accent.textContent='unshared.'}
-          else if(profile){const salutation=document.createElement('span');salutation.textContent='Welcome back,';heading.append(salutation,' ');accent.textContent=profile+'.'}
-          else {heading.append('Welcome ');accent.textContent='back.'}
+          else if(!returning){heading.append('Write for ');accent.textContent='no one.'}
+          else {
+            const hr=new Date().getHours();
+            const tod=hr<12?'Morning':hr<17?'Afternoon':'Evening';
+            if(profile){const salutation=document.createElement('span');salutation.textContent=tod+',';heading.append(salutation,' ');accent.textContent=profile+'.'}
+            else {heading.append('Welcome ');accent.textContent='back.'}
+          }
           heading.append(accent);
-          $('welcome-question').textContent=returning?'What would you like to remember about today?':'A private space for your daily notes and memories.';
+          $('welcome-question').textContent=returning?'Pick up right where you left off.':'A private journal that stays yours.';
+          const ls=dialog.querySelector('.login-side');if(ls)ls.classList.toggle('is-returning',!!returning&&!account);
+          const lpMeta=$('flwr-lp-meta'),lpText=$('flwr-lp-text');
+          const lpCard=dialog.querySelector('.flwr-login-preview');
+          if(lpCard&&!lpCard.dataset.tiltBound){
+            lpCard.dataset.tiltBound='1';
+            lpCard.addEventListener('mousemove',ev=>{const r=lpCard.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;lpCard.style.setProperty('--mx',(x*100)+'%');lpCard.style.setProperty('--my',(y*100)+'%');lpCard.style.transform=`rotateX(${(0.5-y)*5}deg) rotateY(${(x-0.5)*6}deg) translateY(-2px)`;});
+            lpCard.addEventListener('mouseleave',()=>{lpCard.style.transform='';});
+          }
+          if(lpMeta&&lpText){
+            if(returning){
+              let latest=null;
+              try{
+                const list=(typeof visibleEntries==='function'?visibleEntries():[]).filter(e=>e&&((e.title||'').trim()||(e.content||'').trim()));
+                if(list.length){list.sort((a,b)=>String(b.updatedAt||b.dateISO||'').localeCompare(String(a.updatedAt||a.dateISO||'')));latest=list[0];}
+              }catch{}
+              if(latest){
+                const d=latest.dateISO?new Date(latest.dateISO+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Recent';
+                const t=(latest.title||'').trim()||(latest.content||'').trim().split('\n')[0]||'Untitled page';
+                lpMeta.textContent='Last entry · '+d;
+                lpText.textContent=t.length>46?t.slice(0,45).trimEnd()+'…':t;
+              } else {
+                lpMeta.textContent='Last entry · Recent';
+                lpText.textContent='Your quiet space is ready.';
+              }
+            } else {
+              lpMeta.textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+              lpText.textContent='Finally stopped checking my phone.';
+            }
+          }
+          if(lpCard&&!lpCard.dataset.clickBound){
+            lpCard.dataset.clickBound='1';
+            lpCard.style.cursor='pointer';
+            lpCard.addEventListener('click',()=>{const ent=$('fx-enter');if(ent&&!ent.hidden)ent.click();});
+          }
           $('quiet-label').hidden=returning||!!account;
           $('guest-features').hidden=!returning||!!account||state.storageReadFailed;
           guest.hidden=!(!returning||account||state.storageReadFailed||(returning&&count&&(method==='guest'||!method)));
@@ -2752,8 +2883,6 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         const sub=document.createElement('p');sub.textContent='FLWR / UPDATE LOG';log.append(sub);
         for(const release of releases){const article=document.createElement('article'),meta=document.createElement('small'),title=document.createElement('h3'),ul=document.createElement('ul'),note=document.createElement('p');meta.textContent='v'+release.version+' · '+release.date;title.textContent=release.title;for(const item of release.items){const li=document.createElement('li');li.textContent=item;ul.append(li)}note.textContent=release.note;article.append(meta,title,ul,note);log.append(article)}
         const link=document.createElement('a');link.href='changelog.html';link.target='_blank';link.rel='noopener';link.textContent='Full release history ↗';log.append(link);document.body.append(log);
-        const button=document.createElement('button');button.type='button';button.className='fx-release-link';button.innerHTML='<span>What’s new</span><span>v0.3.0</span>';button.onclick=()=>log.showModal();el.settingsBtn.before(button);
-        const settingsLink=button.cloneNode(true);settingsLink.onclick=()=>log.showModal();document.getElementById('fm-settings').append(settingsLink);
       }
 
 
@@ -2964,7 +3093,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
         }
         async function refreshBooks(){
           const books=await allBooks(),list=q('[data-books]');list.replaceChildren();
-          if(!books.length){const p=document.createElement('p');p.className='empty';p.textContent='Use + to open a PDF up to 60 MB. It stays in this browser.';list.append(p)}
+          if(!books.length){const p=document.createElement('p');p.className='empty';p.textContent='Use + to import a PDF up to 60 MB. It stays in this browser.';list.append(p)}
           let count=0;
           for(const item of books.sort((a,b)=>b.updated-a.updated)){
             count+=(item.marks||[]).filter(m=>m.saved).length;
@@ -3716,7 +3845,13 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       syncFolder(true);
       if(state.entries.some(e=>e.profileId!==Desk.id)&&!state.storageReadFailed)commitEntries();
       if('serviceWorker' in navigator&&window.isSecureContext){
-        navigator.serviceWorker.register('./sw.js').catch(()=>{console.warn('flwr offline cache could not initialize')});
+        const _isStaging=/^(flwr-api-dev\.|localhost$|127\.0\.0\.1$)/.test(location.hostname);
+        if(_isStaging){
+          navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>r.unregister())).catch(()=>{});
+          if(window.caches)caches.keys().then(keys=>keys.forEach(k=>caches.delete(k))).catch(()=>{});
+        }else{
+          navigator.serviceWorker.register('./sw.js').catch(()=>{console.warn('flwr offline cache could not initialize')});
+        }
       }
       }
       let raw;
@@ -3739,5 +3874,27 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       }else initialize();
     })();
   </script>
+  <script type="module" src="./scrapbook-ui.js?v=sb37"></script>
+
+  <script>
+  document.addEventListener('click', function(ev) {
+    const btn = ev.target && ev.target.closest && ev.target.closest('button');
+    if (!btn) return;
+    const label = ((btn.textContent || '') + ' ' + (btn.getAttribute('title') || '') + ' ' + (btn.getAttribute('aria-label') || '')).trim();
+    if (!(/^Aa$/i.test((btn.textContent || '').trim()) || /typography|appearance/i.test(label) || btn.id === 'typo-btn' || btn.id === 'fm-panel-button')) return;
+    const expandAppearance = () => {
+      document.querySelectorAll('details').forEach(d => {
+        const sum = d.querySelector('summary');
+        if (sum && /appearance/i.test(sum.textContent || '')) d.open = true;
+      });
+      document.querySelectorAll('button[aria-expanded="false"]').forEach(b => {
+        if (/appearance\s*&?\s*motion/i.test(b.textContent || '')) b.click();
+      });
+    };
+    setTimeout(expandAppearance, 60);
+    setTimeout(expandAppearance, 180);
+  }, true);
+  </script>
+  <script src="garden-vignette.js?v=11" defer></script>
 </body>
 </html>

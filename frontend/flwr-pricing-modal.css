@@ -1,0 +1,467 @@
+/* ============================================================================
+   flwr. — Final Pricing Modal Styles (Dark + Light Mode)
+   Copy into flwr-fresh frontend and link AFTER your main stylesheet.
+   Fonts needed: iA Writer Duo (400) + DM Sans (400, 500)
+   ============================================================================ */
+
+/* Modal Backdrop & Shell (Light default) */
+dialog#pricing.flwr-pricing-backdrop:not([open]) {
+  display: none;
+}
+
+.flwr-pricing-backdrop,
+dialog#pricing.flwr-pricing-backdrop[open],
+:root:not(.fm-night) dialog#pricing.flwr-pricing-backdrop[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 24px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow-y: auto;
+  background: rgba(246, 243, 237, 0.36) !important;
+  backdrop-filter: blur(5.4px) !important;
+  -webkit-backdrop-filter: blur(5.4px) !important;
+  color: #1F1E1C;
+}
+
+dialog#pricing.flwr-pricing-backdrop::backdrop {
+  background: transparent;
+}
+
+.flwr-pricing-modal {
+  position: relative;
+  width: min(920px, 100%);
+  padding: 28px 36px 26px;
+  border-radius: 22px;
+  background: #FAF8F4;
+  border: 1px solid #E2DDD4;
+  color: #1F1E1C;
+  font-family: "iA Writer Duo", ui-monospace, monospace;
+  box-shadow: 0 28px 70px rgba(24, 24, 22, 0.16);
+  overflow: visible;
+  margin: 0 auto;
+}
+
+.flwr-pricing-brand {
+  position: absolute;
+  top: 20px;
+  left: 28px;
+  display: flex;
+  align-items: center;
+}
+
+.flwr-brand-lockup {
+  height: 46px;
+  width: auto;
+  display: block;
+}
+
+.flwr-brand-lockup--dark {
+  display: none;
+}
+
+.flwr-pricing-header {
+  text-align: center;
+  margin-bottom: 34px;
+  padding-top: 12px;
+}
+
+.flwr-pricing-headline,
+#pricing .flwr-pricing-headline {
+  font-family: "iA Writer Duo", ui-monospace, monospace !important;
+  font-weight: 400 !important;
+  font-size: clamp(24px, 3.6vw, 36px) !important;
+  letter-spacing: -0.025em !important;
+  margin: 0 0 10px;
+  text-shadow: 0.35px 0 0 currentColor, -0.2px 0 0 currentColor;
+}
+
+.flwr-pricing-subtitle,
+#pricing .flwr-pricing-subtitle {
+  font-family: "iA Writer Duo", ui-monospace, monospace !important;
+  font-size: 14px;
+  opacity: 0.72;
+  margin: 0;
+}
+
+.flwr-pricing-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #E2DDD4;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* Two-Column Grid */
+.flwr-pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+
+/* Shared Card Base */
+.flwr-plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 30px 26px;
+  border-radius: 20px;
+}
+
+.flwr-plan-badge {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #1F1E1C;
+  color: #F7F4EE;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+/* Styled Clean Humanist Sans Headings + Prices */
+.flwr-plan-title,
+#pricing .flwr-plan-title {
+  font-family: "DM Sans", sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 28px !important;
+  letter-spacing: -0.03em !important;
+  margin: 0 0 12px;
+  line-height: 1.15;
+  color: inherit;
+}
+
+.flwr-plan-title--keep {
+  display: inline;
+  padding-inline: 2px;
+  background: linear-gradient(transparent 78%, rgba(196, 178, 214, 0.45) 78%);
+}
+
+.flwr-plan-price,
+#pricing .flwr-plan-price {
+  font-family: "DM Sans", sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 38px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0 0 10px;
+}
+
+.flwr-plan-currency {
+  font-size: 0.62em;
+  line-height: 1.35;
+  opacity: 0.78;
+}
+
+.flwr-plan-once,
+#pricing .flwr-plan-once {
+  font-family: "iA Writer Duo", ui-monospace, monospace !important;
+  font-size: 14px;
+  opacity: 0.62;
+  align-self: flex-end;
+  margin-left: 6px;
+  margin-bottom: 5px;
+}
+
+.flwr-plan-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 132px;
+}
+
+.flwr-plan-head--lifetime {
+  padding-bottom: 14px;
+}
+
+.flwr-plan-desc {
+  font-size: 13px;
+  line-height: 1.4;
+  min-height: 19px;
+  opacity: 0.72;
+  margin: 0 0 22px;
+}
+
+.flwr-plan-divider {
+  border: 0;
+  border-top: 1px solid #E2DDD4;
+  margin: 0 0 22px;
+}
+
+.flwr-plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13.5px;
+  flex: 1;
+}
+
+.flwr-plan-list li::before {
+  content: "✓";
+  margin-right: 10px;
+  opacity: 0.85;
+}
+
+/* Free Card (Light Mode) */
+.flwr-plan-card--free {
+  background: #F2EFE9;
+  border: 1px solid #E2DDD4;
+  color: #1F1E1C;
+}
+
+.flwr-plan-btn,
+#pricing .flwr-plan-btn {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 999px;
+  font-family: "iA Writer Duo", ui-monospace, monospace !important;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.flwr-plan-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.flwr-plan-btn--free {
+  background: transparent;
+  border: 1px solid rgba(31, 30, 28, 0.35);
+  color: #1F1E1C;
+}
+
+/* Lifetime Card (Light Mode: Inverted Deep Botanical Charcoal-Sage) */
+.flwr-plan-card--lifetime {
+  overflow: visible;
+  background: #252E28;
+  color: #F7F4EE;
+  border: 1px solid #252E28;
+  box-shadow: 0 18px 42px rgba(20, 26, 22, 0.14);
+}
+
+.flwr-plan-card--lifetime .flwr-plan-divider {
+  border-top-color: #3A463E;
+}
+
+.flwr-plan-btn--lifetime {
+  background: #F2EFE9;
+  border: none;
+  color: #1F1E1C;
+}
+
+/* Corner Die-Cut Collage Sticker */
+.flwr-plan-sticker {
+  position: absolute;
+  top: -30px;
+  right: -34px;
+  width: 210px;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.22));
+}
+
+.flwr-plan-legal,
+#pricing .flwr-plan-legal,
+:root.fm-night #pricing .flwr-plan-legal[role="status"] {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.68;
+  border: none !important;
+  background: transparent !important;
+  color: inherit !important;
+  box-shadow: none !important;
+  bottom: auto !important;
+  padding: 0;
+}
+
+.flwr-plan-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.flwr-pricing-footer {
+  margin: 22px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.68;
+}
+
+.flwr-lock-icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+/* ============================================================================
+   DARK MODE OVERRIDES
+   (Match whichever attribute your app uses: .fm-night, data-theme="dark" or .dark)
+   ============================================================================ */
+.fm-night .flwr-pricing-backdrop,
+.fm-night dialog#pricing.flwr-pricing-backdrop[open],
+[data-theme="dark"] .flwr-pricing-backdrop,
+.dark .flwr-pricing-backdrop {
+  background: rgba(10, 10, 9, 0.36) !important;
+  backdrop-filter: blur(5.4px) !important;
+  -webkit-backdrop-filter: blur(5.4px) !important;
+  color: #F2EFE9;
+}
+
+.fm-night .flwr-pricing-modal,
+[data-theme="dark"] .flwr-pricing-modal,
+.dark .flwr-pricing-modal {
+  background: #0D0D0C;
+  border-color: rgba(242, 239, 233, 0.12);
+  color: #F2EFE9;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.62);
+}
+
+.fm-night .flwr-brand-lockup--light,
+[data-theme="dark"] .flwr-brand-lockup--light,
+.dark .flwr-brand-lockup--light {
+  display: none;
+}
+
+.fm-night .flwr-brand-lockup--dark,
+[data-theme="dark"] .flwr-brand-lockup--dark,
+.dark .flwr-brand-lockup--dark {
+  display: block;
+}
+
+.fm-night .flwr-pricing-close,
+[data-theme="dark"] .flwr-pricing-close,
+.dark .flwr-pricing-close {
+  border-color: rgba(242, 239, 233, 0.16);
+}
+
+.fm-night .flwr-plan-card--free,
+[data-theme="dark"] .flwr-plan-card--free,
+.dark .flwr-plan-card--free {
+  background: transparent;
+  border-color: rgba(242, 239, 233, 0.14);
+  color: #F2EFE9;
+}
+
+.fm-night .flwr-plan-card--free .flwr-plan-divider,
+[data-theme="dark"] .flwr-plan-card--free .flwr-plan-divider,
+.dark .flwr-plan-card--free .flwr-plan-divider {
+  border-top-color: rgba(242, 239, 233, 0.12);
+}
+
+.fm-night .flwr-plan-btn--free,
+[data-theme="dark"] .flwr-plan-btn--free,
+.dark .flwr-plan-btn--free {
+  border-color: rgba(242, 239, 233, 0.25);
+  color: #F2EFE9;
+}
+
+.fm-night .flwr-plan-card--lifetime,
+[data-theme="dark"] .flwr-plan-card--lifetime,
+.dark .flwr-plan-card--lifetime {
+  background: #F7F4EE;
+  border-color: #F7F4EE;
+  color: #1F1E1C;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
+}
+
+.fm-night .flwr-plan-card--lifetime .flwr-plan-divider,
+[data-theme="dark"] .flwr-plan-card--lifetime .flwr-plan-divider,
+.dark .flwr-plan-card--lifetime .flwr-plan-divider {
+  border-top-color: rgba(31, 30, 28, 0.12);
+}
+
+.fm-night .flwr-plan-btn--lifetime,
+[data-theme="dark"] .flwr-plan-btn--lifetime,
+.dark .flwr-plan-btn--lifetime {
+  background: #36473C;
+  color: #F7F4EE;
+}
+
+/* Mobile */
+@media (max-width: 720px) {
+  .flwr-pricing-backdrop,
+  dialog#pricing.flwr-pricing-backdrop[open],
+  :root:not(.fm-night) dialog#pricing.flwr-pricing-backdrop[open],
+  .fm-night dialog#pricing.flwr-pricing-backdrop[open] {
+    display: block !important;
+    padding: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .flwr-pricing-modal {
+    padding: 28px 20px 22px;
+    margin: 0 auto 24px;
+  }
+  .flwr-pricing-header {
+    padding-top: 46px;
+  }
+  .flwr-pricing-brand {
+    top: 14px;
+    left: 18px;
+  }
+  .flwr-brand-lockup {
+    height: 38px;
+  }
+  .flwr-pricing-close {
+    top: 16px;
+    right: 16px;
+  }
+  .flwr-plan-head {
+    min-height: 0;
+  }
+  .flwr-plan-head--lifetime {
+    padding-top: 26px;
+    padding-bottom: 14px;
+  }
+  .flwr-pricing-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .flwr-plan-desc--spacer {
+    display: none;
+  }
+  .flwr-plan-sticker {
+    width: 140px;
+    top: -22px;
+    right: -14px;
+  }
+}

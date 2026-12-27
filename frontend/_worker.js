@@ -238,11 +238,17 @@ const {handleBilling,regionalPrice}=(()=>{
 
 
 
-// Lifetime pricing: ₹299 in India and $12 USD internationally.
+// Lifetime pricing: ₹399 in India and $12 USD internationally.
 function regionalPrice(request) {
   return request.cf?.country === "IN"
-    ? { currency: "inr", amount: 29900, scale: 100 }
+    ? { currency: "inr", amount: 39900, scale: 100 }
     : { currency: "usd", amount: 1200, scale: 100 };
+}
+
+function billingConfig(request) {
+  return request.cf?.country === "IN"
+    ? { provider: "razorpay", symbol: "₹", amount: 399 }
+    : { provider: "dodo", symbol: "$", amount: 12 };
 }
 
 const MAX_WEBHOOK_BYTES = 256 * 1024;
@@ -369,6 +375,11 @@ function verifyDodoPayment(payment, userId, productId, paymentId) {
 
 async function handleBilling(request, env, fetcher = (url, options) => globalThis.fetch(url, options)) {
   const url = new URL(request.url);
+
+  if (url.pathname === "/api/billing/config") {
+    if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
+    return json(billingConfig(request));
+  }
 
   if (url.pathname === "/api/billing/entitlement") {
     if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });
@@ -683,7 +694,7 @@ async function handleBilling(request, env, fetcher = (url, options) => globalThi
         return json({ error: "already_premium" }, 409);
       }
 
-      if (isIndia && currency === "inr" && amount === 29900) {
+      if (isIndia && currency === "inr" && amount === 39900) {
         const receipt = "flwr_" + crypto.randomUUID().replace(/-/g, "").slice(0, 28);
         const orderResponse = await fetcher("https://api.razorpay.com/v1/orders", {
           method: "POST",
@@ -772,6 +783,10 @@ export default {
   const provider=request.cf?.country==='IN'&&price.currency==='inr'&&razorpayReady?'razorpay':request.cf?.country!=='IN'&&dodoReady?'dodo':null;
   const billing=!!(google&&provider);
   if(path==='/api/features')return json({google,billing,entitlement:!!(google&&env.DB),razorpay:razorpayReady,dodo:dodoReady,polar:false,provider,price});
+  if(path==='/api/billing/config'){
+   if(request.method!=='GET')return json({error:'method_not_allowed'},405,{Allow:'GET'});
+   return json(request.cf?.country==='IN'?{provider:'razorpay',symbol:'₹',amount:399}:{provider:'dodo',symbol:'$',amount:12});
+  }
   if(path==='/health'||path==='/api/health'){
    if(!prod)return json({service:'flwr-pages',status:'isolated',release:27});
    try{
