@@ -4,7 +4,7 @@
 
 **A little more room for thought.**
 
-A quiet space to write, reflect and read.
+A quiet space to write, reflect, and read.
 
 [Open flwr](https://flwr.space/) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/ivasann/flwrr/issues)
 
@@ -12,42 +12,54 @@ A quiet space to write, reflect and read.
 
 </div>
 
-## What is flwr?
+## About
 
-flwr is a personal journal and PDF reader designed to keep the experience calm and simple.
+flwr is a personal journal and PDF reading space built around a simple idea: your thoughts deserve room to breathe.
 
-## Features
+It brings everyday writing, reading, and reflection into one calm workspace—without turning your journal into another noisy productivity dashboard.
 
-- Write, search, pin and organise journal entries.
-- Custom themes and entry styles.
-- Focus mode for distraction-free writing.
-- Read PDFs and save passages.
-- Export and restore your journal with a JSON backup.
-- Export entries as Markdown.
+## What you can do
 
-## Your data
+- **Write and organise** — create, search, pin, and organise journal entries.
+- **Make it yours** — choose from custom themes and entry styles.
+- **Stay focused** — use focus mode for distraction-free writing.
+- **Read with intention** — open PDFs and save meaningful passages.
+- **Keep a copy** — export and restore your journal with a JSON backup.
+- **Take your words elsewhere** — export entries as Markdown.
 
-Journal entries are stored in your browser. They do not automatically sync between devices.
+## Product principles
 
-**Important:** Export a JSON backup regularly. Keep your original PDF files separately.
+- **Quiet by design.** The interface should support the thought, not compete with it.
+- **Personal by nature.** A journal should feel like your own space.
+- **Portable writing.** Your words should not be trapped in a single format.
+- **Thoughtful software.** Prefer useful details and reliable behaviour over feature clutter.
 
-## Links
+## Getting started
 
-- **Live app:** https://flwr.space
-- **Development preview:** https://flwr-api-dev.rishivasanth01.workers.dev/
-- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+### Run the frontend locally
 
-## Run locally
-
-From the project folder, run:
+From the repository root:
 
 ```sh
 python -m http.server 8000 --directory frontend
 ```
 
-Open http://localhost:8000.
+Then open [http://localhost:8000](http://localhost:8000).
 
-This runs the frontend only. Features that need the backend require the Cloudflare development environment.
+This starts the frontend only. Features that depend on the Cloudflare backend require the development environment and its configured services.
+
+## Data and backups
+
+Use the in-app JSON export to keep a backup of your journal. Store original PDF files separately; an exported journal backup should not be treated as a backup of those source documents.
+
+Review the app's current data and sync behaviour before relying on it as your only copy of important writing.
+
+## Project links
+
+- **Live app:** [flwr.space](https://flwr.space/)
+- **Development API:** [flwr API dev](https://flwr-api-dev.rishivasanth01.workers.dev/)
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **Issues and feedback:** [GitHub Issues](https://github.com/ivasann/flwrr/issues)
 
 ---
 
