@@ -1,0 +1,7 @@
+.wrangler/
+frontend/.wrangler/
+.qwen/
+.edge-*/
+*.png
+*.zip
+capture-desktop-layout.mjs
