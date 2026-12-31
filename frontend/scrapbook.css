@@ -1,0 +1,2095 @@
+/* flwr. scrapbook UI layer — matches bug2.png (Light) & Night counterpart.
+ * Additive only: leaves auth, pricing, /api/journal-vault sync, and sw.js untouched. */
+
+:root {
+  --sb-font: "iA Writer Duo", "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --ui: var(--sb-font);
+  --display: var(--sb-font);
+  --amber: #D9A452;
+  --coral: #D47A6A;
+  --lavender: #A38BE0;
+
+  --sb-rail-bg: linear-gradient(180deg, #E7EFEE 0%, #EFF3F2 48%, #F4F5F5 100%);
+  --sb-entries-bg: #FFFFFF;
+  --sb-editor-bg: #FFFFFF;
+  --sb-hairline: #E8ECEC;
+  --sb-ink: #111315;
+  --sb-ink-soft: #4A5155;
+  --sb-ink-muted: #7C8489;
+  --sb-dot-color: rgba(17, 19, 21, 0.16);
+  --sb-caret: #6E8579;
+
+  --sb-card-blue: #E4F0FB;
+  --sb-card-blue-border: #C4DCF2;
+  --sb-card-mint: #E2F4EA;
+  --sb-card-mint-border: #BCE0CC;
+  --sb-card-lavender: #ECE3FA;
+  --sb-card-lavender-border: #BFA8E8;
+  --sb-card-peach: #FDEFD8;
+  --sb-card-peach-border: #ECCFA3;
+  --sb-card-ink: #171A1D;
+  --sb-card-muted: #565D62;
+
+  --sb-dock-bg: rgba(246, 248, 248, 0.94);
+  --sb-dock-border: #DCE3E0;
+  --sb-dock-active-bg: #E1EBE6;
+  --sb-dock-active-ink: #16221D;
+  --sb-dock-shadow: 0 10px 28px rgba(17, 19, 21, 0.08), 0 1px 2px rgba(17, 19, 21, 0.04);
+
+  --sb-polaroid-bg: #FCFBF8;
+  --sb-polaroid-shadow: 0 12px 26px rgba(17, 19, 21, 0.13), 0 2px 4px rgba(17, 19, 21, 0.07);
+  --sb-tape-bg: rgba(226, 224, 216, 0.72);
+  --sb-stub-bg: #EAE1D0;
+  --sb-stub-ink: #2E2922;
+  --sb-hl-sage: rgba(169, 214, 189, 0.48);
+  --sb-box-ink: #2B3033;
+
+  --garden-0: rgba(17, 19, 21, 0.22);
+  --garden-1: #84968D;
+  --garden-2: #527063;
+  --garden-3: #223A30;
+}
+
+:root.fm-night {
+  --sb-rail-bg: #0A0A0A;
+  --sb-entries-bg: #0D0D0D;
+  --sb-editor-bg: #101010;
+  --sb-hairline: #202020;
+  --sb-ink: #E6E7E5;
+  --sb-ink-soft: #B2B6B2;
+  --sb-ink-muted: #707571;
+  --sb-dot-color: rgba(255, 255, 255, 0.11);
+  --sb-caret: #9EB8AA;
+
+  --sb-card-blue: #1C2733;
+  --sb-card-blue-border: #2C3D50;
+  --sb-card-mint: #1B2C24;
+  --sb-card-mint-border: #2B4539;
+  --sb-card-lavender: #251E33;
+  --sb-card-lavender-border: #43345C;
+  --sb-card-peach: #2E2417;
+  --sb-card-peach-border: #785B32;
+  --sb-card-ink: #E7E8E6;
+  --sb-card-muted: #9EA4A0;
+
+  --sb-dock-bg: rgba(24, 26, 25, 0.92);
+  --sb-dock-border: #2E3331;
+  --sb-dock-active-bg: #26322E;
+  --sb-dock-active-ink: #DCEBE4;
+  --sb-dock-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+
+  --sb-polaroid-bg: #EDEAE1;
+  --sb-polaroid-shadow: 0 16px 36px rgba(0, 0, 0, 0.58), 0 2px 5px rgba(0, 0, 0, 0.35);
+  --sb-tape-bg: rgba(196, 194, 184, 0.44);
+  --sb-stub-bg: #E6DEC9;
+  --sb-stub-ink: #221E19;
+  --sb-hl-sage: rgba(110, 158, 134, 0.30);
+  --sb-box-ink: #C9CFCB;
+
+  --garden-0: #444A47;
+  --garden-1: #7C8480;
+  --garden-2: #A6AFA9;
+  --garden-3: #ECEFE9;
+}
+
+/* 1. Unified iA Writer Duo (400) everywhere — no serif override on cards */
+html, body, button, input, textarea, select,
+#left-sidebar, #left-sidebar *,
+#entries-pane, #entries-pane *,
+#editor-pane, #editor-pane *,
+#sb-dock, #sb-dock *,
+#entries-list .fm-card h3,
+#entries-list .fx-rename,
+#list-heading,
+#editor-date-header,
+#editor-title,
+#editor-body,
+.sb-showcase-view, .sb-showcase-view * {
+  font-family: var(--sb-font) !important;
+  font-weight: 400 !important;
+}
+
+/* Tighten UI label sizing slightly so nothing clips */
+#left-sidebar nav > button,
+#left-sidebar .nav-item,
+#left-sidebar .sidebar-footer > button,
+#left-sidebar #fm-dark,
+#left-sidebar #settings-btn,
+#left-sidebar #pricing-btn,
+#left-sidebar .fx-signout,
+#save-status-text,
+#editor-pane > footer,
+#editor-pane > footer button {
+  font-size: 12px !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* 2. Sidebar (224px) — tight vertical spacing so everything fits in 100vh with no scrollbar */
+@media (min-width: 768px) {
+  #left-sidebar {
+    width: 224px !important;
+    min-width: 224px !important;
+    height: 100% !important;
+    max-height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    padding: 16px 14px 12px !important;
+    gap: 4px !important;
+    overflow: hidden !important;
+    background: var(--sb-rail-bg) !important;
+    border-right: 1px solid var(--sb-hairline) !important;
+  }
+  #entries-pane {
+    width: 300px !important;
+    min-width: 300px !important;
+    background: var(--sb-entries-bg) !important;
+    border-right: 1px solid var(--sb-hairline) !important;
+  }
+}
+
+#left-sidebar > div:first-child {
+  flex-shrink: 0 !important;
+}
+#left-sidebar > div:first-child > div:first-child {
+  margin-bottom: 10px !important;
+}
+#brand-reset {
+  font-size: 24px !important;
+  letter-spacing: -0.05em !important;
+}
+#new-entry-btn {
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  font-size: 12px !important;
+  border-radius: 999px !important;
+}
+#left-sidebar nav {
+  margin-top: 10px !important;
+  gap: 2px !important;
+}
+#left-sidebar nav > button,
+#left-sidebar .nav-item {
+  min-height: 30px !important;
+  padding: 5px 9px !important;
+  border-radius: 8px !important;
+  gap: 9px !important;
+}
+#left-sidebar nav svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+/* YOUR GARDEN compact 7-col grid with 4-level geometric marks */
+#left-sidebar .mt-7 {
+  margin-top: 14px !important;
+}
+#left-sidebar .mt-7 > div:first-child {
+  margin-bottom: 6px !important;
+}
+#left-sidebar .mt-7 > div:last-child {
+  margin-top: 6px !important;
+}
+#garden-grid.sb-garden-ready {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  justify-items: center !important;
+  align-items: center !important;
+  gap: 4px 2px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+#garden-grid.sb-garden-ready .sb-garden-cell {
+  width: 19px !important;
+  height: 19px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+}
+#garden-grid.sb-garden-ready .sb-garden-cell:hover {
+  background: rgba(128, 128, 128, 0.14) !important;
+}
+#garden-grid.sb-garden-ready .sb-garden-cell svg {
+  width: 14px !important;
+  height: 14px !important;
+  display: block !important;
+}
+#garden-sample-label {
+  font-size: 10.5px !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+#garden-sample-label[data-sb-active="true"] {
+  color: var(--sb-ink) !important;
+}
+#garden-month-label {
+  font-size: 10.5px !important;
+}
+
+/* Tagline + footer compact (matches reference screenshot) */
+#meadow-slot {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#meadow-slot > p {
+  font-size: 9.5px !important;
+  font-style: italic !important;
+  line-height: 1.4 !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
+  color: var(--sb-ink-muted) !important;
+  margin: 0 !important;
+  padding: 10px 4px 8px !important;
+  border-top: 1px solid var(--sb-hairline);
+}
+.fx-release-link { display: none !important; }
+#meadow-slot #meadow {
+  display: none !important;
+}
+#left-sidebar .sidebar-footer {
+  margin-top: auto !important;
+  flex-shrink: 0 !important;
+  padding-top: 2px !important;
+  gap: 1px !important;
+  border-top: 0 !important;
+}
+#left-sidebar .sidebar-footer > button,
+#left-sidebar #fm-dark,
+#left-sidebar #settings-btn,
+#left-sidebar #pricing-btn,
+#left-sidebar .fx-signout {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  text-align: left !important;
+  min-height: 28px !important;
+  padding: 5px 8px !important;
+  border-radius: 8px !important;
+  color: var(--sb-ink-soft) !important;
+}
+#left-sidebar .sidebar-footer svg,
+#left-sidebar #fm-dark svg,
+#left-sidebar #settings-btn svg,
+#left-sidebar #pricing-btn svg,
+#left-sidebar .fx-signout svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 1.1 !important;
+}
+#left-sidebar #fm-dark .fm-shade,
+#left-sidebar #fm-dark .fm-stars,
+#left-sidebar #fm-dark .fm-rays {
+  display: none !important;
+}
+/* Pricing Premium pill: outlined, NOT solid black */
+#pricing-btn .badge {
+  margin-left: auto !important;
+  font-size: 10px !important;
+  padding: 1px 8px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  border: 1px solid var(--sb-hairline) !important;
+  color: var(--sb-ink-muted) !important;
+}
+.fm-night #pricing-btn .badge {
+  background: transparent !important;
+  border: 1px solid #2A2A2A !important;
+  color: #8A8A8A !important;
+}
+
+/* 3. Entries pane (300px) — 4 rounded (12px) pastel cards */
+#entries-pane > div:first-child {
+  padding: 20px 16px 10px !important;
+}
+#list-heading {
+  font-size: 20px !important;
+  letter-spacing: -0.02em !important;
+  color: var(--sb-ink) !important;
+}
+#list-subheading {
+  font-size: 11px !important;
+  color: var(--sb-ink-muted) !important;
+}
+#entries-list {
+  padding: 4px 14px 18px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#entries-list .fm-card,
+.sb-entry-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  transition: border-color 0.15s ease;
+}
+.sb-entry-card[data-tone="blue"] { background: var(--sb-card-blue); }
+.sb-entry-card[data-tone="mint"] { background: var(--sb-card-mint); }
+.sb-entry-card[data-tone="lavender"] { background: var(--sb-card-lavender); }
+.sb-entry-card[data-tone="peach"] { background: var(--sb-card-peach); }
+.sb-entry-card.active[data-tone="blue"] { border-color: var(--sb-card-blue-border) !important; }
+.sb-entry-card.active[data-tone="mint"] { border-color: var(--sb-card-mint-border) !important; }
+.sb-entry-card.active[data-tone="lavender"] { border-color: var(--sb-card-lavender-border) !important; }
+.sb-entry-card.active[data-tone="peach"] { border-color: var(--sb-card-peach-border) !important; }
+.sb-entry-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.sb-entry-card-title {
+  font-size: 13px;
+  color: var(--sb-card-ink);
+  letter-spacing: -0.02em;
+}
+.sb-entry-card-dots {
+  font-size: 11px;
+  color: var(--sb-card-muted);
+  letter-spacing: 1px;
+}
+.sb-entry-card-meta {
+  font-size: 10.5px;
+  color: var(--sb-card-muted);
+  margin: 3px 0 5px;
+}
+.sb-entry-card-snippet {
+  font-size: 11.5px;
+  color: var(--sb-card-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Real entry cards also pick up the 4 pastel tones cleanly */
+#entries-list .fm-card h3 {
+  font-size: 13.5px !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.35 !important;
+}
+#entries-list .fm-card > div:nth-child(2) {
+  font-size: 10.5px !important;
+}
+#entries-list .fm-card p {
+  font-size: 11.5px !important;
+}
+
+/* 4. Editor topbar & crisp 24px x 24px dot grid */
+:root:not(.fm-night) #editor-pane {
+  background-color: var(--sb-editor-bg) !important;
+  background-image: radial-gradient(rgba(17, 19, 21, 0.16) 1.15px, transparent 1.15px);
+  background-size: 24px 24px !important;
+}
+.fm-night #editor-pane {
+  background-color: var(--sb-editor-bg) !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1.15px, transparent 1.15px);
+  background-size: 24px 24px !important;
+}
+#editor-pane > header {
+  padding: 14px 28px !important;
+  border-bottom: 1px solid var(--sb-hairline) !important;
+  background: transparent !important;
+}
+:root #save-dot,
+:root.fm-night #save-dot {
+  width: 6px !important;
+  height: 6px !important;
+  background-color: #D9A452 !important;
+}
+#editor-pane > header > div:last-child {
+  gap: 8px !important;
+}
+/* Override legacy journal.css :nth-child(1/2/3) pastel backgrounds */
+:root #editor-pane > header > div:last-child > button,
+:root.fm-night #editor-pane > header > div:last-child > button {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border: 1px solid var(--sb-hairline) !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--sb-ink-soft) !important;
+}
+:root #editor-pane > header > div:last-child > button.sb-top-pill:not(.sb-top-circle),
+:root.fm-night #editor-pane > header > div:last-child > button.sb-top-pill:not(.sb-top-circle) {
+  width: auto !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid var(--sb-hairline) !important;
+  color: var(--sb-ink-soft) !important;
+}
+:root:not(.fm-night) #editor-pane #star-toggle-btn {
+  color: #4A5155 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid var(--sb-hairline) !important;
+}
+:root.fm-night #editor-pane #star-toggle-btn {
+  color: #D9A452 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid var(--sb-hairline) !important;
+}
+:root:not(.fm-night) #editor-pane #fm-panel-button {
+  background: #E4EAF7 !important;
+  background-color: #E4EAF7 !important;
+  border-color: transparent !important;
+  color: #4A5155 !important;
+}
+:root.fm-night #editor-pane #fm-panel-button {
+  background: #202636 !important;
+  background-color: #202636 !important;
+  border-color: transparent !important;
+  color: #B2B6B2 !important;
+}
+:root:not(.fm-night) #editor-pane #toolbar-expand-btn {
+  background: #EAE4F7 !important;
+  background-color: #EAE4F7 !important;
+  border-color: transparent !important;
+  color: #4A5155 !important;
+}
+:root.fm-night #editor-pane #toolbar-expand-btn {
+  background: #29223B !important;
+  background-color: #29223B !important;
+  border-color: transparent !important;
+  color: #B2B6B2 !important;
+}
+:root #editor-pane #more-menu-btn,
+:root.fm-night #editor-pane #more-menu-btn {
+  border: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--sb-ink-muted) !important;
+  width: auto !important;
+  padding: 0 4px !important;
+}
+.sb-top-pill {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sb-hairline);
+  font-size: 11.5px;
+  color: var(--sb-ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  cursor: pointer;
+}
+.sb-top-pill.sb-top-circle {
+  width: 30px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Remove stray scrollbar on title input */
+#editor-title {
+  resize: none !important;
+  overflow: hidden !important;
+  font-size: 38px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.03em !important;
+}
+#editor-body {
+  font-size: 18.5px !important;
+  line-height: 1.78 !important;
+  letter-spacing: -0.015em !important;
+}
+
+/* 5. Read-only 2-column Showcase View inside #editor-pane */
+.sb-showcase-view {
+  flex: 1;
+  overflow-y: auto;
+  padding: 36px 48px 124px;
+  display: none;
+}
+#editor-pane.sb-showcase-mode > .gi-writing-canvas,
+#editor-pane.sb-showcase-mode > .flex-1.overflow-y-auto,
+#editor-pane.sb-showcase-mode > div:not(.sb-showcase-view):not(#flwr-sketch-tools):not(#sb-dock) {
+  display: none !important;
+}
+#editor-pane.sb-showcase-mode > .sb-showcase-view {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+/* Ensure empty-state placeholder doesn't overlap .sb-demo-cards */
+#entries-list:has(.sb-demo-cards) > :not(.sb-demo-cards):not(.fm-card):not(.fx-wrap) {
+  display: none !important;
+}
+.sb-editor-grid {
+  max-width: 920px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 52px;
+  align-items: start;
+}
+.sb-entry-date {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sb-ink-muted);
+  margin-bottom: 14px;
+}
+.sb-entry-title {
+  font-size: 36px;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  margin-bottom: 30px;
+  color: var(--sb-ink);
+}
+.sb-entry-prose {
+  font-size: 17px;
+  line-height: 1.85;
+  letter-spacing: -0.01em;
+  color: var(--sb-ink);
+}
+.sb-entry-prose p {
+  margin-bottom: 24px;
+}
+.sb-exit-showcase {
+  display: none;
+}
+.quiet-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.15em;
+  background: #9EB8AA;
+  vertical-align: text-bottom;
+  margin-left: 3px;
+  animation: sb-blink 1.1s steps(2, start) infinite;
+}
+@keyframes sb-blink { 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+
+/* Hand-drawn SVG ink annotations */
+.ink-mark { position: relative; display: inline-block; z-index: 1; }
+.ink-mark > svg.ink-svg { position: absolute; left: -2px; right: -2px; width: calc(100% + 4px); pointer-events: none; overflow: visible; }
+.ink-wavy > svg.ink-svg { bottom: -5px; height: 8px; color: var(--amber); }
+.ink-strike { color: var(--sb-ink-muted); }
+.ink-strike > svg.ink-svg { top: 44%; height: 8px; color: var(--coral); }
+.ink-lav > svg.ink-svg { bottom: -4px; height: 6px; color: var(--lavender); }
+.ink-sage {
+  background: linear-gradient(102deg, transparent 1%, var(--sb-hl-sage) 2.5%, var(--sb-hl-sage) 97%, transparent 99%);
+  padding: 1px 6px;
+  border-radius: 4px 2px 5px 3px;
+}
+.ink-box { padding: 1px 9px; }
+.ink-box > svg.ink-svg { inset: -2px -5px; width: calc(100% + 10px); height: calc(100% + 4px); color: var(--sb-box-ink); }
+
+/* Right-column Scrapbook Stack */
+.scrapbook-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 38px;
+  padding-top: 44px;
+}
+.polaroid {
+  width: 194px;
+  padding: 9px 9px 28px;
+  background: var(--sb-polaroid-bg);
+  border-radius: 2px;
+  transform: rotate(2.4deg);
+  box-shadow: var(--sb-polaroid-shadow);
+  position: relative;
+}
+.polaroid::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 58px;
+  height: 18px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  background: var(--sb-tape-bg);
+  backdrop-filter: blur(2px);
+}
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3.2;
+  object-fit: cover;
+  filter: contrast(0.96);
+}
+.botanical-with-stub {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.botanical-with-stub img {
+  width: 148px;
+  height: auto;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.22));
+}
+.paper-stub {
+  position: absolute;
+  bottom: 18px;
+  left: -24px;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: var(--sb-stub-ink);
+  transform: rotate(-3deg);
+  isolation: isolate;
+  white-space: nowrap;
+}
+.paper-stub.right {
+  left: auto;
+  right: -22px;
+  transform: rotate(2.5deg);
+}
+.paper-stub::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sb-stub-bg);
+  z-index: -1;
+  filter: url(#flwr-torn-edge) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+}
+
+/* 6. Floating Bottom Drawing Dock */
+#sb-dock {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: var(--sb-dock-bg);
+  border: 1px solid var(--sb-dock-border);
+  box-shadow: var(--sb-dock-shadow);
+  backdrop-filter: blur(14px);
+  z-index: 15;
+  max-width: calc(100% - 28px);
+}
+#sb-dock.sb-dock-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+#sb-add-sketch {
+  background: none;
+  border: 0;
+  color: var(--sb-ink-muted);
+  cursor: pointer;
+  padding: 0;
+  margin-right: 12px;
+  font-size: 12px !important;
+  letter-spacing: -0.02em !important;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+#sb-add-sketch:hover,
+#sb-add-sketch[aria-pressed="true"] {
+  color: var(--sb-ink);
+}
+.sb-dock-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  font-size: 10px !important;
+  color: var(--sb-ink-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.sb-dock-tool svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.15;
+  fill: none;
+}
+.sb-dock-tool.active {
+  background: var(--sb-dock-active-bg);
+  color: var(--sb-dock-active-ink);
+}
+.sb-dock-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--sb-dock-border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+.sb-swatch-row,
+.sb-stroke-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 3px;
+  flex-shrink: 0;
+}
+.sb-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.sb-swatch.active {
+  box-shadow: 0 0 0 2px var(--sb-ink);
+  border-color: var(--sb-dock-bg);
+}
+.sb-stroke-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.sb-stroke-btn.active {
+  background: var(--sb-dock-active-bg);
+}
+.sb-stroke-dot {
+  border-radius: 50%;
+  background: var(--sb-ink-soft);
+  display: block;
+}
+.dock-more {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10px !important;
+  padding: 4px 10px;
+  color: var(--sb-ink-soft);
+  cursor: pointer;
+}
+
+/* Keep editor footer clean and padded below dock */
+#editor-pane > footer {
+  padding: 8px 28px 10px !important;
+  border-top: 1px solid var(--sb-hairline);
+}
+#editor-pane > footer > div {
+  max-width: none !important;
+  border-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+@media (max-width: 960px) {
+  .sb-editor-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .sb-showcase-view {
+    padding: 24px 20px 130px;
+  }
+  #sb-dock {
+    display: none;
+  }
+}
+
+/* Clean spacing for real #add-sketch-btn in editor footer (never overrides #flwr-sketch-tools colors/icons) */
+#add-sketch-btn {
+  background: none;
+  border: 0;
+  color: var(--sb-ink-muted);
+  padding: 0;
+  margin-left: auto;
+  margin-right: 12px;
+  font-size: 12px !important;
+  letter-spacing: -0.02em !important;
+  white-space: nowrap;
+}
+#add-sketch-btn:hover {
+  color: var(--sb-ink);
+}
+#add-sketch-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#sb-dock {
+  display: none !important;
+}
+
+/* Preserve existing flwr. Light/Night toolbar colors & crisp hairline icons on #flwr-sketch-tools */
+#flwr-sketch-tools {
+  --bar: rgba(246, 248, 248, 0.94) !important;
+  --fg: #111315 !important;
+  --line: #DCE3E0 !important;
+  --hi: #16221D !important;
+  --pill: #E1EBE6 !important;
+  color-scheme: light !important;
+  backdrop-filter: blur(14px) !important;
+  box-shadow: 0 10px 28px rgba(17, 19, 21, 0.08), 0 1px 2px rgba(17, 19, 21, 0.04) !important;
+  border-radius: 14px !important;
+}
+:root.fm-night #flwr-sketch-tools {
+  --bar: rgba(24, 26, 25, 0.92) !important;
+  --fg: #E6E7E5 !important;
+  --line: #2E3331 !important;
+  --hi: #DCEBE4 !important;
+  --pill: #26322E !important;
+  color-scheme: dark !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58) !important;
+}
+#flwr-sketch-tools svg {
+  stroke-width: 1.2 !important;
+}
+#flwr-sketch-tools button.sk-on {
+  color: var(--hi) !important;
+}
+:root.fm-night #flwr-sketch-layer .sk-ring {
+  border-color: rgba(230, 231, 229, 0.6) !important;
+}
+#flwr-sketch-tools [data-c][aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--bar), 0 0 0 3.5px var(--fg) !important;
+}
+
+/* Subtle label separating user's real entries (top) from tutorial demo notes (below) */
+.sb-demo-divider {
+  font-size: 9.5px !important;
+  letter-spacing: 0.1em !important;
+  text-transform: uppercase !important;
+  color: var(--sb-ink-muted) !important;
+  padding: 10px 4px 2px !important;
+  margin-top: 6px !important;
+  border-top: 1px solid var(--sb-hairline);
+}
+#editor-pane.sb-showcase-mode .sb-editor-grid {
+  position: relative;
+}
+#editor-pane.sb-showcase-mode #flwr-sketch-layer {
+  z-index: 6 !important;
+}
+
+/* sb15 polish: proportional logo, clean Entries gaps (no divider lines), editable demo notes */
+#brand-reset .fm-brand-mark,
+#brand-reset .flwr-wordmark {
+  height: 28px !important;
+  width: auto !important;
+  max-width: 96px !important;
+  display: block !important;
+}
+#left-sidebar > div:first-child > div:first-child {
+  margin-bottom: 18px !important;
+  padding-left: 4px !important;
+}
+
+/* Remove horizontal divider lines & center-dot line in Entries pane + uniform 8px card gap */
+#entries-pane > div:first-child {
+  border-bottom: 0 !important;
+  padding-bottom: 12px !important;
+}
+#entries-pane > div:first-child::before,
+#entries-pane > div:first-child::after,
+#entries-list::before,
+#entries-list::after,
+#entries-list > div::before,
+#entries-list > div::after,
+#entries-list .fx-wrap::before,
+#entries-list .fx-wrap::after {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  background: none !important;
+  display: none !important;
+}
+#entries-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+#entries-list > .fx-wrap,
+#entries-list > :not([hidden]) ~ :not([hidden]),
+#entries-list .fm-card,
+#entries-list[data-appearance]:not([data-appearance="0"]) .fm-card {
+  margin: 0 !important;
+  margin-bottom: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#entries-list > .fx-wrap {
+  background: transparent !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+#entries-list .fm-card,
+#entries-list .sb-entry-card {
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+#entries-list > hr,
+#entries-list .border-t,
+#entries-list .border-b,
+#entries-pane .border-b,
+#entries-pane hr {
+  display: none !important;
+}
+#entries-list .sb-demo-divider {
+  display: none !important;
+}
+#entries-list .sb-demo-cards {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+.sb-entry-title[contenteditable="true"],
+.sb-entry-prose[contenteditable="true"] {
+  outline: none !important;
+  cursor: text !important;
+  caret-color: var(--sb-caret, #9EB8AA);
+}
+
+/* Night mode readability & icon fixes */
+:root.fm-night #left-sidebar .sidebar-footer > button,
+:root.fm-night #left-sidebar #fm-dark,
+:root.fm-night #left-sidebar #settings-btn,
+:root.fm-night #left-sidebar #pricing-btn,
+:root.fm-night #left-sidebar .fx-signout {
+  color: var(--sb-ink-soft) !important;
+  opacity: 1 !important;
+}
+:root.fm-night #editor-pane {
+  transition: none !important;
+}
+:root:not(.fm-night) #editor-pane {
+  transition: none !important;
+}
+
+/* Calm editorial delete animation (suppresses noisy particle/dissolve overlays) */
+.fm-delete-particles,
+.fx-dust,
+.fx-dissolve-canvas,
+.particle-burst,
+[data-delete-fx="particles"] {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#entries-list .fx-deleting,
+#entries-list .fm-deleting,
+#entries-list .is-deleting,
+#entries-list .fx-wrap.deleting {
+  animation: none !important;
+  transition: opacity 180ms ease, transform 180ms ease, max-height 200ms ease, margin 200ms ease !important;
+  opacity: 0 !important;
+  transform: translateY(-4px) scale(0.985) !important;
+  max-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Toast overlap & Night mode contrast polish */
+[role="status"],
+.toast,
+.fm-toast,
+#toast {
+  bottom: 58px !important;
+}
+:root.fm-night [role="status"],
+:root.fm-night .toast,
+:root.fm-night .fm-toast,
+:root.fm-night #toast {
+  background: #232725 !important;
+  color: #ECEFE9 !important;
+  border: 1px solid #3A403D !important;
+}
+
+/* Night mode menu contrast (ensures Delete entry isn't dim) */
+:root.fm-night #more-menu button,
+:root.fm-night [role="menuitem"] {
+  color: #E6E7E5 !important;
+  opacity: 1 !important;
+}
+:root.fm-night #more-menu button[data-danger],
+:root.fm-night #more-menu button.text-red-500,
+:root.fm-night #more-menu button.text-red-600 {
+  color: #F08A7C !important;
+}
+
+/* #more-dropdown & #delete-entry-btn Night mode contrast */
+:root.fm-night #more-dropdown {
+  background: #1A1C1B !important;
+  border-color: #2E3331 !important;
+  color: #E6E7E5 !important;
+}
+:root.fm-night #more-dropdown button {
+  color: #E6E7E5 !important;
+}
+:root.fm-night #more-dropdown button:hover {
+  background: #252A28 !important;
+}
+:root.fm-night #delete-entry-btn {
+  color: #F08A7C !important;
+}
+:root.fm-night #delete-entry-btn:hover {
+  background: rgba(240, 138, 124, 0.14) !important;
+}
+:root.fm-night #toast-banner {
+  background: #232725 !important;
+  color: #ECEFE9 !important;
+  border: 1px solid #3A403D !important;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb17 — Minimal Login & Welcome Back (.login-side only)
+   Leaves right-side .scenery video panel 100% untouched.
+   ========================================================================= */
+#fx-auth .login-side {
+  background: #FAFAF8 !important;
+  color: #111315 !important;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "DM Sans", system-ui, sans-serif !important;
+  padding: clamp(24px, 3.6vw, 44px) clamp(24px, 4vw, 56px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  border-right: 0 !important;
+}
+.fm-night #fx-auth .login-side {
+  background: #0D0E10 !important;
+  color: #F5F5F3 !important;
+}
+
+#fx-auth .login-side > header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+#fx-auth .login-side .cover-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  line-height: 1 !important;
+}
+#fx-auth .login-side .flwr-tagline-lockup img {
+  height: 44px !important;
+  width: auto !important;
+}
+#fx-auth .login-side .flwr-tagline-lockup .flwr-tagline-dark { display: block !important; }
+#fx-auth .login-side .flwr-tagline-lockup .flwr-tagline-light { display: none !important; }
+.fm-night #fx-auth .login-side .flwr-tagline-lockup .flwr-tagline-dark { display: none !important; }
+.fm-night #fx-auth .login-side .flwr-tagline-lockup .flwr-tagline-light { display: block !important; }
+
+/* Match login-grid outer frame background to Light / Night mode */
+#fx-auth,
+#fx-auth .login-grid {
+  background: #FAFAF8 !important;
+}
+.fm-night #fx-auth,
+.fm-night #fx-auth .login-grid {
+  background: #0D0E10 !important;
+}
+#fx-auth .login-side #fx-theme {
+  width: 36px !important;
+  height: 36px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #6B7279 !important;
+  opacity: 0.8 !important;
+  transition: opacity .2s ease, color .2s ease !important;
+}
+#fx-auth .login-side #fx-theme:hover {
+  opacity: 1 !important;
+  color: #111315 !important;
+}
+.fm-night #fx-auth .login-side #fx-theme {
+  color: #8B8E92 !important;
+}
+.fm-night #fx-auth .login-side #fx-theme:hover {
+  color: #F5F5F3 !important;
+}
+
+#fx-auth .login-side .signin {
+  max-width: 400px !important;
+  width: 100% !important;
+  margin: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+  gap: 0 !important;
+  padding: 32px 0 !important;
+}
+#fx-auth .login-side #quiet-label {
+  display: none !important;
+}
+#fx-auth .login-side #fx-heading {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "DM Sans", system-ui, sans-serif !important;
+  font-size: clamp(32px, 3.6vw, 48px) !important;
+  font-weight: 700 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.035em !important;
+  margin: 0 !important;
+  color: #111315 !important;
+}
+.fm-night #fx-auth .login-side #fx-heading {
+  color: #F5F5F3 !important;
+}
+#fx-auth .login-side #fx-heading em {
+  font-family: inherit !important;
+  font-style: normal !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  color: inherit !important;
+}
+#fx-auth .login-side #welcome-question {
+  margin: 12px 0 0 !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+  color: #6B7279 !important;
+  font-weight: 400 !important;
+}
+.fm-night #fx-auth .login-side #welcome-question {
+  color: #8B8E92 !important;
+}
+
+/* Single calm frosted focal card with subtle single-tone backlight */
+#fx-auth .login-side .flwr-login-preview {
+  width: 100% !important;
+  margin: 28px 0 28px !important;
+  padding: 18px 20px !important;
+  border-radius: 18px !important;
+  text-align: left !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  border: 1px solid rgba(17, 19, 21, 0.08) !important;
+  box-shadow: 0 18px 40px -22px rgba(17, 19, 21, 0.14) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+.fm-night #fx-auth .login-side .flwr-login-preview {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 0 60px -18px rgba(245, 232, 214, 0.16), 0 12px 28px -18px rgba(0, 0, 0, 0.7) !important;
+}
+#fx-auth .login-side .flwr-lp-meta {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #8A9096 !important;
+  letter-spacing: 0.01em !important;
+}
+.fm-night #fx-auth .login-side .flwr-lp-meta {
+  color: #777A80 !important;
+}
+#fx-auth .login-side .flwr-lp-line {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  color: #1F2326 !important;
+}
+.fm-night #fx-auth .login-side .flwr-lp-line {
+  color: #ECECE8 !important;
+}
+#fx-auth .login-side .flwr-lp-line svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+  stroke: currentColor !important;
+  stroke-width: 1.5 !important;
+  opacity: 0.65 !important;
+  fill: none !important;
+}
+
+/* Primary pill button + quiet secondary link */
+#fx-auth .login-side .choice {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "DM Sans", system-ui, sans-serif !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  border-radius: 999px !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  justify-content: center !important;
+  transition: transform .15s ease, opacity .15s ease, background-color .15s ease !important;
+}
+#fx-auth .login-side .choice.primary,
+#fx-auth .login-side #google {
+  background: #111315 !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.fm-night #fx-auth .login-side .choice.primary,
+.fm-night #fx-auth .login-side #google {
+  background: #F5F5F3 !important;
+  color: #0D0E10 !important;
+}
+#fx-auth .login-side .choice.primary:hover,
+#fx-auth .login-side #google:hover {
+  opacity: 0.92 !important;
+  transform: translateY(-1px) !important;
+}
+#fx-auth .login-side #fx-enter {
+  background: transparent !important;
+  border: 0 !important;
+  color: #6B7279 !important;
+  min-height: 40px !important;
+  margin-top: 6px !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+}
+#fx-auth .login-side #fx-enter:hover {
+  color: #111315 !important;
+}
+.fm-night #fx-auth .login-side #fx-enter {
+  color: #8B8E92 !important;
+}
+.fm-night #fx-auth .login-side #fx-enter:hover {
+  color: #F5F5F3 !important;
+}
+#fx-auth .login-side #fx-enter svg {
+  width: 15px !important;
+  height: 15px !important;
+  opacity: 0.75 !important;
+}
+#fx-auth .login-side #email-start {
+  background: transparent !important;
+  border: 1px solid rgba(17, 19, 21, 0.14) !important;
+  color: #111315 !important;
+  margin-top: 8px !important;
+}
+.fm-night #fx-auth .login-side #email-start {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #F5F5F3 !important;
+}
+#fx-auth .login-side #guest-note {
+  margin-top: 10px !important;
+  font-size: 12px !important;
+  color: #8A9096 !important;
+}
+#fx-auth .login-side #guest-features {
+  margin-top: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 16px !important;
+  font-size: 12px !important;
+  color: #8A9096 !important;
+}
+#fx-auth .login-side #sign-out {
+  margin-top: 8px !important;
+  font-size: 13.5px !important;
+  color: #8B8E92 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+#fx-auth .login-side #sign-out:hover {
+  color: #F5F5F3 !important;
+}
+
+/* Quiet minimal footer nav: How it works · Pricing · Privacy */
+#fx-auth .login-side > nav {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 22px !important;
+  border: 0 !important;
+  padding: 4px 0 0 !important;
+  margin: 0 !important;
+}
+#fx-auth .login-side > nav button {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "DM Sans", system-ui, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  color: #7F868C !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 4px 2px !important;
+  transition: color .15s ease !important;
+}
+#fx-auth .login-side > nav button:hover {
+  color: #111315 !important;
+}
+.fm-night #fx-auth .login-side > nav button {
+  color: #777A80 !important;
+}
+.fm-night #fx-auth .login-side > nav button:hover {
+  color: #F5F5F3 !important;
+}
+
+/* =========================================================================
+   ?v=sb16 minor polish fixes bundled cleanly
+   ========================================================================= */
+/* 1. Stop real entry cards from flex-shrinking when Showcase demo cards open */
+#entries-list > .fx-wrap,
+#entries-list > .fm-card,
+#entries-list .sb-demo-cards {
+  flex-shrink: 0 !important;
+}
+
+/* 2. High-contrast bottom-center toast (fixes dim "Select a passage first") */
+#toast {
+  left: 50% !important;
+  right: auto !important;
+  bottom: 24px !important;
+  top: auto !important;
+  transform: translateX(-50%) !important;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "DM Sans", system-ui, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  padding: 9px 16px !important;
+  border-radius: 999px !important;
+}
+.fm-night #toast {
+  background: #23252A !important;
+  color: #F5F5F3 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* 3. Smooth out brief Night <-> Light toggle flash */
+#nav-all-btn,
+#app-shell .fm-nav-active {
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease !important;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb17 — Pastel Name Accent + Interactive Motion Choreography
+   ========================================================================= */
+/* Pastel gradient highlight strictly on returning Welcome Back name (em) */
+#fx-auth .login-side.is-returning #fx-heading em {
+  background: linear-gradient(115deg, #6E59A8 0%, #3F7E6A 52%, #BC6F5A 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  display: inline-block !important;
+}
+.fm-night #fx-auth .login-side.is-returning #fx-heading em {
+  background: linear-gradient(115deg, #D7CCF8 0%, #B8E3D5 52%, #FAD6C8 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  filter: drop-shadow(0 0 20px rgba(215, 204, 248, 0.24)) !important;
+}
+
+/* Staggered entrance choreography */
+@keyframes flwrFadeDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes flwrRevealUp {
+  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes flwrCardSettle {
+  from { opacity: 0; transform: translateY(20px) scale(0.975); filter: blur(8px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes flwrGlowBreath {
+  0%, 100% { opacity: 0.72; }
+  50%      { opacity: 1; }
+}
+
+#fx-auth[open] .login-side > header {
+  animation: flwrFadeDown 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+#fx-auth[open] .login-side #fx-heading {
+  animation: flwrRevealUp 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+#fx-auth[open] .login-side #welcome-question {
+  animation: flwrRevealUp 0.70s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+#fx-auth[open] .login-side .flwr-login-preview {
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transform-style: preserve-3d;
+  transition: transform 0.24s ease-out, border-color 0.25s ease, box-shadow 0.25s ease !important;
+  animation: flwrCardSettle 0.84s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both, flwrGlowBreath 6.5s ease-in-out 1.2s infinite;
+}
+#fx-auth[open] .login-side .flwr-login-preview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(17, 19, 21, 0.045), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.fm-night #fx-auth[open] .login-side .flwr-login-preview::before {
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.09), transparent 65%);
+}
+#fx-auth[open] .login-side .flwr-login-preview:hover::before {
+  opacity: 1;
+}
+#fx-auth[open] .login-side .flwr-login-preview:hover .flwr-lp-line svg {
+  transform: rotate(72deg);
+}
+#fx-auth .login-side .flwr-lp-line svg {
+  transition: transform 0.6s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* Primary pill light-sweep shimmer + spring lift */
+#fx-auth .login-side .choice.primary,
+#fx-auth .login-side #google {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.34, 1.45, 0.64, 1), opacity 0.2s ease, box-shadow 0.25s ease !important;
+}
+#fx-auth .login-side .choice.primary::after,
+#fx-auth .login-side #google::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+#fx-auth .login-side .choice.primary:hover::after,
+#fx-auth .login-side #google:hover::after {
+  left: 160%;
+}
+#fx-auth[open] .login-side .choice.primary,
+#fx-auth[open] .login-side #google {
+  animation: flwrRevealUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.46s both;
+}
+#fx-auth[open] .login-side #fx-enter,
+#fx-auth[open] .login-side #sign-out {
+  animation: flwrRevealUp 0.60s cubic-bezier(0.22, 1, 0.36, 1) 0.54s both;
+}
+#fx-auth[open] .login-side > nav {
+  animation: flwrRevealUp 0.60s cubic-bezier(0.22, 1, 0.36, 1) 0.64s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #fx-auth[open] .login-side * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* =========================================================================
+   flwr ?v=sb19 — Declutter .login-side to match minimal approved mockups
+   (Hides visually only — leaves all JS handlers/IDs safely intact.)
+   ========================================================================= */
+#fx-auth .login-side #guest-note,
+#fx-auth .login-side #guest-features,
+#fx-auth .login-side #another {
+  display: none !important;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb20 — Final 9.6/10 polish tweaks
+   ========================================================================= */
+/* Optical vertical centering of moon/sun toggle against flwr SVG tagline */
+#fx-auth .login-side #fx-theme {
+  transform: translateY(-2px);
+}
+#fx-auth .login-side #fx-theme:hover {
+  transform: translateY(-2px) rotate(14deg);
+}
+
+/* Hide faint right-edge scrollbar track next to rounded .scenery video card */
+#fx-auth {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+#fx-auth::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Prevent long real entry titles from overflowing preview card */
+#fx-auth .login-side .flwr-lp-line span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb26 — Always-available demo cards below real entries + polish
+   ========================================================================= */
+#entries-list > .fx-wrap,
+#entries-list > .fm-card,
+#entries-list .sb-demo-cards {
+  flex-shrink: 0 !important;
+}
+#entries-list .sb-demo-cards {
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid rgba(17, 19, 21, 0.08) !important;
+}
+.fm-night #entries-list .sb-demo-cards {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+#entries-list .sb-demo-cards:first-child {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+/* Ensure #fx-auth covers workspace immediately on paint with zero flash */
+#fx-auth {
+  background: #FAFAF8 !important;
+}
+.fm-night #fx-auth {
+  background: #0D0E10 !important;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb29 — Apple / Notion grade QA polish fixes
+   ========================================================================= */
+/* 1. Crisp bottom-center #toast-banner (fixes real ID instead of #toast) */
+#toast-banner {
+  left: 50% !important;
+  right: auto !important;
+  bottom: 24px !important;
+  top: auto !important;
+  transform: translateX(-50%) !important;
+  background: #17181B !important;
+  color: #F5F5F3 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+  padding: 9px 18px !important;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "DM Sans", system-ui, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55) !important;
+}
+.fm-night #toast-banner {
+  background: #23252A !important;
+  color: #F5F5F3 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* 2. High-contrast "+ New entry" button right from initial paint */
+#new-entry-btn {
+  background: #111315 !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(17, 19, 21, 0.12) !important;
+}
+.fm-night #new-entry-btn {
+  background: #1C1F22 !important;
+  color: #F5F5F3 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+#new-entry-btn:hover {
+  opacity: 0.92 !important;
+}
+
+/* 3. Wider More (...) dropdown so "Export as Markdown" stays on 1 clean line */
+#more-dropdown {
+  width: 210px !important;
+  min-width: 210px !important;
+}
+#more-dropdown button {
+  white-space: nowrap !important;
+}
+#more-dropdown .fx-signout {
+  margin-top: 4px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid rgba(17, 19, 21, 0.08) !important;
+}
+.fm-night #more-dropdown .fx-signout {
+  border-top-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+/* 4. Center top-right toolbar icons cleanly inside their circular hover/active pills */
+#editor-topbar button,
+.fm-editor-head button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb30 — Balanced logo sizing (Login 44px, Main UI +35% = 51px)
+   ========================================================================= */
+#left-sidebar .flwr-tagline-lockup img,
+#brand-reset .flwr-tagline-lockup img {
+  height: 51px !important;
+  width: auto !important;
+}
+#brand-reset .flwr-wordmark {
+  transform: scale(1.35);
+  transform-origin: left center;
+}
+/* Re-center #fx-theme optically against 44px login logo */
+#fx-auth .login-side #fx-theme {
+  transform: translateY(-4px) !important;
+}
+#fx-auth .login-side #fx-theme:hover {
+  transform: translateY(-4px) rotate(14deg) !important;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb31 — Surface unification + Delete red + Share modal styles
+   ========================================================================= */
+/* 1. Replace plum/purple dark tints on PDF Reader & menus with pure matte obsidian */
+.fm-night #library-pane,
+.fm-night [class*="reader"],
+.fm-night [class*="pdf-pane"],
+.fm-night .fx-menu,
+.fm-night .fm-card-menu,
+.fm-night [role="menu"] {
+  background-color: #141619 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+/* 2. Soften blinding pure-white PDF page slightly in Night mode */
+.fm-night canvas[data-pdf],
+.fm-night .pdf-canvas,
+.fm-night #pdf-viewer canvas,
+.fm-night [class*="pdf"] canvas {
+  filter: brightness(0.88) contrast(1.03);
+}
+
+/* 3. Make Delete inside entry card context menu crisp soft red (not muted gray) */
+[role="menu"] button:last-child,
+.fx-menu button:last-child,
+.fm-card-menu button:last-child {
+  color: #F87171 !important;
+}
+[role="menu"] button:last-child:hover,
+.fx-menu button:last-child:hover,
+.fm-card-menu button:last-child:hover {
+  background: rgba(248, 113, 113, 0.12) !important;
+}
+
+/* 4. Keep sketch toolbar compact in split-screen so "... More" doesn't wrap alone */
+.flwr-sketch-bar,
+#flwr-sketch-toolbar {
+  flex-wrap: nowrap !important;
+  max-width: calc(100% - 24px) !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+.flwr-sketch-bar::-webkit-scrollbar,
+#flwr-sketch-toolbar::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* 5. Aesthetic Share Card Modal */
+#flwr-share-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.fsc-dialog {
+  width: 100%;
+  max-width: 480px;
+  background: #141619;
+  color: #F5F5F3;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.78);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+.fsc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.fsc-head h3 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: -0.02em; }
+.fsc-close {
+  width: 30px; height: 30px; border-radius: 999px; border: 0;
+  background: rgba(255, 255, 255, 0.08); color: #F5F5F3; font-size: 18px; cursor: pointer;
+}
+.fsc-stage {
+  display: flex;
+  justify-content: center;
+  background: #0D0E10;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.fsc-preview {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+}
+.fsc-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fsc-themes {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  padding: 3px;
+}
+.fsc-themes button {
+  border: 0; background: transparent; color: #8B8E92;
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  padding: 5px 12px; border-radius: 999px; cursor: pointer;
+}
+.fsc-themes button.active { background: #F5F5F3; color: #0D0E10; font-weight: 600; }
+.fsc-btns { display: flex; gap: 8px; }
+.fsc-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent; color: #F5F5F3;
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 8px 14px; border-radius: 999px; cursor: pointer;
+}
+.fsc-btn.primary { background: #F5F5F3; color: #0D0E10; border-color: transparent; }
+.fsc-btn:hover { opacity: 0.9; }
+
+
+/* =========================================================================
+   flwr ?v=sb32 — Infinite scroll + Resume typing after draw + Real toolbar fix
+   ========================================================================= */
+/* 1. Endless scroll room for typing & sketching (never clips bottom strokes) */
+#editor-body {
+  min-height: 75vh !important;
+  padding-bottom: 55vh !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+#editor-pane > .gi-writing-canvas,
+#editor-pane > .flex-1.overflow-y-auto,
+#editor-pane .overflow-y-auto {
+  padding-bottom: 45vh !important;
+  scroll-padding-bottom: 140px !important;
+}
+#flwr-sketch-layer {
+  min-height: 100% !important;
+}
+
+/* 2. Resume writing immediately when sketch toolbar is closed (Done sketching) */
+#editor-pane:not(:has(#flwr-sketch-tools:not([hidden]):not(.hidden))) #flwr-sketch-layer:not(.sk-drawing) {
+  pointer-events: none !important;
+}
+#editor-pane.sb-resume-write #flwr-sketch-layer {
+  pointer-events: none !important;
+}
+
+/* 3. Keep real #flwr-sketch-tools compact in split-screen so "... More" stays inline */
+#flwr-sketch-tools {
+  max-width: calc(100% - 20px) !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+#flwr-sketch-tools::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* 4. Fix top-right toolbar icon alignment (real IDs) */
+#star-toggle-btn,
+#fm-panel-button,
+#toolbar-expand-btn,
+#more-menu-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* 5. Clean horizontal breathing room inside Share modal */
+.fsc-note-hint {
+  font-size: 11.5px;
+  color: #8B8E92;
+  margin-top: -6px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb33 — Reliable soft dots toggle + razor-sharp Share modal loader
+   ========================================================================= */
+:root:not(.fm-night) #editor-pane:not(.sb-hide-dots) {
+  background-image: radial-gradient(rgba(17, 19, 21, 0.16) 1.15px, transparent 1.15px) !important;
+  background-size: 24px 24px !important;
+}
+.fm-night #editor-pane:not(.sb-hide-dots) {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.115) 1.15px, transparent 1.15px) !important;
+  background-size: 24px 24px !important;
+}
+#editor-pane.sb-hide-dots {
+  background-image: none !important;
+}
+.fsc-loading {
+  color: #8B8E92;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 90px 24px;
+  text-align: center;
+}
+#flwr-share-modal .fsc-btn:disabled {
+  opacity: 0.42;
+  cursor: wait;
+}
+
+
+/* =========================================================================
+   flwr ?v=sb35 — REAL soft dots fix (.gi-writing-canvas must be transparent!)
+   ========================================================================= */
+#editor-pane .gi-writing-canvas,
+#editor-pane > .overflow-y-auto {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+/* Also fix faint rectangular box around "Saved locally" badge */
+#save-status,
+#editor-pane > header .bg-flwr-list {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================================
+   flwr ?v=sb36 — Bulletproof soft dots + real #save-status-text fix
+   ========================================================================= */
+html.fm-night #editor-pane .gi-writing-canvas,
+html:not(.fm-night) #editor-pane .gi-writing-canvas,
+html.fm-night #editor-pane > .overflow-y-auto,
+html:not(.fm-night) #editor-pane > .overflow-y-auto,
+#editor-pane .gi-writing-canvas,
+#editor-pane > .overflow-y-auto {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+#save-status-text,
+#save-status,
+#editor-pane > header .bg-flwr-list {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================================
+   flwr ?v=sb37 — Full A-to-Z QA polish fixes
+   ========================================================================= */
+/* 1. Hide redundant inner scrollbar on #editor-body (outer pane keeps 45vh endless scroll room) */
+#editor-body {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+#editor-body::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* 2. Lift #toast-banner above the word-count footer so it never overlaps */
+#toast-banner {
+  bottom: 58px !important;
+}
+
+/* 3. Keep #flwr-sketch-tools on ONE clean scrollable row (never splits color dots) */
+#flwr-sketch-tools {
+  flex-wrap: nowrap !important;
+  white-space: nowrap !important;
+  width: max-content !important;
+  max-width: calc(100% - 24px) !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  align-items: center !important;
+}
+#flwr-sketch-tools > * {
+  flex-shrink: 0 !important;
+}
+
+/* 4. Top-right #more-dropdown icon sizing & alignment */
+#more-dropdown button {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  text-align: left !important;
+}
+#more-dropdown button svg {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  flex-shrink: 0 !important;
+  display: inline-block !important;
+}
+
+/* 5. Neutral obsidian for Library main pane & card context menu + soft red Delete */
+html.fm-night #library-pane,
+html.fm-night #reader-pane,
+html.fm-night .leaf-library-view,
+html.fm-night [data-view="library"],
+html.fm-night body.leaf-library #editor-pane {
+  background-color: #0D0E10 !important;
+}
+html.fm-night .fm-ctx-menu,
+html.fm-night .entry-menu,
+html.fm-night [role="menu"] {
+  background-color: #141619 !important;
+  background: #141619 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+html.fm-night [role="menu"] button[data-action="delete"],
+html.fm-night [role="menu"] button.text-red-500,
+html.fm-night [role="menu"] button:last-child,
+html.fm-night .fm-ctx-menu button:last-child,
+html.fm-night .entry-menu button:last-child {
+  color: #F87171 !important;
+}
+html.fm-night [role="menu"] button:last-child svg,
+html.fm-night .fm-ctx-menu button:last-child svg,
+html.fm-night .entry-menu button:last-child svg {
+  color: #F87171 !important;
+  stroke: #F87171 !important;
+}
+html.fm-night [role="menu"] button:last-child:hover,
+html.fm-night .fm-ctx-menu button:last-child:hover,
+html.fm-night .entry-menu button:last-child:hover {
+  background-color: rgba(248, 113, 113, 0.12) !important;
+}
+
+/* FLWR film strip - Color (Light) <-> Monochrome (Night) */
+#left-sidebar {
+  justify-content: flex-start !important;
+  overflow-y: auto !important;
+  padding: 18px 19px 14px !important;
+  gap: 0 !important;
+}
+#left-sidebar > div:first-child > div:first-child {
+  margin-bottom: 14px !important;
+}
+#left-sidebar nav {
+  margin-top: 12px !important;
+}
+#left-sidebar nav .nav-item,
+#left-sidebar nav button {
+  min-height: 32px !important;
+}
+#left-sidebar .mt-7 {
+  margin-top: 14px !important;
+}
+
+/* Light mode: soft natural film color */
+#flwr-film-strip {
+  flex: 0 0 auto !important;
+  display: block !important;
+  width: 100%;
+  height: 72px;
+  padding: 0 !important;
+  margin: 14px 0 4px !important;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(17, 19, 21, 0.10);
+  background: #e5eae8;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+#flwr-film-strip:hover {
+  border-color: rgba(17, 19, 21, 0.22);
+}
+.ffs-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0%) saturate(1.04) contrast(1.02) brightness(1.04);
+  opacity: 1;
+  transition: filter 0.35s ease, opacity 0.22s ease, transform 0.35s ease;
+}
+
+/* Night mode (html.fm-night): Leica monochrome */
+html.fm-night #flwr-film-strip {
+  border-color: rgba(255, 255, 255, 0.09);
+  background: #0d0e0e;
+}
+html.fm-night #flwr-film-strip:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+html.fm-night .ffs-img {
+  filter: grayscale(100%) contrast(1.08) brightness(0.86);
+}
+
+#flwr-film-strip:hover .ffs-img {
+  transform: scale(1.02);
+}
+.ffs-img.ffs-fade {
+  opacity: 0;
+}
+#left-sidebar .sidebar-footer {
+  margin-top: auto !important;
+  flex-shrink: 0 !important;
+  gap: 2px !important;
+  padding-top: 10px !important;
+}
+#meadow-slot > p {
+  padding: 8px 4px 6px !important;
+}
+#left-sidebar .sidebar-footer > button,
+#left-sidebar #fm-dark,
+#left-sidebar #settings-btn,
+#left-sidebar #pricing-btn,
+#left-sidebar .fx-signout {
+  min-height: 31px !important;
+  padding: 5px 8px !important;
+}
+@media (max-width: 767px) {
+  #flwr-film-strip {
+    display: none !important;
+  }
+}
+
+/* bundles-clean-v1 */
+#pricing .offer-premium .offer-status { background: transparent !important; color: #5c534a !important; box-shadow: none !important; }
+#fm-settings label:has([data-setting="logo"]),
+#fm-settings label:has([data-setting="appIcon"]) { display: none !important; }

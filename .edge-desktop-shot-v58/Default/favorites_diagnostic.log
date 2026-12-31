@@ -1,0 +1,18 @@
+2026-12-27 19:41:20.841: [INFO] CurrentProfilePath: C:\Users\Vasan\flwrr-fresh\.edge-desktop-shot-v58\Default
+2026-12-27 19:41:20.841: [INFO] Profiles total count: 1
+2026-12-27 19:41:20.841: [INFO] Profile: name=Profile 1 path=C:\Users\Vasan\flwrr-fresh\.edge-desktop-shot-v58\Default lastActive=null
+2026-12-27 19:41:20.841: [INFO] LastUsedProfileDir: C:\Users\Vasan\flwrr-fresh\.edge-desktop-shot-v58\Default
+2026-12-27 19:41:20.841: [INFO] VisibilityChanged: 0
+2026-12-27 19:41:20.879: [INFO] OnDoneLoading sync enabled: 0
+2026-12-27 19:41:20.879: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-12-27 19:41:20.879: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-12-27 19:41:20.879: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-12-27 19:41:20.887: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-27 19:41:22.613: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 0
+2026-12-27 19:41:22.619: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-27 19:41:22.623: [INFO] Primary account changed.
+2026-12-27 19:41:22.623: [INFO] OnPrimaryAccountChanged PrimaryAccountChangeEvent::Type::kSet
+2026-12-27 19:41:22.641: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-27 19:41:22.657: [INFO] RecordSyncInitDuration has_sync_been_enabled: 0 state: 3
+2026-12-27 19:41:28.613: [INFO] Sync initialization duration: 5863ms
+2026-12-27 19:42:04.691: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1

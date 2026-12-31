@@ -1,0 +1,58 @@
+[
+  {
+    "id": "n1",
+    "title": "2026 → 2027",
+    "dateLine": "THURSDAY, 24 DECEMBER 2026",
+    "shortDate": "24 Dec",
+    "words": 22,
+    "tone": "blue",
+    "snippet": "– leaving some things behind, keeping the rest...",
+    "polaroid": "./assets/demo/kyoto-street.jpg",
+    "botanical": "./assets/demo/wildflower-transparent.png",
+    "stub": "2027.",
+    "stubSide": "left",
+    "proseHtml": "<p>Not writing a loud list of resolutions this year.</p><p>Just light on wet stone and <span class=\"ink-mark ink-wavy\">a quieter pace<svg class=\"ink-svg\" viewBox=\"0 0 140 8\" preserveAspectRatio=\"none\"><path d=\"M1 5 Q 14 1, 28 5 T 56 5 T 84 5 T 112 5 T 139 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg></span> before the calendar turns.<span class=\"quiet-caret\"></span></p>"
+  },
+  {
+    "id": "n2",
+    "title": "Mistakes to Leave Behind",
+    "dateLine": "WEDNESDAY, 23 DECEMBER 2026",
+    "shortDate": "23 Dec",
+    "words": 19,
+    "tone": "mint",
+    "snippet": "– notes on what didn't serve me this year...",
+    "polaroid": "./assets/demo/dusk-window.jpg",
+    "botanical": "./assets/demo/twig-transparent.png",
+    "stub": "no rush.",
+    "stubSide": "left",
+    "proseHtml": "<p style=\"display:flex;gap:8px;align-items:baseline;\"><span>–</span><span class=\"ink-mark ink-strike\">saying yes just to avoid awkward silence<svg class=\"ink-svg\" viewBox=\"0 0 220 8\" preserveAspectRatio=\"none\"><path d=\"M1 4.5 Q 60 2.5, 120 4.8 T 219 3.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"/></svg></span></p><p style=\"display:flex;gap:8px;align-items:baseline;\"><span>–</span><span>comparing my <span class=\"ink-mark ink-wavy\">month one to someone else's year five<svg class=\"ink-svg\" viewBox=\"0 0 220 8\" preserveAspectRatio=\"none\"><path d=\"M1 5 Q 18 1, 36 5 T 72 5 T 108 5 T 144 5 T 180 5 T 219 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg></span></span></p><p>Just <span class=\"ink-mark ink-box\">honest effort<svg class=\"ink-svg\" viewBox=\"0 0 120 32\" preserveAspectRatio=\"none\"><path d=\"M3 4 C 32 2, 88 2, 117 4 C 118 12, 118 22, 116 28 C 85 30, 32 29, 3 28 C 2 20, 2 11, 3 4 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span>.<span class=\"quiet-caret\"></span></p>"
+  },
+  {
+    "id": "n3",
+    "title": "What Actually Worked",
+    "dateLine": "TUESDAY, 22 DECEMBER 2026",
+    "shortDate": "22 Dec",
+    "words": 25,
+    "tone": "lavender",
+    "snippet": "– quiet habits, small wins, what stuck...",
+    "polaroid": "./assets/demo/morning-desk.jpg",
+    "botanical": "./assets/demo/eucalyptus-transparent.png",
+    "stub": "keep.",
+    "stubSide": "right",
+    "proseHtml": "<p>– <span class=\"ink-sage\">walking 30 minutes</span> before checking anything</p><p>– writing down one bad draft instead of overthinking</p><p>– protecting Sundays for <span class=\"ink-mark ink-lav\">people, not screens<svg class=\"ink-svg\" viewBox=\"0 0 160 6\" preserveAspectRatio=\"none\"><path d=\"M1 3.8 Q 48 2.4, 96 4.2 T 159 3.0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg></span></p><p style=\"margin-top:34px;\">Keep it boring. <span class=\"ink-mark ink-box\">Boring compounds.<svg class=\"ink-svg\" viewBox=\"0 0 140 32\" preserveAspectRatio=\"none\"><path d=\"M3 4 C 38 2, 102 2, 137 4 C 138 12, 138 22, 136 28 C 98 30, 38 29, 3 28 C 2 20, 2 11, 3 4 Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></span><span class=\"quiet-caret\"></span></p>"
+  },
+  {
+    "id": "n4",
+    "title": "First Page of January",
+    "dateLine": "SUNDAY, 20 DECEMBER 2026",
+    "shortDate": "20 Dec",
+    "words": 27,
+    "tone": "peach",
+    "snippet": "– starting slow, no resolutions yet...",
+    "polaroid": "./assets/demo/misty-sunrise-bw.jpg",
+    "botanical": "./assets/demo/daisy-transparent.png",
+    "stub": "page 01.",
+    "stubSide": "left",
+    "proseHtml": "<p>No loud goals. No five-year deck.</p><p>Just show up, tell the truth on the page, and build <span class=\"ink-mark ink-wavy\">one quiet thing worth keeping.<svg class=\"ink-svg\" viewBox=\"0 0 220 8\" preserveAspectRatio=\"none\"><path d=\"M1 5 Q 18 1, 36 5 T 72 5 T 108 5 T 144 5 T 180 5 T 219 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg></span></p><p>See you on Jan 1.<span class=\"quiet-caret\"></span></p>"
+  }
+]

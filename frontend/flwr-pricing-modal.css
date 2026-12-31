@@ -231,7 +231,7 @@ dialog#pricing.flwr-pricing-backdrop::backdrop {
 .flwr-plan-list li::before {
   content: "✓";
   margin-right: 10px;
-  opacity: 0.85;
+  opacity: 0.72;
 }
 
 /* Free Card (Light Mode) */
@@ -257,7 +257,8 @@ dialog#pricing.flwr-pricing-backdrop::backdrop {
   opacity: 0.94;
 }
 
-.flwr-plan-btn--free {
+.flwr-plan-btn--free,
+#pricing .flwr-plan-btn--free {
   background: transparent;
   border: 1px solid rgba(31, 30, 28, 0.35);
   color: #1F1E1C;
@@ -276,10 +277,16 @@ dialog#pricing.flwr-pricing-backdrop::backdrop {
   border-top-color: #3A463E;
 }
 
-.flwr-plan-btn--lifetime {
-  background: #F2EFE9;
-  border: none;
-  color: #1F1E1C;
+#pricing .flwr-plan-card--lifetime .flwr-plan-list li::before {
+  color: #A8B9AA !important;
+  opacity: 1 !important;
+}
+
+#pricing .flwr-plan-btn--lifetime {
+  background: #F2EFE9 !important;
+  color: #1F1E1C !important;
+  border: none !important;
+  opacity: 1 !important;
 }
 
 /* Corner Die-Cut Collage Sticker */
@@ -388,8 +395,11 @@ dialog#pricing.flwr-pricing-backdrop::backdrop {
 }
 
 .fm-night .flwr-plan-btn--free,
+.fm-night #pricing .flwr-plan-btn--free,
 [data-theme="dark"] .flwr-plan-btn--free,
-.dark .flwr-plan-btn--free {
+[data-theme="dark"] #pricing .flwr-plan-btn--free,
+.dark .flwr-plan-btn--free,
+.dark #pricing .flwr-plan-btn--free {
   border-color: rgba(242, 239, 233, 0.25);
   color: #F2EFE9;
 }
@@ -409,11 +419,20 @@ dialog#pricing.flwr-pricing-backdrop::backdrop {
   border-top-color: rgba(31, 30, 28, 0.12);
 }
 
-.fm-night .flwr-plan-btn--lifetime,
-[data-theme="dark"] .flwr-plan-btn--lifetime,
-.dark .flwr-plan-btn--lifetime {
-  background: #36473C;
-  color: #F7F4EE;
+.fm-night #pricing .flwr-plan-card--lifetime .flwr-plan-list li::before,
+[data-theme="dark"] #pricing .flwr-plan-card--lifetime .flwr-plan-list li::before,
+.dark #pricing .flwr-plan-card--lifetime .flwr-plan-list li::before {
+  color: #36473C !important;
+  opacity: 1 !important;
+}
+
+.fm-night #pricing .flwr-plan-btn--lifetime,
+[data-theme="dark"] #pricing .flwr-plan-btn--lifetime,
+.dark #pricing .flwr-plan-btn--lifetime {
+  background: #36473C !important;
+  color: #F7F4EE !important;
+  border: none !important;
+  opacity: 1 !important;
 }
 
 /* Mobile */

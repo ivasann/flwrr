@@ -359,3 +359,22 @@ button:disabled {cursor:default}
   color:#D0D0D0!important;
   border:1px solid #2A2A2A!important;
 }
+
+/* Unified iA Writer Duo (400) typography & dark-mode dot grid */
+:root, :root.fm-night {
+  --ui: "iA Writer Duo", "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --display: "iA Writer Duo", "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+html, body, button, input, textarea,
+#left-sidebar, #entries-pane, #editor-pane,
+#editor-pane > header, #editor-pane > footer,
+#fx-writing-menu, #leaf-writing-bar,
+#list-heading, #editor-date-header, #editor-title, #editor-body {
+  font-family: "iA Writer Duo", "IBM Plex Mono", ui-monospace, Menlo, monospace !important;
+  font-weight: 400;
+}
+.fm-night #editor-pane {
+  background-color: #101010 !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1.15px, transparent 1.15px) !important;
+  background-size: 24px 24px !important;
+}

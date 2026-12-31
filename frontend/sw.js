@@ -1,24 +1,30 @@
 /* Only cache the public UI and reader code. No journal, PDF, auth, API, or
    arbitrary query-string response is written to Cache Storage. */
 "use strict";
-const CACHE = "flwr-shell-brand-v49";
+const CACHE = "flwr-shell-brand-v188";
 const BASE = new URL(self.registration.scope);
 const SHELL = [
-  "./", "accounts.js", "fonts/PlayfairDisplay_400Regular.ttf", "icons/hatsu.svg", "icons/akari.svg", "icons/joya-tile.svg", "icons/flwr.svg", "icons/flower.svg", "icons/mushroom.svg", "icons/akari-tile.svg", "icons/monogram.svg", "icons/yuki-tile.svg", "icons/nanten.svg", "icons/joya.svg", "icons/kado.svg", "icons/hatsu-tile.svg", "icons/flwr-tab.svg", "icons/kado-tile.svg", "icons/yuki.svg", "icons/nanten-tile.svg", "scenes.js", "bundles.js", "stationery.js", "md.js", "folder.js", "studio.js", "YAML.js", "meadow.js", "vault.js", "local.js", "config.js", "PDFLib.js", "manifest.webmanifest", "base.css", "flwr-pricing-modal.css", "fonts.css", "journal.css", "welcome.css",
-  "stationery.css", "studio.css",
+  "./", "accounts.js", "fonts/PlayfairDisplay_400Regular.ttf", "icons/hatsu.svg", "icons/akari.svg", "icons/joya-tile.svg", "icons/flwr.svg", "icons/flower.svg", "icons/mushroom.svg", "icons/akari-tile.svg", "icons/monogram.svg", "icons/yuki-tile.svg", "icons/nanten.svg", "icons/joya.svg", "icons/kado.svg", "icons/hatsu-tile.svg", "icons/flwr-tab.svg", "icons/kado-tile.svg", "icons/yuki.svg", "icons/nanten-tile.svg", "scenes.js", "bundles.js", "stationery.js", "md.js", "folder.js", "studio.js", "YAML.js", "meadow.js", "vault.js", "local.js", "config.js", "PDFLib.js", "manifest.webmanifest", "base.css", "flwr-pricing-modal.css", "flwr-editions.css", "flwr-editions.js", "flwr-settings.css", "fonts.css", "journal.css", "welcome.css",
+  "stationery.css", "studio.css", "scrapbook.css", "scrapbook-ui.js", "flwr-sketch.js", "demo-notes.json",
   "assets/keep-flwr-collage.png",
 
   "fonts/gilda-display.woff2", "fonts/crimson-pro.woff2", "fonts/crimson-pro-italic.woff2",
   "fonts/dm-sans.woff2", "fonts/dm-mono.woff2", "brand/wordmark.svg", "brand/favicon.svg", "brand/icon-squircle.svg", "brand/icon-squircle-light.svg", "brand/brand-tokens.css", "brand/icon-192.png", "brand/wordmark-tagline/flwr-tagline-dark.svg", "brand/wordmark-tagline/flwr-tagline-light.svg"
 ].map(file => new URL(file, BASE).href);
 const scenes = [
-  "scenes/pricing.webp","scenes/desk.jpg","scenes/page.jpg",
+  "scenes/pricing.webp","scenes/desk.jpg","scenes/page.jpg","scenes/starry-night.jpg",
+  "scenes/fuji-moon.jpg",
+  "scenes/sakura-pond.jpg",
+  "scenes/kyoto-lane.jpg",
+  "scenes/coastal-train.jpg",
+  "scenes/misty-amber.jpg",
   "scenes/home-day.webp", "scenes/home-night.webp", "scenes/dock-day.webp", "scenes/dock-night.webp", "scenes/window-day.webp", "scenes/window-night.webp"
 ].map(file => new URL(file,BASE).href);
 const optional = new URL("pdfjs-6.5.438/",BASE).href;
 const historyPage = new URL("changelog", BASE).href;
 
 self.addEventListener("install", event => event.waitUntil((async () => {
+  self.skipWaiting();
   const cache = await caches.open(CACHE);
   // Pages redirects /index.html and /changelog.html to their clean URLs.
   await cache.addAll(SHELL.map(url => new Request(url,{cache:"reload"})));
@@ -65,7 +71,7 @@ self.addEventListener("fetch", event => {
     }
     if((path==="studio.css" || path==="icons/flwr-tab.svg") && url.search==="?v=cloud34")url.search="";
     if(path==="brand/favicon.svg" && url.search==="?v=brand1")url.search="";
-    if(url.search==='?v=cloud22'&&/\.(js|css)$/.test(path))url.search='';
+    if((url.search==='?v=cloud22'||/^\?v=sb\d+$/.test(url.search))&&/\.(js|css)$/.test(path))url.search='';
     if(url.search || !(SHELL.includes(url.href) || scenes.includes(url.href) || url.href.startsWith(optional)))return;
   } else return;
   event.respondWith((async()=>{

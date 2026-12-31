@@ -110,7 +110,7 @@ const Studio=(()=>{
       };
       $('.theme-grid').append(button);
     }
-    meadow=mountMeadow(document.getElementById('meadow'));
+    if(typeof mountMeadow==='function')meadow=mountMeadow(document.getElementById('meadow'));
 
     function applyBundle(preset){
       if(!entitled)return;

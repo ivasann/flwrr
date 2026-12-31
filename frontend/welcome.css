@@ -1,14 +1,14 @@
 /* First visit and closed journal */
 #fx-auth {
-  --paper:#FFFFFF; --type:#111315; --soft:#7F868C; --rule:#ECEEEF; --poppy:#111315;
-  --display:"Gilda Display", Georgia, serif;
+  --paper:#FAFAF8; --type:#111315; --soft:#6B7279; --rule:#E6E8EA; --poppy:#111315;
+  --display:"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "DM Sans", system-ui, sans-serif;
   position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
   padding:0; margin:0; border:0; background:var(--paper); color:var(--type);
-  font:400 16px/1.5 "DM Sans",system-ui,sans-serif;
+  font:400 16px/1.5 "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "DM Sans", system-ui, sans-serif;
   overflow:auto; overscroll-behavior:contain; user-select:text;
 }
 #fx-auth::backdrop {background:var(--paper)}
-.fm-night #fx-auth {--paper:#171717; --type:#F2F2F2; --soft:#8A8A8A; --rule:#262626; --poppy:#F2F2F2}
+.fm-night #fx-auth {--paper:#0D0E10; --type:#F5F5F3; --soft:#8B8E92; --rule:#202226; --poppy:#F5F5F3}
 #fx-auth [hidden],#fx-auth:not([open]),.fm-night #fx-theme .moon,#fx-theme .sun {display:none}
 .fm-night #fx-theme .sun {display:block}
 #fx-auth :where(button,summary) {cursor:pointer; touch-action:manipulation}
@@ -92,3 +92,10 @@
   .start {padding:0 16px; gap:7px}
 }
 @media(prefers-reduced-motion:reduce) {#fx-auth * {animation:none!important; transition:none!important}}
+
+/* Logo lockup light/dark swap */
+.flwr-tagline-lockup { display:inline-flex; align-items:center; }
+.flwr-tagline-lockup img { height:38px; width:auto; display:block; }
+.flwr-tagline-lockup .flwr-tagline-light { display:none; }
+.fm-night .flwr-tagline-lockup .flwr-tagline-dark { display:none; }
+.fm-night .flwr-tagline-lockup .flwr-tagline-light { display:block; }
