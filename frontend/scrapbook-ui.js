@@ -77,13 +77,11 @@ function ensureTopbarPills() {
   lines.className = "sb-top-pill";
   lines.title = "Paper lines";
   lines.textContent = "Lines";
+  lines.setAttribute("aria-pressed", String(!editorPane.classList.contains("sb-hide-dots")));
   lines.addEventListener("click", () => {
-    editorPane.classList.toggle("sb-hide-dots");
-    if (editorPane.classList.contains("sb-hide-dots")) {
-      editorPane.style.setProperty("background-image", "none", "important");
-    } else {
-      editorPane.style.removeProperty("background-image");
-    }
+    const hidden = editorPane.classList.toggle("sb-hide-dots");
+    lines.setAttribute("aria-pressed", String(!hidden));
+    editorPane.style.removeProperty("background-image");
   });
 
   actions.prepend(lines, aa);

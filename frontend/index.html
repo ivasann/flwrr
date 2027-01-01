@@ -2281,8 +2281,21 @@ html:not(.fm-night) #fx-auth #fx-heading em {
 /* === v208: Deep matte obsidian dark editor matching sidebar & entries list === */
 html.fm-night:not([data-flwr-edition]) #editor-pane {
   background-color: #0A0A0A !important;
+}
+html.fm-night:not([data-flwr-edition]) #editor-pane:not(.sb-hide-dots) {
   background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) !important;
   background-size: 22px 22px !important;
+}
+html.fm-night:not([data-flwr-edition]) #editor-pane.sb-hide-dots {
+  background-image: none !important;
+}
+/* Collector editions: keep wallpaper intact when toggling dots off */
+html[data-flwr-edition] #editor-pane.sb-hide-dots::before,
+html[data-flwr-edition] #editor-pane.sb-hide-dots::after {
+  opacity: 0;
+}
+button.sb-top-pill[aria-pressed="false"] {
+  opacity: 0.55;
 }
 html.fm-night:not([data-flwr-edition]) #editor-pane > header,
 html.fm-night:not([data-flwr-edition]) #editor-pane > footer {
