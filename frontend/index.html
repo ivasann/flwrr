@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){try{var d=document.documentElement;var em=localStorage.getItem('flwr_explicit_mode');var ed=localStorage.getItem('flwr_stationery_edition_v1');var valid={starry:1,kyotomoss:1,giverny:1,udaipur:1,bluesnow:1,mistyamber:1};if(em==='light'){d.classList.remove('fm-night');d.style.backgroundColor='#ffffff';d.style.colorScheme='light';}else if(em==='dark'){d.classList.add('fm-night');d.style.backgroundColor='#0b0d10';d.style.colorScheme='dark';if(ed&&valid[ed]){d.setAttribute('data-flwr-edition',ed);d.setAttribute('data-flwr-frost','1');}}else if(ed&&valid[ed]){d.setAttribute('data-flwr-edition',ed);d.setAttribute('data-flwr-frost','1');d.classList.add('fm-night');d.style.backgroundColor='#0b0d10';d.style.colorScheme='dark';}}catch(e){}})();</script>
+<script>(function(){try{var d=document.documentElement;var em=localStorage.getItem('flwr_explicit_mode');var ed=localStorage.getItem('flwr_stationery_edition_v1');var valid={starry:1,kyotomoss:1,giverny:1,udaipur:1,bluesnow:1,mistyamber:1};if(ed&&!valid[ed]){localStorage.removeItem('flwr_stationery_edition_v1');localStorage.removeItem('flwr_last_collector_edition_v1');ed=null;}d.removeAttribute('data-flwr-edition');d.removeAttribute('data-flwr-frost');if(em==='light'){d.classList.remove('fm-night');d.style.backgroundColor='#ffffff';d.style.colorScheme='light';}else if(em==='dark'){d.classList.add('fm-night');d.style.backgroundColor='#0b0d10';d.style.colorScheme='dark';if(ed&&valid[ed]){d.setAttribute('data-flwr-edition',ed);d.setAttribute('data-flwr-frost','1');}}else if(ed&&valid[ed]){d.setAttribute('data-flwr-edition',ed);d.setAttribute('data-flwr-frost','1');d.classList.add('fm-night');d.style.backgroundColor='#0b0d10';d.style.colorScheme='dark';}}catch(e){}})();</script>
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1777,6 +1777,506 @@ html.fm-night[data-flwr-edition] #mobile-new-entry-btn .fm-plus {
   transform: translateY(-0.5px) !important;
 }
 </style>
+
+<style id="flwr-v197-login-polish">
+/* === v197: Time-aware quiet prompt + glassmorphic guest-first pills (no 'or', no entry count) === */
+
+#fx-auth .signin {
+  display: flex !important;
+  flex-direction: column !important;
+  position: relative !important;
+}
+html.fm-night #fx-auth .signin::before {
+  content: "";
+  position: absolute;
+  inset: -72px -84px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(280px 180px at 36% 44%, rgba(164, 152, 238, 0.14), transparent 72%),
+    radial-gradient(260px 170px at 66% 56%, rgba(132, 206, 186, 0.12), transparent 72%);
+  filter: blur(18px);
+}
+#fx-auth .signin > * {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+#fx-auth .signin #quiet-label {
+  order: 1 !important;
+  font-family: "iA Writer Duo", "IBM Plex Mono", ui-monospace, monospace !important;
+  font-size: 11px !important;
+  letter-spacing: 0.10em !important;
+  text-transform: uppercase !important;
+  margin-bottom: 12px !important;
+}
+#fx-auth .signin #fx-heading { order: 2 !important; }
+#fx-auth .signin #welcome-question { order: 3 !important; margin-bottom: 24px !important; }
+#fx-auth .signin .flwr-login-preview { order: 4 !important; }
+#fx-auth .signin #fx-enter { order: 5 !important; }
+#fx-auth .signin #google { order: 6 !important; }
+#fx-auth .signin #email-start { order: 7 !important; }
+#fx-auth .signin #account-form { order: 8 !important; }
+#fx-auth .signin #account-status { order: 9 !important; }
+#fx-auth .signin #sign-out { order: 10 !important; }
+#fx-auth .signin #guest-note { order: 11 !important; }
+#fx-auth .signin #guest-features { order: 12 !important; }
+#fx-auth .signin #another { order: 13 !important; }
+
+/* Primary pill on top: Frosted glass "Continue as guest" */
+#fx-auth .signin #fx-enter {
+  position: relative !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+  gap: 9px !important;
+  border-radius: 999px !important;
+  font-weight: 600 !important;
+  font-size: 14.5px !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease !important;
+}
+html.fm-night #fx-auth .signin #fx-enter {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  color: #F5F5F3 !important;
+  border: 1px solid transparent !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+}
+html.fm-night #fx-auth .signin #fx-enter::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.14) 42%, rgba(255, 255, 255, 0.06) 72%, rgba(255, 255, 255, 0.20) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+html.fm-night #fx-auth .signin #fx-enter:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.11) 100%) !important;
+}
+html:not(.fm-night) #fx-auth .signin #fx-enter {
+  background: linear-gradient(135deg, rgba(17, 19, 21, 0.92) 0%, rgba(17, 19, 21, 0.84) 100%) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(17, 19, 21, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 18px rgba(17, 19, 21, 0.12) !important;
+}
+html:not(.fm-night) #fx-auth .signin #fx-enter:hover {
+  background: #111315 !important;
+}
+
+/* Secondary pill underneath: Smoked glass "Continue with Google" */
+#fx-auth .signin #google {
+  width: 100% !important;
+  min-height: 48px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+  font-size: 14.5px !important;
+  backdrop-filter: blur(14px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(120%) !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+html.fm-night #fx-auth .signin #google {
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #EFEFF1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+html.fm-night #fx-auth .signin #google:hover {
+  background: rgba(255, 255, 255, 0.085) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+html:not(.fm-night) #fx-auth .signin #google {
+  background: rgba(255, 255, 255, 0.72) !important;
+  color: #111315 !important;
+  border: 1px solid rgba(17, 19, 21, 0.13) !important;
+}
+html:not(.fm-night) #fx-auth .signin #google:hover {
+  background: #FFFFFF !important;
+  border-color: rgba(17, 19, 21, 0.24) !important;
+}
+
+/* Quiet local-first note & muted text contrast */
+#fx-auth .signin #guest-note {
+  margin-top: 14px !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+html.fm-night #fx-auth .signin #quiet-label,
+html.fm-night #fx-auth .signin #guest-note,
+html.fm-night #fx-auth #welcome-question,
+html.fm-night #fx-auth #flwr-lp-meta,
+html.fm-night #fx-auth .login-side nav button {
+  color: #9FA4AB !important;
+}
+html:not(.fm-night) #fx-auth .signin #quiet-label,
+html:not(.fm-night) #fx-auth .signin #guest-note,
+html:not(.fm-night) #fx-auth #welcome-question,
+html:not(.fm-night) #fx-auth #flwr-lp-meta,
+html:not(.fm-night) #fx-auth .login-side nav button {
+  color: #555D66 !important;
+}
+
+/* Subtle clickable Last entry preview card */
+#fx-auth .flwr-login-preview {
+  margin-bottom: 22px !important;
+  cursor: pointer !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease !important;
+}
+html.fm-night #fx-auth .flwr-login-preview {
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+html.fm-night #fx-auth .flwr-login-preview:hover {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+}
+html:not(.fm-night) #fx-auth .flwr-login-preview {
+  border: 1px solid rgba(17, 19, 21, 0.12) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+html:not(.fm-night) #fx-auth .flwr-login-preview:hover {
+  border-color: rgba(17, 19, 21, 0.24) !important;
+  background: #FFFFFF !important;
+}
+
+/* Steady 36x36 theme toggle in both dark and light mode */
+#fx-auth #fx-theme {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+html.fm-night #fx-auth #fx-theme {
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  color: #B4B8BE !important;
+}
+html:not(.fm-night) #fx-auth #fx-theme {
+  border: 1px solid rgba(17, 19, 21, 0.12) !important;
+  background: rgba(17, 19, 21, 0.03) !important;
+  color: #3E454C !important;
+}
+
+/* Unify Desk | Page switcher typography with auth panel */
+#fx-auth .scenery button,
+#fx-auth .scene-switch button,
+#fx-auth [role="tablist"] button {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "DM Sans", system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+}
+</style>
+
+<style id="flwr-v198-silk-waves-css">
+/* === v198: Left-only interactive Flow-Field Silk Waves canvas === */
+#fx-auth .login-side {
+  position: relative !important;
+  overflow: hidden !important;
+}
+#fx-auth .login-side > *:not(.flwr-silk-waves) {
+  position: relative !important;
+  z-index: 1 !important;
+}
+#fx-auth .login-side canvas.flwr-silk-waves {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+  display: block !important;
+}
+</style>
+
+<style id="flwr-v200-account-status-fix">
+/* === v200: Stop #account-status from overlapping #fx-enter + keep button icon aligned === */
+#fx-auth .signin #account-status {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 12px 0 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  white-space: normal !important;
+  z-index: 1 !important;
+  order: 9 !important;
+}
+#fx-auth .signin #account-status:empty {
+  display: none !important;
+  margin: 0 !important;
+}
+html.fm-night #fx-auth .signin #account-status { color: #9FA4AB !important; }
+html:not(.fm-night) #fx-auth .signin #account-status { color: #555D66 !important; }
+
+#fx-auth .signin #fx-enter {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 9px !important;
+  margin-bottom: 12px !important;
+}
+#fx-auth .signin #fx-enter svg {
+  flex-shrink: 0 !important;
+  display: inline-block !important;
+}
+#fx-auth .signin #google {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+</style>
+
+<style id="flwr-v201-desk-pals-css">
+/* === v201: Soft Hand-Drawn Doodle Desk Pals === */
+.flwr-pal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.flwr-pal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 12px 13px;
+  border-radius: 12px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+.flwr-pal-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.flwr-pal-card.is-picked {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+html:not(.fm-night) .flwr-pal-card {
+  background: rgba(17, 19, 21, 0.025);
+  border-color: rgba(17, 19, 21, 0.10);
+}
+html:not(.fm-night) .flwr-pal-card:hover {
+  background: rgba(17, 19, 21, 0.055);
+  border-color: rgba(17, 19, 21, 0.22);
+}
+html:not(.fm-night) .flwr-pal-card.is-picked {
+  background: #FFFFFF;
+  border-color: rgba(17, 19, 21, 0.34);
+  box-shadow: 0 2px 10px rgba(17, 19, 21, 0.07);
+}
+.flwr-pal-art {
+  width: 58px;
+  height: 50px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.flwr-pal-art svg {
+  width: 54px;
+  height: 46px;
+  display: block;
+}
+.flwr-pal-name {
+  font-family: "iA Writer Duo", ui-monospace, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  opacity: 0.86;
+}
+
+/* Live corner Desk Pal inside #editor-pane */
+#flwr-corner-pal {
+  position: absolute;
+  right: 26px;
+  bottom: 42px;
+  width: 58px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0.94;
+  transform-origin: 50% 92%;
+  animation: flwrPalBreathe 4.2s ease-in-out infinite;
+  transition: transform 0.18s cubic-bezier(.22,1,.36,1), opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+#flwr-corner-pal:hover {
+  transform: translateY(-2px) scale(1.04);
+  opacity: 1;
+}
+#flwr-corner-pal:active {
+  transform: scale(0.95);
+}
+#flwr-corner-pal[hidden] {
+  display: none !important;
+}
+#flwr-corner-pal svg {
+  width: 54px;
+  height: 46px;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+}
+html:not(.fm-night) #flwr-corner-pal svg {
+  filter: drop-shadow(0 3px 8px rgba(17, 19, 21, 0.10));
+}
+
+/* Hide corner pal when Library or empty state is active */
+body.leaf-library #flwr-corner-pal,
+body.no-entry-selected #flwr-corner-pal {
+  display: none !important;
+}
+
+@keyframes flwrPalBreathe {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50% { transform: scaleY(1.032) translateY(-1px); }
+}
+@keyframes flwrPalBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%, 97% { transform: scaleY(0.12); }
+}
+.flwr-pal-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flwrPalBlink 5.4s ease-in-out infinite;
+}
+@keyframes flwrPalSteam {
+  0% { transform: translateY(2px); opacity: 0; }
+  40% { opacity: 0.72; }
+  100% { transform: translateY(-8px); opacity: 0; }
+}
+.flwr-pal-steam {
+  animation: flwrPalSteam 2.8s ease-in-out infinite;
+}
+.flwr-pal-steam-2 {
+  animation: flwrPalSteam 2.8s ease-in-out 1.4s infinite;
+}
+@keyframes flwrPalSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+.flwr-pal-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 95%;
+  animation: flwrPalSway 3.6s ease-in-out infinite;
+}
+
+/* Floating tiny pastel heart puff */
+.flwr-pal-heart {
+  position: absolute;
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  left: 6px;
+  top: 2px;
+  animation: flwrPalHeartUp 1.35s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes flwrPalHeartUp {
+  0% { transform: translate(0, 6px) scale(0.6); opacity: 0; }
+  22% { opacity: 0.95; transform: translate(-4px, -2px) scale(1.05); }
+  100% { transform: translate(-12px, -24px) scale(0.92); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #flwr-corner-pal, .flwr-pal-eye, .flwr-pal-steam, .flwr-pal-steam-2, .flwr-pal-sway {
+    animation: none !important;
+  }
+}
+@media (max-width: 767px) {
+  #flwr-corner-pal {
+    right: 16px;
+    bottom: 40px;
+    width: 46px;
+    height: 42px;
+  }
+  #flwr-corner-pal svg { width: 42px; height: 36px; }
+}
+</style>
+
+<style id="flwr-v203-login-exact-match">
+/* === v203: Match approved first-time login mockup — gradient accent, no sample card, tight spacing === */
+
+/* 1. Force crisp lavender -> mint gradient on accented headline words ("an audience.", "awake?", etc.) */
+html.fm-night #fx-auth #fx-heading em {
+  background: linear-gradient(95deg, #B9ADFA 0%, #A4C9EC 52%, #8CE2C0 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  font-style: normal !important;
+  display: inline !important;
+}
+html:not(.fm-night) #fx-auth #fx-heading em {
+  background: linear-gradient(95deg, #6E5CE6 0%, #3E7CB8 52%, #2D9C75 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  font-style: normal !important;
+  display: inline !important;
+}
+
+/* 2. Hide sample preview card on FIRST-TIME visit so layout matches approved mockup */
+#fx-auth .signin[data-visit="first"] .flwr-login-preview {
+  display: none !important;
+}
+
+/* 3. Tight, balanced vertical rhythm matching mockup */
+#fx-auth .signin #fx-heading {
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+  line-height: 1.06 !important;
+}
+#fx-auth .signin #welcome-question {
+  margin-top: 0 !important;
+  margin-bottom: 22px !important;
+  line-height: 1.45 !important;
+}
+#fx-auth .signin[data-visit="first"] #welcome-question {
+  margin-bottom: 24px !important;
+}
+#fx-auth .signin .flwr-login-preview {
+  margin-top: 0 !important;
+  margin-bottom: 20px !important;
+}
+#fx-auth .signin #fx-enter {
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+}
+#fx-auth .signin #google {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+</style>
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2041,7 +2541,7 @@ html.fm-night[data-flwr-edition] #mobile-new-entry-btn .fm-plus {
 
           <!-- Editable Multi-Paragraph Serif Writing Body -->
           <textarea
-            id="editor-body" aria-label="Journal text"
+            id="editor-body" aria-label="Journal text" spellcheck="false"
             placeholder="Begin writing at your own pace..."
             class="w-full flex-1 bg-transparent font-serif text-[18px] sm:text-[19px] leading-[1.78] text-flwr-body placeholder:text-flwr-muted/40 outline-none border-none resize-none p-0 editor-caret min-h-[240px]"
           ></textarea>
@@ -2272,19 +2772,29 @@ html.fm-night[data-flwr-edition] #mobile-new-entry-btn .fm-plus {
         <!-- Appearance -->
         <div class="flwr-s-panel space-y-3" data-s-panel="appearance">
           <div class="flwr-s-card flwr-s-row">
-            <div><p class="flwr-s-label">Theme mode</p><p class="flwr-s-hint">Uses the app's existing Light / Dark mode.</p></div>
-            <div class="flwr-s-seg" role="group" aria-label="Theme mode">
-              <button type="button" data-s-mode="light">Light</button>
-              <button type="button" data-s-mode="dark">Dark</button>
+            <div>
+              <p class="flwr-s-label">Desk Pals</p>
+              <p class="flwr-s-hint">Cute hand-drawn companion for your corner. Tap for a heart.</p>
             </div>
-          </div>
-          <div class="flwr-s-card">
-            <p class="flwr-s-label">Typography</p>
-            <p class="flwr-s-hint">iA Writer Duo (400) — unchanged across all editions.</p>
-          </div>
-          <div class="flwr-s-card flwr-s-row">
-            <div><p class="flwr-s-label">Desk pal</p><p class="flwr-s-hint">Toggle subtle corner companion on or off.</p></div>
             <button type="button" role="switch" aria-checked="true" aria-label="Toggle desk pal" class="flwr-s-switch" data-s-deskpal>On</button>
+          </div>
+          <div id="flwr-pal-grid" class="flwr-pal-grid" role="radiogroup" aria-label="Choose a desk pal">
+            <button type="button" class="flwr-pal-card" data-pal="cat" aria-checked="true">
+              <span class="flwr-pal-art" data-pal-slot="cat"></span>
+              <span class="flwr-pal-name">Cat</span>
+            </button>
+            <button type="button" class="flwr-pal-card" data-pal="frog" aria-checked="false">
+              <span class="flwr-pal-art" data-pal-slot="frog"></span>
+              <span class="flwr-pal-name">Frog</span>
+            </button>
+            <button type="button" class="flwr-pal-card" data-pal="mug" aria-checked="false">
+              <span class="flwr-pal-art" data-pal-slot="mug"></span>
+              <span class="flwr-pal-name">Tea mug</span>
+            </button>
+            <button type="button" class="flwr-pal-card" data-pal="sprout" aria-checked="false">
+              <span class="flwr-pal-art" data-pal-slot="sprout"></span>
+              <span class="flwr-pal-name">Sprout</span>
+            </button>
           </div>
         </div>
 
@@ -4711,16 +5221,24 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           const name=account?.name||account?.email||profile;
           const accent=document.createElement('em');
           heading.replaceChildren();
+          const nowDate=new Date();
+          const hr=nowDate.getHours();
+          const timeStr=nowDate.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toUpperCase();
+          const quietSlot=hr>=22||hr<5
+            ?{tag:'LATE NIGHT',lead:'Still ',em:'awake?',sub:'Leave the day on the page before you sleep.'}
+            :hr<12
+            ?{tag:'MORNING',lead:'Before the day ',em:'starts.',sub:'A quiet page before the noise begins.'}
+            :hr<17
+            ?{tag:'AFTERNOON',lead:'Midday ',em:'pause.',sub:'Write down whatever stayed on your mind.'}
+            :{tag:'EVENING',lead:'Winding ',em:'down.',sub:'What stayed with you today?'};
           if(account){heading.append("You're signed in as ");accent.textContent=name+'.'}
-          else if(!returning){heading.append('Write for ');accent.textContent='no one.'}
+          else if(!returning){heading.append('Think without ');accent.textContent='an audience.'}
           else {
-            const hr=new Date().getHours();
-            const tod=hr<12?'Morning':hr<17?'Afternoon':'Evening';
-            if(profile){const salutation=document.createElement('span');salutation.textContent=tod+',';heading.append(salutation,' ');accent.textContent=profile+'.'}
-            else {heading.append('Welcome ');accent.textContent='back.'}
+            heading.append(quietSlot.lead);
+            accent.textContent=quietSlot.em;
           }
           heading.append(accent);
-          $('welcome-question').textContent=returning?'Pick up right where you left off.':'A private journal that stays yours.';
+          $('welcome-question').textContent=account?'Your quiet space is ready.':!returning?'Your thoughts stay in this browser, not on a feed.':quietSlot.sub;
           const ls=dialog.querySelector('.login-side');if(ls)ls.classList.toggle('is-returning',!!returning&&!account);
           const lpMeta=$('flwr-lp-meta'),lpText=$('flwr-lp-text');
           const lpCard=dialog.querySelector('.flwr-login-preview');
@@ -4755,7 +5273,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             lpCard.style.cursor='pointer';
             lpCard.addEventListener('click',()=>{const ent=$('fx-enter');if(ent&&!ent.hidden)ent.click();});
           }
-          $('quiet-label').hidden=returning||!!account;
+          const qEl=$('quiet-label');if(qEl){qEl.hidden=!!account||!returning;qEl.textContent=timeStr+' · '+quietSlot.tag;}
           $('guest-features').hidden=!returning||!!account||state.storageReadFailed;
           guest.hidden=!(!returning||account||state.storageReadFailed||(returning&&count&&(method==='guest'||!method)));
           if(!account&&!Cloud.google){guest.hidden=false;guest.classList.add("primary");guest.style.cssText="width:100%;background:var(--type);color:var(--paper);min-height:52px;margin-bottom:14px"}
@@ -4766,7 +5284,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
           for(const n of [...google.childNodes])if(n.nodeType===3)n.remove();
           google.append(method==='google'&&profile?'Continue as '+profile+' · Google':'Continue with Google');
           const entries=count===1?'entry':'entries';
-          guest.querySelector('span').textContent=state.storageReadFailed?'Recover journal':account?'Open your journal →':!returning?(Cloud.google?'Write without an account →':'Start writing →'):method==='guest'||(!method&&count)?'Continue as guest · '+count+' '+entries+' saved':'Continue as guest';
+          guest.querySelector('span').textContent=state.storageReadFailed?'Recover journal':account?'Open your journal →':'Continue as guest';
           $('guest-note').textContent=returning&&count?(count===1?'Your 1 saved entry stays on this device.':'Your '+count+' saved entries stay on this device.'):'Your journal stays in this browser.';
           if(account)$('sign-out').textContent='Switch account';
         }
@@ -6329,7 +6847,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
       root.removeAttribute('data-flwr-frost');
       markActive('default');
       if (save) {
-        try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+        try {
+          localStorage.removeItem(STORE_KEY);
+          localStorage.removeItem(LAST_KEY);
+        } catch (e) {}
       }
       return;
     }
@@ -6349,15 +6870,14 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
     if (applyingEdition) return;
     const active = root.getAttribute('data-flwr-edition');
     const isDark = root.classList.contains('fm-night');
-    if (!isDark && active && active in EDITIONS && EDITIONS[active] === true) {
-      try { localStorage.setItem(LAST_KEY, active); } catch (e) {}
-      applyEdition('default', false);
-    } else if (isDark && !active) {
-      let last = null;
-      try { last = localStorage.getItem(LAST_KEY); } catch (e) {}
-      if (last && last in EDITIONS) {
-        applyEdition(last, true);
-      }
+    // Toggling Light mode always exits a dark Collector Edition cleanly.
+    // Toggling Dark mode stays in Default Dark (5 cycling tinted cards) instead of hijacking back to LAST_KEY.
+    if (active && !(active in EDITIONS)) {
+      applyEdition('default', true);
+    } else if (!isDark && active && active in EDITIONS && EDITIONS[active] === true) {
+      applyEdition('default', true);
+    } else if (isDark && active && active in EDITIONS && EDITIONS[active] === false) {
+      applyEdition('default', true);
     }
   }
   const origApply = applyEdition;
@@ -6420,8 +6940,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
     if (saved && saved in EDITIONS && flwrCanUseLifetime()) {
       applyEdition(saved, false);
     } else {
-      if (saved && saved in EDITIONS && !flwrCanUseLifetime()) applyEdition('default', false);
-      else markActive('default');
+      if (saved && !(saved in EDITIONS)) {
+        try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(LAST_KEY); } catch (e) {}
+      }
+      applyEdition('default', false);
     }
     syncEditionLocks();
   }
@@ -6787,10 +7309,10 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
 :root.fm-night[data-flwr-edition="udaipur"]    { --glass-rgb: 214, 156, 86;  --glass-plus: #ECD2A2; }
 :root.fm-night[data-flwr-edition="bluesnow"]   { --glass-rgb: 184, 128, 158; --glass-plus: #E6C8B0; }
 
-:root.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn,
-:root.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn[data-style],
-html.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn,
-html.fm-night[data-flwr-edition] #mobile-new-entry-btn {
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn,
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn[data-style],
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn,
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #mobile-new-entry-btn {
   background-color: transparent !important;
   background-image: linear-gradient(160deg,
     rgba(255, 255, 255, 0.11) 0%,
@@ -6814,10 +7336,10 @@ html.fm-night[data-flwr-edition] #mobile-new-entry-btn {
   padding: 8px 18px !important;
   transition: background-image 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s cubic-bezier(.22,1,.36,1) !important;
 }
-:root.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn:hover,
-:root.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn[data-style]:hover,
-html.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn:hover,
-html.fm-night[data-flwr-edition] #mobile-new-entry-btn:hover {
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn:hover,
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn[data-style]:hover,
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn:hover,
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #mobile-new-entry-btn:hover {
   background-color: transparent !important;
   background-image: linear-gradient(160deg,
     rgba(255, 255, 255, 0.15) 0%,
@@ -6831,16 +7353,16 @@ html.fm-night[data-flwr-edition] #mobile-new-entry-btn:hover {
     0 2px 10px rgba(0, 0, 0, 0.22) !important;
   transform: translateY(-1px) !important;
 }
-:root.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn::after,
-html.fm-night[data-flwr-edition] #new-entry-btn::after,
-html.fm-night[data-flwr-edition] #new-entry-btn .fm-leaf,
-html.fm-night[data-flwr-edition] #new-entry-btn .fm-silk {
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn::after,
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #new-entry-btn::after,
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #new-entry-btn .fm-leaf,
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #new-entry-btn .fm-silk {
   display: none !important;
 }
-:root.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn .fm-plus,
-:root.fm-night[data-flwr-edition] #app-shell #left-sidebar #new-entry-btn > span:first-child,
-html.fm-night[data-flwr-edition] #new-entry-btn .fm-plus,
-html.fm-night[data-flwr-edition] #mobile-new-entry-btn .fm-plus {
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn .fm-plus,
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #app-shell #left-sidebar #new-entry-btn > span:first-child,
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #new-entry-btn .fm-plus,
+html.fm-night[data-flwr-edition][data-flwr-frost="1"] #mobile-new-entry-btn .fm-plus {
   background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -7234,23 +7756,20 @@ html.fm-night[data-flwr-edition] #mobile-new-entry-btn .fm-plus {
               0 4px 14px rgba(17, 19, 21, 0.08) !important;
 }
 
-/* 2. Default Dark (no Collector Edition) — airy monochrome glass */
+/* 2. Default Dark (no Collector Edition) — preserve 5 cycling tinted card fills + Specular Glass Edge on active */
 :root.fm-night:not([data-flwr-edition]) #entries-list[data-appearance] .fm-card:not([data-selected="true"]) {
-  background: rgba(255, 255, 255, 0.03) !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
   box-shadow: none !important;
 }
 :root.fm-night:not([data-flwr-edition]) #entries-list[data-appearance] .fm-card:not([data-selected="true"]):hover {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(255, 255, 255, 0.13) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }
 :root.fm-night:not([data-flwr-edition]) #entries-list > .fx-wrap > .fm-card[data-selected="true"],
 :root.fm-night:not([data-flwr-edition]) #entries-list .entry-card.active {
   position: relative !important;
-  background: rgba(255, 255, 255, 0.07) !important;
   border: 1px solid transparent !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
-              0 8px 22px rgba(0, 0, 0, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22),
+              0 8px 22px rgba(0, 0, 0, 0.28) !important;
 }
 :root.fm-night:not([data-flwr-edition]) #entries-list > .fx-wrap > .fm-card[data-selected="true"]::after,
 :root.fm-night:not([data-flwr-edition]) #entries-list .entry-card.active::after {
@@ -7268,21 +7787,21 @@ html.fm-night[data-flwr-edition] #mobile-new-entry-btn .fm-plus {
 }
 
 /* 3. Collector Editions — remove stacked black bricks; crisp airy Specular Glass Edge */
-:root.fm-night[data-flwr-edition] #entries-list > .fx-wrap:nth-child(n of .fx-wrap) > .fm-card:not([data-selected="true"]),
-:root.fm-night[data-flwr-edition] #entries-list[data-appearance] .fm-card:not([data-selected="true"]) {
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #entries-list > .fx-wrap:nth-child(n of .fx-wrap) > .fm-card:not([data-selected="true"]),
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #entries-list[data-appearance] .fm-card:not([data-selected="true"]) {
   background: rgba(255, 255, 255, 0.025) !important;
   background-color: rgba(255, 255, 255, 0.025) !important;
   border: 1px solid rgba(255, 255, 255, 0.065) !important;
   box-shadow: none !important;
   transition: background-color 0.18s ease, border-color 0.18s ease;
 }
-:root.fm-night[data-flwr-edition] #entries-list > .fx-wrap:nth-child(n of .fx-wrap) > .fm-card:not([data-selected="true"]):hover {
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #entries-list > .fx-wrap:nth-child(n of .fx-wrap) > .fm-card:not([data-selected="true"]):hover {
   background: rgba(255, 255, 255, 0.065) !important;
   background-color: rgba(255, 255, 255, 0.065) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
-:root.fm-night[data-flwr-edition] #entries-list > .fx-wrap:nth-child(n of .fx-wrap) > .fm-card[data-selected="true"],
-:root.fm-night[data-flwr-edition] #entries-list .entry-card.active {
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #entries-list > .fx-wrap:nth-child(n of .fx-wrap) > .fm-card[data-selected="true"],
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #entries-list .entry-card.active {
   position: relative !important;
   background: linear-gradient(135deg, rgba(var(--ed-accent-rgb, 223, 186, 91), 0.22) 0%, rgba(var(--ed-accent-rgb, 223, 186, 91), 0.11) 55%, rgba(255, 255, 255, 0.04) 100%) !important;
   background-color: transparent !important;
@@ -7291,8 +7810,8 @@ html.fm-night[data-flwr-edition] #mobile-new-entry-btn .fm-plus {
               0 8px 24px rgba(var(--ed-accent-rgb, 223, 186, 91), 0.14),
               0 10px 26px rgba(0, 0, 0, 0.18) !important;
 }
-:root.fm-night[data-flwr-edition] #entries-list > .fx-wrap:nth-child(n of .fx-wrap) > .fm-card[data-selected="true"]::after,
-:root.fm-night[data-flwr-edition] #entries-list .entry-card.active::after {
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #entries-list > .fx-wrap:nth-child(n of .fx-wrap) > .fm-card[data-selected="true"]::after,
+:root.fm-night[data-flwr-edition][data-flwr-frost="1"] #entries-list .entry-card.active::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -7828,6 +8347,884 @@ html.fm-night[data-flwr-frost="1"] #flwr-sk-done-btn:hover {
   }
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start);
+})();
+</script>
+
+<style id="flwr-v190-minimal-polish">
+/* === v190: Wrapped #editor-title === */
+#editor-title {
+  white-space: pre-wrap !important;
+  overflow-wrap: break-word !important;
+  overflow: hidden !important;
+  line-height: 1.24 !important;
+  height: auto !important;
+}
+
+/* === v190: Frosted glass entry card ... menu (.fx-actions) === */
+html.fm-night .fx-actions {
+  background: rgba(20, 22, 26, 0.80) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: blur(18px) saturate(1.28) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.28) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36) !important;
+}
+html.fm-night[data-flwr-frost="1"] .fx-actions {
+  background: rgba(14, 18, 28, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(22px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+}
+
+/* === v190: Aesthetic & minimal Markings trigger + popover === */
+#flwr-mark-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+  opacity: 0.42;
+  transition: opacity 150ms ease, background 150ms ease, border-color 150ms ease;
+}
+#flwr-mark-btn.has-mark {
+  opacity: 0.85;
+  font-size: 12.5px;
+}
+#editor-date-header:hover #flwr-mark-btn,
+#flwr-mark-btn:hover,
+#flwr-mark-btn[aria-expanded="true"] {
+  opacity: 1;
+  background: rgba(17, 19, 21, 0.06);
+  border-color: rgba(17, 19, 21, 0.12);
+}
+html.fm-night #editor-date-header:hover #flwr-mark-btn,
+html.fm-night #flwr-mark-btn:hover,
+html.fm-night #flwr-mark-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.flwr-mark-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.flwr-card-mark {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 5px;
+  font-size: 11px;
+  line-height: 1;
+  vertical-align: -1px;
+}
+.flwr-card-mark .flwr-mark-dot {
+  width: 6.5px;
+  height: 6.5px;
+}
+#flwr-mark-pop {
+  position: fixed;
+  z-index: 9990;
+  width: 248px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(17, 19, 21, 0.12);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: 0 14px 36px rgba(17, 19, 21, 0.14);
+  color: #1A1C19;
+  font-family: "iA Writer Duo", ui-monospace, monospace;
+}
+#flwr-mark-pop[hidden] { display: none !important; }
+html.fm-night #flwr-mark-pop {
+  background: rgba(20, 22, 26, 0.84);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+  color: var(--ed-ink, #F2EFE6);
+}
+html.fm-night[data-flwr-frost="1"] #flwr-mark-pop {
+  background: rgba(14, 18, 28, 0.66);
+  border-color: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(22px) saturate(1.38);
+  -webkit-backdrop-filter: blur(22px) saturate(1.38);
+}
+.flwr-mp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+  margin-bottom: 8px;
+}
+.flwr-mp-clear {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 5px;
+  opacity: 0.75;
+}
+.flwr-mp-clear:hover { opacity: 1; background: rgba(128, 128, 128, 0.16); }
+.flwr-mp-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.flwr-mp-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(128, 128, 128, 0.18);
+}
+.flwr-mp-item {
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "iA Writer Duo", Georgia, serif;
+  font-size: 14px;
+  opacity: 0.78;
+  cursor: pointer;
+  transition: background 120ms ease, opacity 120ms ease, border-color 120ms ease;
+}
+.flwr-mp-item:hover {
+  background: rgba(128, 128, 128, 0.14);
+  opacity: 1;
+}
+.flwr-mp-item.is-selected {
+  background: rgba(128, 128, 128, 0.18);
+  border-color: rgba(128, 128, 128, 0.34);
+}
+.flwr-mp-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.flwr-mp-dot:hover { transform: scale(1.14); }
+.flwr-mp-dot.is-selected {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.72);
+}
+.flwr-mp-add {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.flwr-mp-add:hover { opacity: 1; background: rgba(128, 128, 128, 0.14); }
+</style>
+<script id="flwr-v190-markings-and-title">
+(function () {
+  const STORE = 'flwr_entry_marks_v1';
+  const EMOJIS = ['·', '◦', '○', '●', '✦', '✧', '◇', '△', '☾', '※'];
+  const DOTS = ['#A69EBE', '#8CA693', '#B8948F', '#869BB0', '#C2B086', '#9CA0A6'];
+
+  function loadMarks() {
+    try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function saveMarks(m) {
+    try { localStorage.setItem(STORE, JSON.stringify(m)); } catch (e) {}
+  }
+  function activeEntryId() {
+    const sel = document.querySelector('#entries-list .fm-card[data-selected="true"]');
+    return sel ? (sel.dataset.entryId || '') : '';
+  }
+  function renderMarkContent(el, val) {
+    el.innerHTML = '';
+    if (!val) { el.textContent = '+'; return; }
+    if (val.startsWith('dot:')) {
+      const s = document.createElement('span');
+      s.className = 'flwr-mark-dot';
+      s.style.background = val.slice(4);
+      el.appendChild(s);
+    } else {
+      el.textContent = val;
+    }
+  }
+
+  // Auto-grow #editor-title so long titles wrap cleanly instead of clipping
+  function fitTitle() {
+    const t = document.getElementById('editor-title');
+    if (!t) return;
+    t.style.height = 'auto';
+    if (t.scrollHeight > 0) t.style.height = t.scrollHeight + 'px';
+  }
+
+  // Build popover once
+  let pop = null;
+  function getPop() {
+    if (pop) return pop;
+    pop = document.createElement('div');
+    pop.id = 'flwr-mark-pop';
+    pop.hidden = true;
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Entry markings');
+    pop.innerHTML =
+      '<div class="flwr-mp-head"><span>Markings</span><button type="button" class="flwr-mp-clear" data-clear>Clear</button></div>' +
+      '<div class="flwr-mp-row" data-emojis></div>' +
+      '<div class="flwr-mp-dots" data-dots></div>';
+    document.body.appendChild(pop);
+
+    const erow = pop.querySelector('[data-emojis]');
+    EMOJIS.forEach(function (em) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'flwr-mp-item';
+      b.dataset.val = em;
+      b.textContent = em;
+      b.onclick = function () { setActiveMark(em); };
+      erow.appendChild(b);
+    });
+
+    const drow = pop.querySelector('[data-dots]');
+    DOTS.forEach(function (col) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'flwr-mp-dot';
+      b.dataset.val = 'dot:' + col;
+      b.style.background = col;
+      b.setAttribute('aria-label', 'Color mark ' + col);
+      b.onclick = function () { setActiveMark('dot:' + col); };
+      drow.appendChild(b);
+    });
+
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'flwr-mp-add';
+    add.title = 'Add custom emoji or symbol';
+    add.textContent = '+';
+    add.onclick = function () {
+      const raw = (window.prompt('Custom emoji or symbol:', '') || '').trim();
+      if (!raw) return;
+      const custom = [...raw].slice(0, 2).join('');
+      setActiveMark(custom);
+    };
+    drow.appendChild(add);
+
+    pop.querySelector('[data-clear]').onclick = function () { setActiveMark(''); };
+    return pop;
+  }
+
+  function setActiveMark(val) {
+    const id = activeEntryId();
+    if (!id) return;
+    const marks = loadMarks();
+    if (val) marks[id] = val;
+    else delete marks[id];
+    saveMarks(marks);
+    syncAll();
+    if (pop) pop.hidden = true;
+    const btn = document.getElementById('flwr-mark-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  function ensureTrigger() {
+    const hdr = document.getElementById('editor-date-header');
+    if (!hdr) return null;
+    let btn = document.getElementById('flwr-mark-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'flwr-mark-btn';
+      btn.title = 'Add marking';
+      btn.setAttribute('aria-label', 'Entry marking');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const p = getPop();
+        const open = p.hidden;
+        if (open) {
+          const cur = loadMarks()[activeEntryId()] || '';
+          p.querySelectorAll('[data-val]').forEach(function (b) {
+            b.classList.toggle('is-selected', b.dataset.val === cur);
+          });
+          p.querySelector('[data-clear]').style.visibility = cur ? 'visible' : 'hidden';
+          const r = btn.getBoundingClientRect();
+          p.hidden = false;
+          const top = Math.min(window.innerHeight - 140, r.bottom + 8);
+          const left = Math.min(window.innerWidth - 260, Math.max(12, r.left));
+          p.style.top = top + 'px';
+          p.style.left = left + 'px';
+          btn.setAttribute('aria-expanded', 'true');
+        } else {
+          p.hidden = true;
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      hdr.appendChild(btn);
+    } else if (!hdr.contains(btn)) {
+      hdr.appendChild(btn);
+    }
+    return btn;
+  }
+
+  function syncCards(marks) {
+    document.querySelectorAll('#entries-list .fm-card[data-entry-id]').forEach(function (card) {
+      const id = card.dataset.entryId;
+      const meta = card.querySelector(':scope > div:nth-child(2)');
+      if (!meta) return;
+      const existing = meta.querySelector('.flwr-card-mark');
+      const val = marks[id] || '';
+      if (!val) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing && existing.dataset.val === val) return;
+      if (existing) existing.remove();
+      const span = document.createElement('span');
+      span.className = 'flwr-card-mark';
+      span.dataset.val = val;
+      renderMarkContent(span, val);
+      meta.prepend(span);
+    });
+  }
+
+  function syncAll() {
+    const marks = loadMarks();
+    const btn = ensureTrigger();
+    if (btn) {
+      const val = marks[activeEntryId()] || '';
+      btn.classList.toggle('has-mark', !!val);
+      btn.title = val ? 'Change marking' : 'Add marking';
+      renderMarkContent(btn, val);
+    }
+    syncCards(marks);
+    fitTitle();
+  }
+
+  document.addEventListener('click', function (ev) {
+    if (!pop || pop.hidden) return;
+    if (pop.contains(ev.target)) return;
+    const btn = document.getElementById('flwr-mark-btn');
+    if (btn && btn.contains(ev.target)) return;
+    pop.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && pop && !pop.hidden) {
+      pop.hidden = true;
+      const btn = document.getElementById('flwr-mark-btn');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('input', function (ev) {
+    if (ev.target && ev.target.id === 'editor-title') fitTitle();
+  });
+  window.addEventListener('resize', fitTitle);
+
+  let raf = 0;
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      syncAll();
+    });
+  }
+
+  function start() {
+    syncAll();
+    const list = document.getElementById('entries-list');
+    if (list) new MutationObserver(schedule).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-selected'] });
+    const hdr = document.getElementById('editor-date-header');
+    if (hdr) new MutationObserver(schedule).observe(hdr, { childList: true });
+    const title = document.getElementById('editor-title');
+    if (title) new MutationObserver(fitTitle).observe(title, { attributes: true, attributeFilter: ['value'] });
+    setTimeout(syncAll, 250);
+    setTimeout(syncAll, 800);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+
+<style id="flwr-v193-glass-squircle-cal">
+/* === v193: Exact #4 Glass Squircle mini-calendar & today indicator === */
+#garden-grid.flwr-c2-grid {
+  gap: 2px 1px !important;
+}
+#garden-grid .flwr-c2-wd {
+  font-family: "iA Writer Duo", ui-monospace, monospace !important;
+  font-size: 8.5px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.01em !important;
+  color: rgba(25, 25, 24, 0.50) !important;
+}
+.fm-night #garden-grid .flwr-c2-wd {
+  color: rgba(196, 206, 224, 0.62) !important;
+}
+#garden-grid .sb-garden-cell.flwr-c2-day {
+  width: 21px !important;
+  height: 21px !important;
+  border-radius: 6px !important;
+  font-family: "iA Writer Duo", ui-monospace, monospace !important;
+  font-size: 9.5px !important;
+  font-weight: 400 !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1 !important;
+  border: 1px solid transparent !important;
+  box-sizing: border-box !important;
+}
+#garden-grid .sb-garden-cell.flwr-c2-day .flwr-c2-num {
+  font-family: "iA Writer Duo", ui-monospace, monospace !important;
+  color: rgba(25, 25, 24, 0.44) !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day .flwr-c2-num {
+  color: rgba(198, 208, 226, 0.48) !important;
+}
+#garden-grid .sb-garden-cell.flwr-c2-day:hover {
+  background: rgba(17, 19, 21, 0.06) !important;
+  border-radius: 6px !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+/* Active written days — quiet matching squircle tints */
+#garden-grid .sb-garden-cell.flwr-c2-day.is-active {
+  background: rgba(17, 19, 21, 0.06) !important;
+  border-radius: 6px !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day.is-active {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day.is-active.lv-2 {
+  background: rgba(255, 255, 255, 0.13) !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day.is-active.lv-3 {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day.is-active .flwr-c2-num {
+  color: rgba(242, 239, 230, 0.92) !important;
+  font-weight: 500 !important;
+}
+/* Today — exact Glass Squircle (zero muddy fill, zero fuzzy glow) */
+#garden-grid .sb-garden-cell.flwr-c2-day.is-today {
+  border-radius: 6px !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(17, 19, 21, 0.07) 100%) !important;
+  border: 1px solid rgba(17, 19, 21, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88),
+              0 1px 4px rgba(17, 19, 21, 0.08) !important;
+}
+#garden-grid .sb-garden-cell.flwr-c2-day.is-today .flwr-c2-num {
+  color: #111315 !important;
+  font-weight: 500 !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day.is-today {
+  border-radius: 6px !important;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.36) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36),
+              0 2px 8px rgba(0, 0, 0, 0.22) !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day.is-today .flwr-c2-num {
+  color: #FFFFFF !important;
+  font-weight: 500 !important;
+}
+#garden-grid .sb-garden-cell.flwr-c2-day.is-selected {
+  border: 1px solid rgba(17, 19, 21, 0.42) !important;
+  box-shadow: none !important;
+}
+.fm-night #garden-grid .sb-garden-cell.flwr-c2-day.is-selected {
+  border: 1px solid rgba(255, 255, 255, 0.52) !important;
+  box-shadow: none !important;
+}
+</style>
+
+<script id="flwr-v198-silk-waves-js">
+(function () {
+  if (window.__flwrSilkWavesInit) return;
+  window.__flwrSilkWavesInit = true;
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let raf = 0;
+  let activeCanvas = null;
+  let activeSide = null;
+  let pointer = { x: 0.5, y: 0.48, tx: 0.5, ty: 0.48, inside: false };
+
+  function stop() {
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+
+  function mount() {
+    const dialog = document.getElementById('fx-auth');
+    if (!dialog || !dialog.open) {
+      stop();
+      return;
+    }
+    const side = dialog.querySelector('.login-side');
+    if (!side) return;
+
+    if (activeSide === side && activeCanvas && activeCanvas.isConnected) {
+      if (!raf) startLoop(side, activeCanvas);
+      return;
+    }
+
+    side.querySelectorAll('canvas.flwr-silk-waves').forEach(function (c) { c.remove(); });
+    const cv = document.createElement('canvas');
+    cv.className = 'flwr-silk-waves';
+    cv.setAttribute('aria-hidden', 'true');
+    side.prepend(cv);
+    activeSide = side;
+    activeCanvas = cv;
+
+    side.addEventListener('pointermove', function (e) {
+      const r = side.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      pointer.tx = (e.clientX - r.left) / r.width;
+      pointer.ty = (e.clientY - r.top) / r.height;
+      pointer.inside = true;
+    }, { passive: true });
+    side.addEventListener('pointerleave', function () {
+      pointer.inside = false;
+      pointer.tx = 0.5;
+      pointer.ty = 0.48;
+    }, { passive: true });
+
+    startLoop(side, cv);
+  }
+
+  function startLoop(side, cv) {
+    stop();
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+
+    function resize() {
+      const r = side.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(r.width * dpr));
+      const h = Math.max(1, Math.round(r.height * dpr));
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w;
+        cv.height = h;
+      }
+      return { w: r.width, h: r.height, dpr: dpr };
+    }
+
+    function draw(now) {
+      const dialog = document.getElementById('fx-auth');
+      if (!dialog || !dialog.open || !cv.isConnected) {
+        stop();
+        return;
+      }
+
+      const { w, h, dpr } = resize();
+      if (w < 4 || h < 4) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
+
+      const t = reduce.matches ? 0 : now * 0.00042;
+      pointer.x += (pointer.tx - pointer.x) * 0.055;
+      pointer.y += (pointer.ty - pointer.y) * 0.055;
+      const px = pointer.x * w;
+      const py = pointer.y * h;
+      const isDark = document.documentElement.classList.contains('fm-night');
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Dense topographic Flow-Field Silk Waves matching approved mockup
+      const cx = w * 0.48 + (pointer.x - 0.5) * (pointer.inside ? 28 : 10);
+      const cy = h * 0.50 + (pointer.y - 0.48) * (pointer.inside ? 22 : 8);
+      const maxR = Math.hypot(w, h) * 0.72;
+      const ringGap = 11.5;
+      const rings = Math.ceil(maxR / ringGap);
+      const segs = 128;
+      const warpRadius = Math.min(w, h) * 0.34;
+
+      for (let i = 1; i <= rings; i++) {
+        const baseR = i * ringGap;
+        const norm = i / rings;
+        // Soft mid-band emphasis fading cleanly at outer edges
+        const edgeFade = Math.max(0.18, 1 - Math.pow(norm, 1.35) * 0.82);
+        const rhythm = 0.78 + 0.22 * Math.sin(i * 0.38 - t * 1.2);
+        const alphaBase = isDark
+          ? (0.055 + 0.105 * edgeFade * rhythm)
+          : (0.032 + 0.068 * edgeFade * rhythm);
+
+        if (isDark) {
+          const rC = Math.round(176 - norm * 36);
+          const gC = Math.round(178 + norm * 22);
+          const bC = Math.round(218 - norm * 14);
+          ctx.strokeStyle = 'rgba(' + rC + ',' + gC + ',' + bC + ',' + alphaBase.toFixed(3) + ')';
+        } else {
+          ctx.strokeStyle = 'rgba(28,34,42,' + alphaBase.toFixed(3) + ')';
+        }
+        ctx.lineWidth = i % 6 === 0 ? 1.0 : 0.68;
+        ctx.beginPath();
+
+        for (let s = 0; s <= segs; s++) {
+          const a = (s / segs) * Math.PI * 2;
+          // Organic topographic lobe modulation (silk contour ridges)
+          const flow =
+            Math.sin(a * 3 + t * 0.72 + i * 0.075) * (10 + baseR * 0.075) +
+            Math.cos(a * 2 - t * 0.54 - i * 0.055) * (7 + baseR * 0.06) +
+            Math.sin(a * 5 + t * 0.38 + i * 0.035) * (3 + baseR * 0.022);
+
+          const r = baseR + flow;
+          let x = cx + Math.cos(a) * r * 1.06;
+          let y = cy + Math.sin(a) * r * 0.96;
+
+          // Interactive silky ripple around cursor
+          const dx = x - px;
+          const dy = y - py;
+          const d = Math.hypot(dx, dy);
+          if (d < warpRadius && d > 0.001) {
+            const f = 1 - d / warpRadius;
+            const push = f * f * (pointer.inside ? 32 : 12);
+            x += (dx / d) * push;
+            y += (dy / d) * push;
+          }
+
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      if (!reduce.matches) {
+        raf = requestAnimationFrame(draw);
+      }
+    }
+
+    raf = requestAnimationFrame(draw);
+  }
+
+  // Watch #fx-auth open attribute and DOM mounts
+  function attachObserver() {
+    const mo = new MutationObserver(mount);
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'class'] });
+    mount();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attachObserver);
+  } else {
+    attachObserver();
+  }
+  window.addEventListener('resize', function () { if (activeCanvas) mount(); }, { passive: true });
+})();
+</script>
+
+<script id="flwr-v201-desk-pals-js">
+(function () {
+  if (window.__flwrDeskPalsInit) return;
+  window.__flwrDeskPalsInit = true;
+
+  const KEY_ON = 'flwr_deskpal_on_v1';
+  const KEY_PAL = 'flwr_deskpal_id_v1';
+
+  const SVGS = {
+    cat: '<svg viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M47 36c6-1 10-6 9-11-1-3-4-2-4 1" stroke="#36322D" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M13 38c0-9 5-16 14-18l-1-9 8 6c3-.6 6-.6 9 0l8-6-1 9c9 2 14 9 14 18 0 7-4 10-12 10H25c-8 0-12-3-12-10Z" fill="#F2EDE1" stroke="#36322D" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<path d="M29 14.5l-1.5-4.2 4 2.8" fill="#E8C6C8" opacity=".8"/>' +
+      '<path d="M46 14.5l1.5-4.2-4 2.8" fill="#E8C6C8" opacity=".8"/>' +
+      '<circle class="flwr-pal-eye" cx="30" cy="28" r="1.75" fill="#36322D"/>' +
+      '<circle class="flwr-pal-eye" cx="44" cy="28" r="1.75" fill="#36322D"/>' +
+      '<ellipse cx="24.5" cy="31.5" rx="2.7" ry="1.5" fill="#EBBCC2" opacity=".75"/>' +
+      '<ellipse cx="49.5" cy="31.5" rx="2.7" ry="1.5" fill="#EBBCC2" opacity=".75"/>' +
+      '<path d="M34.6 31.2c.9 1 1.6 1 2.4 0 .8 1 1.5 1 2.4 0" stroke="#36322D" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M18 29h-5M18 32.5l-4.5 1.2M56 29h5M56 32.5l4.5 1.2" stroke="#36322D" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>' +
+      '<path d="M25 48c0-3.5 3-5.2 5.2-3.5M40 48c0-3.5 3-5.2 5.2-3.5" stroke="#36322D" stroke-width="1.9" stroke-linecap="round"/>' +
+      '</svg>',
+
+    frog: '<svg viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<circle cx="22" cy="19" r="7" fill="#DCE8D4" stroke="#36322D" stroke-width="2.1"/>' +
+      '<circle cx="42" cy="19" r="7" fill="#DCE8D4" stroke="#36322D" stroke-width="2.1"/>' +
+      '<path d="M12 37c0-10 8-17 20-17s20 7 20 17c0 6.5-5 11-20 11s-20-4.5-20-11Z" fill="#DCE8D4" stroke="#36322D" stroke-width="2.1"/>' +
+      '<ellipse cx="32" cy="39" rx="12" ry="6.5" fill="#F2EDE1" opacity=".78"/>' +
+      '<circle class="flwr-pal-eye" cx="22" cy="19" r="2.1" fill="#36322D"/>' +
+      '<circle class="flwr-pal-eye" cx="42" cy="19" r="2.1" fill="#36322D"/>' +
+      '<ellipse cx="20" cy="31" rx="3" ry="1.6" fill="#EBBCC2" opacity=".82"/>' +
+      '<ellipse cx="44" cy="31" rx="3" ry="1.6" fill="#EBBCC2" opacity=".82"/>' +
+      '<path d="M27.5 31c2.5 2.4 6.5 2.4 9 0" stroke="#36322D" stroke-width="1.8" stroke-linecap="round"/>' +
+      '</svg>',
+
+    mug: '<svg viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path class="flwr-pal-steam" d="M26 15c-2-3 2-5 0-8" stroke="#E9E2D4" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path class="flwr-pal-steam-2" d="M34 15c-2-3 2-5 0-8" stroke="#E9E2D4" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path d="M44 25h4c4.2 0 7 2.8 7 6.5S52.2 38 48 38h-4" stroke="#36322D" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M15 21h30v17c0 6-5 10-15 10s-15-4-15-10V21Z" fill="#F2EDE1" stroke="#36322D" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<ellipse cx="30" cy="21" rx="15" ry="4" fill="#E0D3BF" stroke="#36322D" stroke-width="2"/>' +
+      '<circle class="flwr-pal-eye" cx="25" cy="33" r="1.6" fill="#36322D"/>' +
+      '<circle class="flwr-pal-eye" cx="35" cy="33" r="1.6" fill="#36322D"/>' +
+      '<ellipse cx="21" cy="36" rx="2.3" ry="1.3" fill="#EBBCC2" opacity=".78"/>' +
+      '<ellipse cx="39" cy="36" rx="2.3" ry="1.3" fill="#EBBCC2" opacity=".78"/>' +
+      '<path d="M27.8 35.5c1.4 1.3 3 1.3 4.4 0" stroke="#36322D" stroke-width="1.5" stroke-linecap="round"/>' +
+      '</svg>',
+
+    sprout: '<svg viewBox="0 0 64 54" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<g class="flwr-pal-sway">' +
+      '<path d="M32 30V18" stroke="#36322D" stroke-width="2.1" stroke-linecap="round"/>' +
+      '<path d="M32 20c-7 0-12-4.5-11-10 6.2 0 11 4.2 11 10Z" fill="#CDE3C4" stroke="#36322D" stroke-width="1.9" stroke-linejoin="round"/>' +
+      '<path d="M32 18c7 0 12-4.5 11-10-6.2 0-11 4.2-11 10Z" fill="#DCEBD5" stroke="#36322D" stroke-width="1.9" stroke-linejoin="round"/>' +
+      '</g>' +
+      '<path d="M20 30h24l-2.5 14.5c-.5 2.4-2.5 4-5 4h-9c-2.5 0-4.5-1.6-5-4L20 30Z" fill="#EBD7C7" stroke="#36322D" stroke-width="2.1" stroke-linejoin="round"/>' +
+      '<rect x="18" y="27" width="28" height="5" rx="2.5" fill="#F2EDE1" stroke="#36322D" stroke-width="2"/>' +
+      '<circle class="flwr-pal-eye" cx="27.5" cy="39" r="1.5" fill="#36322D"/>' +
+      '<circle class="flwr-pal-eye" cx="36.5" cy="39" r="1.5" fill="#36322D"/>' +
+      '<ellipse cx="23.5" cy="41.5" rx="2.1" ry="1.2" fill="#EBBCC2" opacity=".75"/>' +
+      '<ellipse cx="40.5" cy="41.5" rx="2.1" ry="1.2" fill="#EBBCC2" opacity=".75"/>' +
+      '<path d="M30 41.4c1.2 1.1 2.8 1.1 4 0" stroke="#36322D" stroke-width="1.4" stroke-linecap="round"/>' +
+      '</svg>'
+  };
+
+  function isOn() {
+    try {
+      const v = localStorage.getItem(KEY_ON);
+      return v === null ? true : v === '1';
+    } catch (e) { return true; }
+  }
+  function getPal() {
+    try {
+      const v = localStorage.getItem(KEY_PAL);
+      return (v && SVGS[v]) ? v : 'cat';
+    } catch (e) { return 'cat'; }
+  }
+  function save(on, pal) {
+    try {
+      localStorage.setItem(KEY_ON, on ? '1' : '0');
+      localStorage.setItem(KEY_PAL, pal);
+    } catch (e) {}
+  }
+
+  function puffHeart(btn) {
+    if (!btn || btn.hidden) return;
+    const h = document.createElement('span');
+    h.className = 'flwr-pal-heart';
+    h.setAttribute('aria-hidden', 'true');
+    h.innerHTML = '<svg viewBox="0 0 16 16" fill="#E9A8B5"><path d="M8 14s-6-3.7-6-8a3.4 3.4 0 0 1 6-2.2A3.4 3.4 0 0 1 14 6c0 4.3-6 8-6 8Z"/></svg>';
+    btn.appendChild(h);
+    setTimeout(function () { h.remove(); }, 1400);
+  }
+
+  function ensureCornerPal() {
+    const pane = document.getElementById('editor-pane');
+    if (!pane) return null;
+    if (getComputedStyle(pane).position === 'static') {
+      pane.style.position = 'relative';
+    }
+    let btn = document.getElementById('flwr-corner-pal');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'flwr-corner-pal';
+      btn.type = 'button';
+      btn.setAttribute('aria-label', 'Say hi to your desk pal');
+      btn.title = 'Tap me';
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        puffHeart(btn);
+      });
+      pane.appendChild(btn);
+    }
+    return btn;
+  }
+
+  function syncUI() {
+    const on = isOn();
+    const pal = getPal();
+
+    document.querySelectorAll('[data-pal-slot]').forEach(function (el) {
+      const k = el.getAttribute('data-pal-slot');
+      if (SVGS[k] && el.innerHTML !== SVGS[k]) el.innerHTML = SVGS[k];
+    });
+    document.querySelectorAll('#flwr-pal-grid .flwr-pal-card').forEach(function (card) {
+      const active = card.getAttribute('data-pal') === pal;
+      card.classList.toggle('is-picked', active);
+      card.setAttribute('aria-checked', String(active));
+    });
+    document.querySelectorAll('[data-s-deskpal]').forEach(function (sw) {
+      sw.setAttribute('aria-checked', String(on));
+      sw.textContent = on ? 'On' : 'Off';
+    });
+
+    const corner = ensureCornerPal();
+    if (corner) {
+      corner.hidden = !on;
+      if (corner.dataset.pal !== pal) {
+        corner.innerHTML = SVGS[pal];
+        corner.dataset.pal = pal;
+      }
+    }
+  }
+
+  // Intercept toggle clicks cleanly
+  document.addEventListener('click', function (ev) {
+    const sw = ev.target && ev.target.closest ? ev.target.closest('[data-s-deskpal]') : null;
+    if (sw) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      const nextOn = !isOn();
+      save(nextOn, getPal());
+      syncUI();
+      if (nextOn) puffHeart(document.getElementById('flwr-corner-pal'));
+      return;
+    }
+    const card = ev.target && ev.target.closest ? ev.target.closest('#flwr-pal-grid .flwr-pal-card') : null;
+    if (card) {
+      const nextPal = card.getAttribute('data-pal');
+      if (!nextPal || !SVGS[nextPal]) return;
+      save(true, nextPal);
+      syncUI();
+      puffHeart(document.getElementById('flwr-corner-pal'));
+    }
+  }, true);
+
+  // Cute tiny heart puff every 50 words written
+  let lastBucket = -1;
+  document.addEventListener('input', function (ev) {
+    if (!ev.target || ev.target.id !== 'editor-body') return;
+    const words = (ev.target.value || '').trim().split(/\s+/).filter(Boolean).length;
+    const bucket = Math.floor(words / 50);
+    if (lastBucket >= 0 && bucket > lastBucket && isOn()) {
+      puffHeart(document.getElementById('flwr-corner-pal'));
+    }
+    lastBucket = bucket;
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncUI);
+  } else {
+    syncUI();
+  }
+  window.addEventListener('load', syncUI);
+  setTimeout(syncUI, 600);
 })();
 </script>
 </body>
