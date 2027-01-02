@@ -2312,6 +2312,113 @@ html.fm-night:not([data-flwr-edition]) #editor-pane {
   border-color: rgba(255, 255, 255, 0.07) !important;
 }
 </style>
+<style id="flwr-v210-signedin-redesign">
+/* === v210: Minimal Editorial + High-Contrast Pills for signed-in screen === */
+#fx-auth .signin[data-signed-in="1"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  text-align: center !important;
+}
+#fx-auth .signin[data-signed-in="1"] #quiet-label {
+  display: block !important;
+  font-family: "iA Writer Duo", "IBM Plex Mono", ui-monospace, monospace !important;
+  font-size: 11px !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+  color: rgba(235, 238, 242, 0.56) !important;
+  margin: 0 0 14px !important;
+}
+html:not(.fm-night) #fx-auth .signin[data-signed-in="1"] #quiet-label {
+  color: rgba(17, 19, 21, 0.52) !important;
+}
+#fx-auth .signin[data-signed-in="1"] #fx-heading {
+  font-size: clamp(2.15rem, 3.6vw, 3.1rem) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -0.025em !important;
+  margin: 0 0 28px !important;
+  text-align: center !important;
+}
+#fx-auth .signin[data-signed-in="1"] #fx-heading em {
+  display: block !important;
+  margin-top: 2px !important;
+}
+#fx-auth .signin[data-signed-in="1"] #welcome-question,
+#fx-auth .signin[data-signed-in="1"] .flwr-login-preview,
+#fx-auth .signin[data-signed-in="1"] #guest-note {
+  display: none !important;
+}
+#fx-auth .signin[data-signed-in="1"] #fx-enter {
+  width: 100% !important;
+  max-width: 280px !important;
+  min-height: 48px !important;
+  margin: 0 auto 12px !important;
+  padding: 0 22px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  background: #F4F4F2 !important;
+  color: #101113 !important;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.34) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.16s ease, background-color 0.16s ease !important;
+}
+#fx-auth .signin[data-signed-in="1"] #fx-enter:hover {
+  background: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+}
+#fx-auth .signin[data-signed-in="1"] #fx-enter svg {
+  display: none !important;
+}
+html:not(.fm-night) #fx-auth .signin[data-signed-in="1"] #fx-enter {
+  background: #111315 !important;
+  color: #FFFFFF !important;
+  border-color: #111315 !important;
+  box-shadow: 0 8px 24px rgba(17, 19, 21, 0.16) !important;
+}
+html:not(.fm-night) #fx-auth .signin[data-signed-in="1"] #fx-enter:hover {
+  background: #1F2328 !important;
+}
+#fx-auth .signin[data-signed-in="1"] #sign-out {
+  width: 100% !important;
+  max-width: 280px !important;
+  min-height: 46px !important;
+  margin: 0 auto !important;
+  padding: 0 22px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: rgba(235, 238, 242, 0.78) !important;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+#fx-auth .signin[data-signed-in="1"] #sign-out:hover {
+  background: rgba(255, 255, 255, 0.075) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #FFFFFF !important;
+}
+html:not(.fm-night) #fx-auth .signin[data-signed-in="1"] #sign-out {
+  background: rgba(17, 19, 21, 0.03) !important;
+  border-color: rgba(17, 19, 21, 0.13) !important;
+  color: rgba(17, 19, 21, 0.74) !important;
+}
+html:not(.fm-night) #fx-auth .signin[data-signed-in="1"] #sign-out:hover {
+  background: rgba(17, 19, 21, 0.06) !important;
+  border-color: rgba(17, 19, 21, 0.24) !important;
+  color: #111315 !important;
+}
+</style>
 </head>
 <body class="bg-flwr-outer text-flwr-body font-sans antialiased h-screen w-screen flex items-center justify-center p-0 sm:p-2.5 md:p-3.5">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -5266,7 +5373,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             :hr<17
             ?{tag:'AFTERNOON',lead:'Midday ',em:'pause.',sub:'Write down whatever stayed on your mind.'}
             :{tag:'EVENING',lead:'Winding ',em:'down.',sub:'What stayed with you today?'};
-          if(account){heading.append("You're signed in as ");accent.textContent=name+'.'}
+          if(account){heading.append("Welcome back, ");accent.textContent=name+'.'}
           else if(!returning){heading.append('Think without ');accent.textContent='an audience.'}
           else {
             heading.append(quietSlot.lead);
@@ -5308,7 +5415,7 @@ Instead of rushing to fill the uncertainty, I want to stay curious inside it. So
             lpCard.style.cursor='pointer';
             lpCard.addEventListener('click',()=>{const ent=$('fx-enter');if(ent&&!ent.hidden)ent.click();});
           }
-          const qEl=$('quiet-label');if(qEl){qEl.hidden=!!account||!returning;qEl.textContent=timeStr+' · '+quietSlot.tag;}
+          const _siEl=dialog.querySelector('.signin');if(_siEl)_siEl.dataset.signedIn=account?'1':'0';const qEl=$('quiet-label');if(qEl){if(account){qEl.hidden=false;qEl.textContent='SIGNED IN · '+(name||'ACCOUNT').toUpperCase();}else{qEl.hidden=!returning;qEl.textContent=timeStr+' · '+quietSlot.tag;}}
           $('guest-features').hidden=!returning||!!account||state.storageReadFailed;
           guest.hidden=!(!returning||account||state.storageReadFailed||(returning&&count&&(method==='guest'||!method)));
           if(!account&&!Cloud.google){guest.hidden=false;guest.classList.add("primary");guest.style.cssText="width:100%;background:var(--type);color:var(--paper);min-height:52px;margin-bottom:14px"}
